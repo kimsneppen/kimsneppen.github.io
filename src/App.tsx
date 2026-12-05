@@ -76,6 +76,14 @@ const MODELS: Model[] = [
     thumbnail: "/thumbnails/kuhn.png",
   },
   {
+    id: "disease-network",
+    title: "Disease on social networks",
+    description:
+      "What is in a contact? Limited contact time reshapes epidemics on networks.",
+    file: "/models/disease_network.html",
+    thumbnail: "/thumbnails/disease_network.png",
+  },
+  {
     id: "rabbit-fox-snake-plant",
     title: "Rabbit, Fox, Snake & Plant",
     description:

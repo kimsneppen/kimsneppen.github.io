@@ -1,0 +1,2056 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Disease Spreading on Social Networks (3D)</title>
+<style>
+  :root{
+    --bg:#0a0e1a; --panel:rgba(18,24,40,0.92); --line:#2a3550;
+    --txt:#dfe6f5; --mut:#8b97b5; --acc:#6ea8ff;
+    --S:#3b82f6; --E:#f59e0b; --I:#ef4444; --R:#22c55e;
+  }
+  *{box-sizing:border-box}
+  html{height:100%}
+  body{margin:0;min-height:100%;background:var(--bg);color:var(--txt);
+    font:13px/1.4 system-ui,Segoe UI,Roboto,sans-serif;overflow-x:hidden;overflow-y:auto}
+  #view{display:block;width:100vw;height:100vh}
+  #panel{position:fixed;top:0;left:0;height:100%;width:330px;z-index:4;
+    background:var(--panel);backdrop-filter:blur(8px);
+    border-right:1px solid var(--line);overflow-y:auto;padding:14px 16px 40px}
+  #panel h1{font-size:15px;margin:0 0 12px}
+  #panel .sub{color:var(--mut);font-size:11px;margin-bottom:12px}
+  .grp{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:12px}
+  .grp h2{font-size:12px;text-transform:uppercase;letter-spacing:.5px;
+    color:var(--acc);margin:0 0 8px;font-weight:600}
+  label{display:block;margin:9px 0 3px;color:var(--mut)}
+  input[type=range]{width:100%;accent-color:var(--acc)}
+  .val{min-width:42px;text-align:right;font-variant-numeric:tabular-nums;color:var(--txt)}
+  .btns{display:flex;gap:6px;flex-wrap:wrap}
+  button{flex:1;min-width:60px;cursor:pointer;background:#1b2440;color:var(--txt);
+    border:1px solid var(--line);border-radius:6px;padding:7px 6px;font-size:12px}
+  button:hover{border-color:var(--acc)}
+  button.on{background:var(--acc);color:#06122c;border-color:var(--acc);font-weight:600}
+  button.go{background:#1d3a26;border-color:#2f6b43}
+  button.go:hover{border-color:var(--R)}
+  .hidden{display:none}
+  .twocol{display:flex;gap:10px}
+  .twocol>div{flex:1}
+  .plbox{border-top:1px solid var(--line);margin-top:8px;padding-top:6px}
+  #stats{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;text-align:center}
+  #stats div{border:1px solid var(--line);border-radius:6px;padding:6px 1px}
+  #stats .n{font-size:15px;font-weight:700}
+  #stats .k{font-size:9px;color:var(--mut);text-transform:uppercase}
+  .legend{display:flex;gap:12px;font-size:11px;color:var(--mut);margin-top:6px;flex-wrap:wrap}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:middle}
+  .bar{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:4px;vertical-align:middle}
+  /* ---- top right: the "what's it about" pull-down ---- */
+  #topright{position:fixed;top:10px;right:12px;z-index:6;text-align:right;max-width:min(360px,46vw)}
+  #topright button{flex:none;min-width:0;padding:6px 11px;font-size:11px;
+    background:var(--panel);backdrop-filter:blur(6px)}
+  #info{color:var(--mut);font-size:11px;margin-top:6px;pointer-events:none}
+  #about{position:fixed;top:48px;right:12px;z-index:7;
+    width:min(540px,calc(100vw - 24px));max-height:calc(100vh - 66px);overflow-y:auto;
+    background:var(--panel);backdrop-filter:blur(10px);
+    border:1px solid var(--line);border-radius:10px;padding:0 16px 18px;
+    box-shadow:0 12px 44px rgba(0,0,0,.55)}
+  #about.hidden{display:none}
+  #aboutHead{position:sticky;top:0;z-index:2;background:var(--panel);backdrop-filter:blur(10px);
+    padding:12px 0 8px;border-bottom:1px solid var(--line);
+    display:flex;align-items:center;gap:10px}
+  #aboutHead h3{margin:0;font-size:14px;color:var(--acc);flex:1}
+  #aboutClose{flex:none;min-width:0;padding:4px 10px;font-size:12px}
+  #about h4{font-size:12px;text-transform:uppercase;letter-spacing:.5px;
+    color:var(--acc);margin:18px 0 7px;font-weight:600}
+  #about p{margin:0 0 9px;font-size:12px;line-height:1.65;color:var(--txt)}
+  #about p.q{color:var(--mut)}
+  #about ul{margin:0 0 9px;padding-left:17px;font-size:12px;line-height:1.6;color:var(--txt)}
+  #about li{margin-bottom:5px}
+  #about .ct{color:var(--acc);font-weight:600}
+  #about code{background:#0c1222;border:1px solid var(--line);border-radius:4px;
+    padding:1px 5px;font-size:11px;font-variant-numeric:tabular-nums}
+  #curve{width:100%;height:64px;display:block;margin-top:8px;
+    background:#0c1222;border:1px solid var(--line);border-radius:6px}
+  #plots{margin-left:346px;padding:6px 18px 60px 0}
+  .plotbox{margin-top:14px}
+  .plotbox h3{font-size:12px;color:var(--acc);margin:0 0 4px;
+    text-transform:uppercase;letter-spacing:.5px;font-weight:600;display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+  .plotbox h3 .lg{color:var(--mut);text-transform:none;letter-spacing:0;font-weight:400}
+  .plotbox h3 button{flex:none;min-width:0;padding:3px 9px;font-size:11px;margin-left:auto}
+  .plotbox canvas{width:100%;height:170px;display:block;
+    background:#0c1222;border:1px solid var(--line);border-radius:8px}
+  #toPlots{position:fixed;bottom:12px;left:calc(50% + 165px);transform:translateX(-50%);
+    background:var(--panel);border:1px solid var(--line);border-radius:20px;
+    padding:7px 16px;cursor:pointer;color:var(--txt);font-size:12px;z-index:5}
+  #toPlots:hover{border-color:var(--acc)}
+  /* ---- lower-left view bar + lower-right read-out ---- */
+  #viewbar{position:fixed;bottom:12px;left:356px;z-index:5;
+    display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+  #viewbar button{flex:none;min-width:0;padding:6px 10px;font-size:11px;
+    background:var(--panel);backdrop-filter:blur(6px);white-space:nowrap}
+  #menuBtn{position:fixed;top:10px;left:8px;z-index:6;display:none;
+    flex:none;min-width:0;padding:6px 11px;font-size:13px;
+    background:var(--panel);backdrop-filter:blur(6px)}
+  #corner{position:fixed;right:10px;bottom:8px;z-index:5;text-align:right;
+    color:var(--mut);font-size:10px;line-height:1.5;font-variant-numeric:tabular-nums;
+    pointer-events:none;max-width:min(430px,56vw);text-transform:lowercase;
+    background:var(--panel);backdrop-filter:blur(6px);
+    border:1px solid var(--line);border-radius:7px;padding:5px 8px}
+  #corner b{color:var(--txt);font-weight:600}
+  /* the id selectors above out-rank button.on, so say it again for the lit state */
+  #viewbar button.on,#topright button.on{background:var(--acc);color:#06122c;border-color:var(--acc)}
+  body.scrolled #viewbar,body.scrolled #corner,body.scrolled #topright,
+  body.scrolled #about,body.scrolled #menuBtn{display:none}
+  /* on a mid-width window the plots pill reaches the corner read-out: lift it */
+  @media (min-width:821px) and (max-width:1100px){ #corner{bottom:52px} }
+  /* ---- phone: the panel slides in over the view ---- */
+  @media (max-width:820px){
+    #panel{width:min(86vw,330px);transform:translateX(-103%);
+      transition:transform .22s ease;box-shadow:0 0 30px rgba(0,0,0,.55)}
+    #panel.open{transform:none}
+    #menuBtn{display:block}
+    #viewbar{left:8px;bottom:50px;flex-direction:row;flex-wrap:wrap;
+      max-width:calc(100vw - 16px)}
+    #topright{top:8px;right:8px;max-width:calc(100vw - 62px)}
+    #about{top:44px;left:8px;right:8px;width:auto;max-height:calc(100vh - 56px);
+      padding:0 12px 16px}
+    #plots{margin-left:0;padding:6px 10px 70px}
+    #toPlots{left:50%}
+    #info{display:none}
+    #corner{font-size:9px;left:8px;right:8px;bottom:88px;max-width:none}
+    .plotbox canvas{height:150px}
+  }
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<button id="menuBtn" title="controls">☰</button>
+
+<div id="topright">
+  <button id="aboutBtn" title="what this applet shows, and what every control does">What’s it about? ▾</button>
+  <div id="info">drag = orbit · scroll = zoom · click a node = infect</div>
+</div>
+
+<div id="about" class="hidden">
+  <div id="aboutHead">
+    <h3>What&rsquo;s it about?</h3>
+    <button id="aboutClose" title="close">&#10005; close</button>
+  </div>
+
+  <p class="q">drag = orbit &middot; scroll = zoom &middot; click a node = infect that person</p>
+
+  <h4>One question</h4>
+
+  <p>Here is a town. Every dot is a person. Every line between two dots means those
+  two people meet. A disease starts in one person, and we watch it travel along the
+  lines.</p>
+
+  <p>The whole applet is built around one question:
+  <b>does having more friends make you more dangerous?</b></p>
+
+  <p>Obviously yes, you say. More friends, more chances to pass it on.</p>
+
+  <p>But wait. A day has 24 hours. If you have 5 friends you can give each of them
+  a lot of time. If you have 50 friends you cannot &mdash; the same 24 hours have to
+  be cut into 50 pieces. More friends, yes, but less time with each one. Those two
+  effects pull in opposite directions.</p>
+
+  <p>Which one wins is not a detail. It decides whether a disease can get going at
+  all. That is what the paper behind this applet is about, and this is the thing
+  you can play with here.</p>
+
+  <h4>What you are looking at</h4>
+
+  <p>The network is drawn in 3D and slowly turns. The positions carry no meaning by
+  themselves &mdash; the layout just pushes connected people together and everybody
+  else apart, so that groups of friends end up as visible lumps. Drag to spin it,
+  scroll to zoom, and click any dot to infect that person on the spot.</p>
+
+  <p>When somebody passes the disease along a link, that link lights up red for a
+  moment, then fades to orange. So the red threads you see are the disease actually
+  moving, right now.</p>
+
+  <h4>S, E, I, R &mdash; the four states</h4>
+
+  <p>Every person is in one of four states, and the colour says which.</p>
+
+  <ul>
+    <li><b style="color:var(--S)">S &mdash; susceptible</b> (blue). Healthy. Can catch it.</li>
+    <li><b style="color:var(--E)">E &mdash; exposed</b> (orange). Has caught it, but cannot pass it on yet.
+      The virus is still multiplying inside. About 3 days, by default.</li>
+    <li><b style="color:var(--I)">I &mdash; infectious</b> (red). Now giving it to the people it meets.
+      About 5 days.</li>
+    <li><b style="color:var(--R)">R &mdash; recovered</b> (green). Immune &mdash; for a while.</li>
+  </ul>
+
+  <p>Then S again. Immunity fades after about 100 days by default, and a green person
+  turns blue and can catch it a second time. That is why the picture never settles
+  down: waves keep coming back.</p>
+
+  <p>Why bother with a separate E state? Because a real disease needs a few days to
+  build up inside you before you can give it to anybody. That delay does something
+  you can see: it makes the waves slower and taller. Set the latent time to 1 day
+  and watch the curve change shape.</p>
+
+  <p>And why does the model give E and I a <i>duration</i> with a bit of randomness in
+  it, instead of a fixed number of days? Because people differ. The applet draws
+  each person&rsquo;s infectious period from a gamma distribution with mean 5 days and
+  a shape number <i>f</i>. Large <i>f</i> means almost everybody is infectious for
+  nearly exactly 5 days. <i>f</i> = 1 means it is wildly variable: some people for
+  half a day, some for three weeks.</p>
+
+  <h4>Contact time: &tau; and w</h4>
+
+  <p>Now the heart of it. Instead of saying &ldquo;these two people are connected&rdquo;
+  and leaving it at that, we say how much time they spend together.</p>
+
+  <p><b class="ct">&tau;<sub>k</sub></b> (tau) is the <b>total</b> social time of a person
+  who has <i>k</i> contacts &mdash; all their friends added together. Hours per week,
+  if you like.</p>
+
+  <p><b class="ct">w<sub>kj</sub></b> is the time on <b>one particular link</b>, between
+  a person with <i>k</i> contacts and a person with <i>j</i> contacts.</p>
+
+  <p>How do you get from one to the other? The person with <i>k</i> contacts has
+  &tau;<sub>k</sub> hours and <i>k</i> friends, so each friend gets about
+  &tau;<sub>k</sub>/<i>k</i>. The person with <i>j</i> contacts likewise offers
+  &tau;<sub>j</sub>/<i>j</i>. Neither of them can be in two places at once, so the
+  time they actually overlap is set by both of their calendars. The simplest guess
+  that respects both is the product:</p>
+
+  <p style="text-align:center"><code>w<sub>kj</sub> &prop; (&tau;<sub>k</sub>/k) &middot; (&tau;<sub>j</sub>/j)</code></p>
+
+  <p>The chance of passing the disease across that link in a short time
+  <i>dt</i> is then &beta;<sub>0</sub>&middot;w<sub>kj</sub>&middot;<i>dt</i>.
+  One single number &beta;<sub>0</sub> sets how infectious the disease is; w says how
+  much time the two people give each other. Overall scale is fixed by making the
+  average &tau; equal to 1, so &beta;<sub>0</sub> is the rate for somebody with an
+  average amount of social time.</p>
+
+  <p>Work one out. Suppose everybody has the same total time, &tau; = 1, in a town
+  where the average person has 6 friends. Then a person with 5 friends gives each
+  friend 1/5 of their time, and a person with 20 friends gives each 1/20. The pair
+  meet for 6 &times; (1/5) &times; (1/20) = 0.06, while two people with 5 friends each
+  meet for 6 &times; (1/5) &times; (1/5) = 0.24 &mdash; four times as much. The popular
+  person is a worse friend to each individual friend. The applet prints these actual
+  numbers for the rule you have chosen, under the contact-time buttons.</p>
+
+  <h4>The two real curves</h4>
+
+  <p>So which is it in real life: does &tau; grow with the number of contacts, or not?
+  It depends on what kind of contact you mean, and this is where the measurements
+  come in.</p>
+
+  <p><b>Face-to-face contact.</b> Danon and co-workers asked people to record who they
+  met and for how long. People with many acquaintances <i>do</i> spend more time being
+  social &mdash; but not proportionally more. The curve bends over and flattens. The
+  applet&rsquo;s <b>Social &tau;</b> button uses
+  &tau;<sub>k</sub> = 45(1 &minus; e<sup>&minus;k/12</sup>):
+  at 5 contacts that is 15.3 hours, at 20 contacts 36.5, at 40 contacts 42.4. Eight
+  times the friends buys you less than three times the hours. The day simply runs out.</p>
+
+  <p><b>Sexual contact.</b> The RADAR study counted sexual acts and partners. Here the
+  total really does keep growing, roughly in proportion to the number of partners.
+  <b>Sexual &tau;</b> uses &tau;<sub>k</sub> = 25/k + 6.5k: at 5 partners that is 37.5,
+  at 20 it is 131, at 40 it is 261. Double the partners, double the acts. Nothing
+  saturates. (The 25/k piece just says that even somebody with a single partner has
+  a decent number of acts.)</p>
+
+  <p>One kind of contact saturates and one does not. That single difference changes
+  the answer to our question, and it changes it completely.</p>
+
+  <h4>The result: when is there a threshold?</h4>
+
+  <p>An <b>epidemic threshold</b> is the line between a disease that fizzles out and one
+  that takes off. Below the line, outbreaks die. Above it, they explode. Every
+  vaccination campaign is an attempt to push a disease back below its threshold, so
+  it matters a great deal whether a threshold exists.</p>
+
+  <p>There is a famous and alarming result from around the year 2000: on a
+  <b>scale-free</b> network &mdash; one where a few people have enormously many contacts
+  &mdash; there is <i>no</i> threshold. However feeble the disease, it spreads, because
+  the hubs catch it and hand it to everybody. That is why &ldquo;super-spreaders&rdquo;
+  became famous.</p>
+
+  <p>But look at what that calculation quietly assumes: that a hub with 100 contacts
+  has 100 times the contact time of somebody with one. In other words
+  &tau;<sub>k</sub> &prop; <i>k</i>. Which is the sexual case &mdash; and only the
+  sexual case.</p>
+
+  <p>Now suppose instead that everybody has the same 24 hours. The hub splits its time
+  100 ways. Each of its links is 100 times thinner. It catches the disease readily,
+  but it passes it on feebly, and the two effects very nearly cancel. The hub stops
+  being a super-spreader, and the threshold comes back.</p>
+
+  <p>The paper puts both cases on one dial, called <b class="ct">&alpha;</b>:</p>
+
+  <p style="text-align:center"><code>&tau;<sub>k</sub> &prop; k<sup>1&minus;&alpha;</sup>
+    &nbsp;&nbsp;so&nbsp;&nbsp; w<sub>kj</sub> &prop; (k&middot;j)<sup>&minus;&alpha;</sup></code></p>
+
+  <p>&alpha; = 0 is the old unlimited case, &tau; &prop; k. &alpha; = 1 is the fixed
+  budget, &tau; the same for everyone. On a network whose degrees follow
+  P(k) &prop; k<sup>&minus;&lambda;</sup>, a threshold exists when</p>
+
+  <p style="text-align:center"><code>&lambda; &gt; 3 &minus; 2&alpha;</code></p>
+
+  <p>Put &alpha; = 0 in and you get &lambda; &gt; 3, which is exactly the classic
+  statement &mdash; and real social networks usually have &lambda; between 2 and 3, so
+  no threshold. Put &alpha; = 1 in and you get &lambda; &gt; 1, which every network ever
+  measured satisfies. A threshold always exists.</p>
+
+  <p>That one line is the result. Everything else in this applet is machinery that
+  lets you watch it happen: pick a power-law network, set &alpha; = 0, lower
+  R<sub>0</sub>, and see the disease cling on; set &alpha; = 1 and watch the same
+  disease die.</p>
+
+  <h4>R<sub>0</sub>, and how the applet turns it into a rate</h4>
+
+  <p><b>R<sub>0</sub></b> is the number of people that one infectious person gives it to,
+  on average, right at the start, while everybody else is still susceptible. Below 1
+  the outbreak shrinks; above 1 it grows.</p>
+
+  <p>But the simulation cannot use R<sub>0</sub>. What it needs, every single timestep,
+  is a <i>rate</i>: the number &beta;<sub>0</sub>. So when you drag the R<sub>0</sub>
+  slider to 2.5, the applet has to work backwards and find the &beta;<sub>0</sub> that
+  produces 2.5. That sounds like a division. It is not, for two reasons.</p>
+
+  <p><b>First: you cannot infect the same friend twice.</b> If the rate on a link is
+  &beta; and you are infectious for &tau;<sub>I</sub> days, it is tempting to say the
+  expected number of infections down that link is &beta;&middot;&tau;<sub>I</sub>. For
+  a rate of 1 per day over 5 days that gives 5 &mdash; which is nonsense, because
+  there is only one friend at the other end. The honest answer is the probability of
+  at least one transmission, and because the infectious period is itself random
+  (gamma with shape <i>f</i>) it works out to</p>
+
+  <p style="text-align:center"><code>T = 1 &minus; (1 + &beta;&tau;<sub>I</sub>/f)<sup>&minus;f</sup></code></p>
+
+  <p>which for that same rate of 1 per day over 5 days with <i>f</i> = 4 gives
+  <b>0.96</b>, not 5. For a weak disease the two agree; for a strong one they are
+  wildly different. The applet uses the correct one.</p>
+
+  <p><b>Second: it matters whom you infect.</b> A hub tends to infect hubs, because
+  links lead to hubs more often than hubs are common. So R<sub>0</sub> is not a plain
+  average over people. It is the largest eigenvalue of the next-generation matrix
+  R<sub>kj</sub> = (j &minus; 1)&middot;&nu;<sub>k</sub>&middot;T<sub>kj</sub>, where
+  &nu;<sub>k</sub> is the chance that a link lands on somebody with <i>k</i> contacts.
+  The (j &minus; 1) is there because one of your <i>j</i> links is the one the disease
+  came in on, and you cannot send it back up that one.</p>
+
+  <p>There is no formula that inverts this, so the applet solves it numerically: it
+  guesses &beta;<sub>0</sub>, computes the eigenvalue on the network actually in front
+  of you, and halves the interval 48 times until it matches the R<sub>0</sub> you asked
+  for. Then it checks itself and prints the back-check in the panel, together with a
+  second, independent estimate (the non-backtracking eigenvalue) and the naive linear
+  one, so you can see how far apart they are.</p>
+
+  <p>How well does it work? Measured against real simulated outbreaks: within 5 % on
+  Erd&#337;s&ndash;R&eacute;nyi networks, within 13 % on the modular one, and within
+  about 10 % on power-law networks with a fixed time budget. With &tau; &prop; k on a
+  power-law network the measured value comes out well below the asked-for one &mdash;
+  because the hubs are infected in the first generation and then there are no hubs
+  left. That is real physics, the very degree bias the paper is about, not an error in
+  the conversion.</p>
+
+  <h4>A warning about the modular network</h4>
+
+  <p>The recipe w<sub>kj</sub> &prop; &tau;<sub>k</sub>&tau;<sub>j</sub>/(k&middot;j)
+  delivers the &tau; you asked for only if a person&rsquo;s friends have degrees
+  unrelated to their own. The <b>modular</b> generator here is not like that: it builds
+  clusters, so somebody in a big cluster has neighbours who are also in big clusters,
+  all with similar degrees. The realised &tau; therefore drifts away from the target
+  &mdash; at &alpha; = 1, where every &tau; ought to be 1, it runs from about 1.7 at
+  k = 7 down to about 0.8 at k = 20. Erd&#337;s&ndash;R&eacute;nyi stays flat to within
+  5 %. Keep that in mind when you compare the two.</p>
+
+  <h4>The controls, one box at a time</h4>
+
+  <p><b class="ct">Preset.</b> Three places to start.
+  <b>A &middot; modular</b> is a town of overlapping friendship groups.
+  <b>B &middot; PL clusters</b> makes the group sizes themselves follow a power law, so
+  there are a few enormous groups. <b>C &middot; PL net</b> is a scale-free network with
+  the measured social contact times. Each preset also sets R<sub>0</sub> = 2.5 and
+  starts the simulation.</p>
+
+  <p><b class="ct">Network.</b> Chooses how the links are made.
+  <b>Modular</b>: everybody belongs to one small cluster and one big one, and is linked
+  to everyone in both. <b>Erd&#337;s&ndash;R&eacute;nyi</b>: links thrown down at random,
+  so almost everybody has close to the average number &mdash; the boring, even case,
+  and the one the mathematics describes best. <b>Power Law</b>: a few people with very
+  many contacts and a long tail of people with few. <b>Nodes N</b> sets how many people
+  (100 to 5000; above about 2000 the drawing slows down).
+  <b>Rotation</b> is the spin speed, nothing more.
+  <b>Hub repulsion</b> pushes the well-connected people apart so you can see them; it
+  changes the picture only, never the disease. <b>BG</b> cycles the background colour,
+  for screenshots.</p>
+
+  <p><b class="ct">Modular Network.</b> <b>S</b> is the average size of a small cluster
+  (your household, say) and <b>B</b> the average size of a big one (your workplace).
+  With S = 2 and B = 12 a typical person has 1 + 11 = 12 contacts. The big clusters can
+  all be about the same size (<b>Uniform</b>) or follow a power law (<b>Power law</b>,
+  with offset <i>a</i> and exponent &gamma;), which gives you a handful of very large
+  gatherings.</p>
+
+  <p><b class="ct">Power-law Network.</b> The degrees are drawn from
+  P(k) &prop; 1/(k + a)<sup>&gamma;</sup>. &gamma; is the &lambda; of the threshold rule
+  above, so this slider is the one to move when you want to test
+  &lambda; &gt; 3 &minus; 2&alpha;. The offset <i>a</i> stops the formula from blowing up
+  at small k.</p>
+
+  <p><b class="ct">Erd&#337;s&ndash;R&eacute;nyi Network.</b> Just the average number of
+  contacts, &langle;k&rangle;.</p>
+
+  <p><b class="ct">Generation.</b> <b>Regenerate network</b> throws the whole thing away
+  and builds a fresh one with the current settings &mdash; a new random town, so the
+  numbers will differ a little. <b>Re-relax layout</b> keeps the same network and
+  reshuffles the picture. Underneath, the line of small print tells you the number of
+  links, the average degree and the largest degree you actually got.</p>
+
+  <p><b class="ct">Contact time &middot; degree&ndash;time relation.</b> The seven rules.
+  The first row is the &alpha; dial:</p>
+
+  <ul>
+    <li><b>Parallel &alpha; = 0</b> &mdash; &tau;<sub>k</sub> = k. Every link gets the same
+      contact time, no matter how busy either person is. Nobody&rsquo;s day ever fills
+      up. This is the classical assumption, and the one that abolishes the threshold.</li>
+    <li><b>&alpha; mix</b> &mdash; anywhere in between; drag the &alpha; slider.</li>
+    <li><b>Balanced &alpha; = 1</b> &mdash; &tau;<sub>k</sub> = 1 for everybody. A fixed
+      budget: every new friend takes time away from the others.</li>
+  </ul>
+
+  <p>The second row holds the four special cases:</p>
+
+  <ul>
+    <li><b>Social &tau;<sub>k</sub></b> &mdash; the measured face-to-face curve,
+      45(1 &minus; e<sup>&minus;k/12</sup>). Rises, then flattens.</li>
+    <li><b>Sexual &tau;<sub>k</sub></b> &mdash; the measured sexual curve,
+      25/k + 6.5k. Keeps rising in proportion.</li>
+    <li><b>Busiest</b> &mdash; w<sub>kj</sub> = 1/max(k, j)<sup>&alpha;</sup>. The busier
+      of the two decides how long they meet, which is often how it really goes: if your
+      friend has no time, it does not help that you have plenty. At &alpha; = 1 this is
+      exactly w = 1/max(k, j). Note it cannot be written as
+      &tau;<sub>k</sub>&tau;<sub>j</sub>/(k&middot;j) at all &mdash; it is a genuinely
+      different shape, which is why it is worth having.</li>
+    <li><b>Asym</b> &mdash; w<sub>k&rarr;j</sub> = 1/k. Only the <i>infector</i> splits a
+      budget; the receiver&rsquo;s degree does not count. So the link is thick in one
+      direction and thin in the other. Think of a lecturer: their time is split among
+      the audience, but each listener is giving the lecturer their full attention.</li>
+  </ul>
+
+  <p>Below the buttons, a line writes out the equation you have actually chosen, with
+  the current &alpha; substituted in, and then the real contact times it gives on this
+  network for a person with 5 friends and a person with 20.</p>
+
+  <p><b>Partition</b> splits each person&rsquo;s time between their small cluster and
+  their big one. At <b>home</b> = 0.5 the two get equal shares. Push it to 0.9 and
+  almost all contact happens inside the household &mdash; a lockdown, in effect &mdash;
+  and watch the disease have trouble getting from one household to the next.</p>
+
+  <p><b>Timestep dt</b> is how big a bite of time each simulation step takes. Small is
+  accurate but slow; large is fast but starts to distort things, because two events in
+  the same step get muddled. The read-out in the bottom right shows the actual chance
+  of infection per step, which is the number to watch: keep it small and dt is fine.
+  <b>Sim speed</b> is just how many steps per second get run &mdash; it does not change
+  the answer, only how fast you see it.</p>
+
+  <p><b class="ct">SEIR model.</b> <b>R<sub>0</sub></b> is the dial described above; the
+  small print under it shows the &beta;<sub>0</sub> it found and how well the back-check
+  agrees. If you ask for more than the network can deliver it tells you so in red.</p>
+
+  <p><b>Infection heterogeneity k</b> gives each person their own infectiousness, drawn
+  from a gamma distribution with that shape. Small k (0.05) means almost everybody
+  infects nobody while a rare individual infects dozens &mdash; real super-spreading.
+  Large k (10) means everybody is much alike. The average is held fixed, so R<sub>0</sub>
+  does not change; what changes is how lumpy the outbreak looks. With strong
+  super-spreading most introductions die out, and the ones that do not are explosive.</p>
+
+  <p><b>E duration</b> and <b>I duration</b> are the latent and infectious times in days.
+  <b>Form factor f</b> says how tightly they cluster round those means, as described
+  above. <b>R&rarr;S waning</b> is how long immunity lasts; slide it past 500 and it
+  reads &infin;, meaning immunity for ever &mdash; then the outbreak runs once and stops.
+  Below &infin;, the applet also imports a new case from outside every so often, so the
+  disease never disappears for good, and <b>Import interval</b> sets how often.
+  <b>R form factor</b> does for waning what f does for the infectious period.</p>
+
+  <p><b>Start / Pause</b> runs it. <b>Seed random</b> infects one random person.
+  <b>Reset</b> makes everybody susceptible again. The four counters show how many
+  people are in each state, and the small graph under them is the same thing over time.
+  <b>R*</b> underneath is the <i>measured</i> reproduction number &mdash; the average
+  number of people actually infected by those who have just recovered. At the start it
+  should sit near the R<sub>0</sub> you asked for; as the disease runs out of
+  susceptible people it falls below 1.</p>
+
+  <p><b class="ct">Export PNG.</b> Saves the network picture, the trajectory, or both
+  side by side.</p>
+
+  <h4>The two buttons at the bottom left</h4>
+
+  <p>Each button says what is <i>currently on screen</i>, not what clicking it will do.</p>
+
+  <p><b>&equiv; equal weight / &#9201; contact time.</b> Normally every link is drawn with
+  the same thickness and every person as the same size &mdash; that shows you the
+  network. Switch to contact time and the thickness of each link becomes w, and the size
+  of each person becomes their total &tau;. Now you are looking at the model instead of
+  the network. Try this: put a power-law network up, switch the view on, and flip between
+  Parallel and Balanced. Under Parallel the hubs are huge and every thread is the same.
+  Under Balanced the hubs are still large but their threads are hair-thin, while two
+  people with few contacts are joined by a fat rope. That picture <i>is</i> the paper.</p>
+
+  <p><b>&#9679; Nodes / &#9771; Humans.</b> Turns every sphere into a little person. The
+  colour is still the state, and a gold halo marks whoever started this outbreak. The
+  right arm is the interesting part: it points straight at the person who infected him.
+  Follow the arms back and you can trace the chain of infection. After immunity wanes
+  and he is infected again, the arm swings round to the new culprit.</p>
+
+  <h4>The small print at the bottom right</h4>
+
+  <p>Always visible, always current: which contact rule is on, the R<sub>0</sub> you
+  asked for, the &beta;<sub>0</sub> that was found for it, what that comes to on a typical
+  link (as a rate, as a chance per timestep, and as the chance of ever passing it along
+  that link), and the three durations. If the per-step chance ever stops looking small,
+  reduce dt.</p>
+
+  <h4>The plots below</h4>
+
+  <p>Scroll down, or use the pill at the bottom. <b>Exposed &amp; Infectious vs time</b>
+  is the epidemic curve &mdash; the thing on the news. <b>Outbreak arrows</b> marks each
+  fresh introduction. <b>R* vs time</b> is the measured reproduction number with a dashed
+  line at 1: every time the curve crosses that line, the epidemic turns around.</p>
+
+  <h4>Three things worth trying</h4>
+
+  <ul>
+    <li>Preset C, power-law network, R<sub>0</sub> = 1.2. Switch between
+      <b>Parallel &alpha; = 0</b> and <b>Balanced &alpha; = 1</b>. Same disease, same
+      network, same R<sub>0</sub> on paper &mdash; and one of them persists while the
+      other keeps dying out. That is the threshold appearing.</li>
+    <li>Set heterogeneity to 0.05 and press <b>Seed random</b> ten times. Count how many
+      times nothing happens. That is why we never know, at the start of an outbreak,
+      whether it is going to be serious.</li>
+    <li>Turn on <b>Partition</b> and push <b>home</b> to 0.9, with the view on contact
+      time. The links inside the little clusters go fat and the ones between them go
+      thin. Watch how long the disease takes to cross the town.</li>
+  </ul>
+
+  <p class="q" style="margin-top:14px">Model and figures: Aravinda, Freedman, Hvid,
+  Sneppen &amp; Frost Nielsen, <i>What&rsquo;s in a contact? Limited contact time
+  reshapes epidemics on networks</i>.</p>
+</div>
+
+<div id="viewbar">
+  <button id="ctBtn" title="switch between equal link thickness and thickness = contact time w (node size = total contact time τ)">≡ equal weight</button>
+  <button id="menBtn" title="switch between plain spheres and little humans; a human's right arm points at whoever infected him">● Nodes</button>
+</div>
+
+<div id="corner"></div>
+
+<div id="panel">
+  <h1>Disease on Social Networks</h1>
+
+  <div class="grp">
+    <h2>Preset</h2>
+    <div class="btns">
+      <button id="pA" class="on">A · modular</button>
+      <button id="pB">B · PL clusters</button>
+      <button id="pC">C · PL net</button>
+    </div>
+  </div>
+
+  <div class="grp">
+    <h2>Network</h2>
+    <div class="btns">
+      <button id="mModular" class="on">Modular</button>
+      <button id="mER">Erdős–R</button>
+      <button id="mPL">Power Law</button>
+    </div>
+    <div class="sub" id="netAbout" style="margin:8px 0 2px;font-size:10.5px;line-height:1.55"></div>
+    <label>Nodes N <span class="val" id="vN" style="float:right"></span></label>
+    <input type="range" id="N" min="100" max="5000" step="100" value="600">
+    <div class="twocol" style="margin-top:6px">
+      <div><label style="margin-top:0">Rotation <span class="val" id="vrot" style="float:right"></span></label>
+        <input type="range" id="rot" min="0" max="100" step="1" value="8"></div>
+      <div><label style="margin-top:0">Hub repulsion <span class="val" id="vrepk" style="float:right"></span></label>
+        <input type="range" id="repk" min="0" max="50" step="0.5" value="0"></div>
+    </div>
+    <div class="btns" style="margin-top:10px">
+      <button id="bg">BG: White</button>
+    </div>
+    <div class="legend">
+      <span><span class="bar" style="background:#4f6fd6"></span>big-cluster link</span>
+      <span><span class="bar" style="background:#22c071"></span>small-cluster link</span>
+      <span><span class="bar" style="background:#ff3b30"></span>infecting (source I)</span>
+      <span><span class="bar" style="background:#ffa028"></span>source recovered</span>
+    </div>
+  </div>
+
+  <div class="grp" id="modGrp">
+    <h2>Modular Network</h2>
+    <label>Small cluster avg members S <span class="val" id="vS" style="float:right"></span></label>
+    <input type="range" id="S" min="1" max="10" step="1" value="2">
+    <label>Big cluster avg members B <span class="val" id="vB" style="float:right"></span></label>
+    <input type="range" id="B" min="1" max="50" step="1" value="12">
+    <label>Big-cluster size distribution</label>
+    <div class="btns">
+      <button id="dUniform" class="on">Uniform</button>
+      <button id="dPower">Power law</button>
+    </div>
+    <div id="modPL" class="plbox hidden">
+      <div class="sub" style="margin-bottom:4px">cluster size P(s) ∝ 1/(s+a)<sup>γ</sup></div>
+      <div class="twocol">
+        <div><label>offset a <span class="val" id="vaM" style="float:right"></span></label>
+          <input type="range" id="aM" min="0" max="10" step="1" value="2"></div>
+        <div><label>exponent γ <span class="val" id="vgM" style="float:right"></span></label>
+          <input type="range" id="gM" min="2" max="3.5" step="0.1" value="2.5"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grp hidden" id="plNet">
+    <h2>Power-law Network</h2>
+    <div class="sub" style="margin-bottom:4px">degree P(k) ∝ 1/(k+a)<sup>γ</sup></div>
+    <div class="twocol">
+      <div><label>offset a <span class="val" id="vaP" style="float:right"></span></label>
+        <input type="range" id="aP" min="0" max="10" step="1" value="2"></div>
+      <div><label>exponent γ <span class="val" id="vgP" style="float:right"></span></label>
+        <input type="range" id="gP" min="2" max="3.5" step="0.1" value="2.5"></div>
+    </div>
+  </div>
+
+  <div class="grp hidden" id="erGrp">
+    <h2>Erdős–Rényi Network</h2>
+    <label>Average connectivity ⟨k⟩ <span class="val" id="vk" style="float:right"></span></label>
+    <input type="range" id="kdeg" min="1" max="10" step="1" value="6">
+  </div>
+
+  <div class="grp">
+    <h2>Generation</h2>
+    <div class="btns">
+      <button id="regen" class="go">⟳ Regenerate network</button>
+      <button id="relax">Re-relax layout</button>
+    </div>
+    <div class="sub" id="netInfo" style="margin-top:8px"></div>
+  </div>
+
+  <div class="grp">
+    <h2>Contact time · degree–time relation</h2>
+    <div class="sub" style="margin:0 0 7px;font-size:10px">
+      rate on the edge k–j: β<sub>kj</sub> = β₀·w<sub>kj</sub>,&nbsp;
+      w<sub>kj</sub> = (⟨k⟩/⟨τ⟩)·τ<sub>k</sub>τ<sub>j</sub>/(k·j).&nbsp;
+      τ<sub>k</sub> = total contact time of a degree-k node (⟨τ⟩ = 1).
+    </div>
+    <div class="sub" style="margin:0 0 7px;font-size:10px;
+         border-left:2px solid var(--E);padding-left:6px">
+      w<sub>kj</sub> delivers that τ<sub>k</sub> only where neighbour degrees are
+      uncorrelated, as in the configuration-model networks of the paper. The
+      <b>modular</b> generator is strongly assortative — a node's neighbours have
+      nearly its own degree — so the realised τ drifts from the one you asked for:
+      at α = 1, where every τ should be 1, it runs from ≈1.7 at k = 7 down to
+      ≈0.8 at k = 20. Erdős–Rényi stays flat to within 5 %.
+    </div>
+    <div class="btns">
+      <button id="rPar">Parallel α=0</button>
+      <button id="rMix">α mix</button>
+      <button id="rBal" class="on">Balanced α=1</button>
+    </div>
+    <div class="btns" style="margin-top:6px">
+      <button id="rSocial">Social τ<sub>k</sub></button>
+      <button id="rSexual">Sexual τ<sub>k</sub></button>
+      <button id="rBusy">Busiest</button>
+      <button id="rAsym">Asym</button>
+    </div>
+    <label>degree–time exponent α &nbsp;<span style="font-size:10px">(τ<sub>k</sub> ∝ k<sup>1−α</sup>)</span>
+      <span class="val" id="valpha" style="float:right"></span></label>
+    <input type="range" id="alpha" min="0" max="1" step="0.05" value="1">
+    <div class="sub" id="ruleOut" style="margin:4px 0 2px;font-size:10px"></div>
+    <div class="btns" style="margin-top:8px">
+      <button id="partBtn">Partition: off</button>
+    </div>
+    <div id="partGrp" class="hidden">
+      <label>home (share of τ spent in the small cluster) <span class="val" id="vhome" style="float:right"></span></label>
+      <input type="range" id="home" min="0" max="1" step="0.1" value="0.5">
+    </div>
+    <label>Timestep dt <span class="val" id="vdt" style="float:right"></span></label>
+    <input type="range" id="dt" min="0" max="14" step="1" value="11">
+    <label>Sim speed (steps/sec) <span class="val" id="vspd" style="float:right"></span></label>
+    <input type="range" id="spd" min="1" max="600" step="1" value="60">
+  </div>
+
+  <div class="grp">
+    <h2>SEIR model</h2>
+    <label>Basic reproduction R₀ <span class="val" id="vR0" style="float:right"></span></label>
+    <input type="range" id="R0" min="0" max="10" step="0.1" value="2.5">
+    <div class="sub" id="betaOut" style="margin:2px 0 4px"></div>
+    <label>Infection heterogeneity k <span class="val" id="vhet" style="float:right"></span></label>
+    <input type="range" id="het" min="0" max="9" step="1" value="9">
+    <div class="sub" style="margin:2px 0 4px;font-size:10px">small k → strong superspreading · large k → homogeneous · per-node β ~ Gamma(mean β)</div>
+    <label>E (latent) duration <span class="val" id="vEd" style="float:right"></span></label>
+    <input type="range" id="Ed" min="1" max="5" step="0.5" value="3">
+    <label>I (infectious) duration <span class="val" id="vId" style="float:right"></span></label>
+    <input type="range" id="Id" min="1" max="10" step="0.5" value="5">
+    <label>Form factor f (E,I gamma shape) <span class="val" id="vf" style="float:right"></span></label>
+    <input type="range" id="f" min="1" max="10" step="1" value="4">
+    <label>R→S waning duration <span class="val" id="vRd" style="float:right"></span></label>
+    <input type="range" id="Rd" min="50" max="550" step="50" value="100">
+    <label>R form factor k <span class="val" id="vkR" style="float:right"></span></label>
+    <input type="range" id="kR" min="1" max="10" step="1" value="4">
+    <div id="impGrp" class="hidden">
+      <label>Import interval (× R-duration) <span class="val" id="vimp" style="float:right"></span></label>
+      <input type="range" id="imp" min="0.1" max="10" step="0.1" value="1">
+    </div>
+    <div class="btns" style="margin-top:10px">
+      <button id="play" class="go">▶ Start</button>
+      <button id="seed">Seed random</button>
+      <button id="reset">Reset</button>
+    </div>
+    <div id="stats" style="margin-top:10px">
+      <div><div class="n" id="sS" style="color:var(--S)">0</div><div class="k">S</div></div>
+      <div><div class="n" id="sE" style="color:var(--E)">0</div><div class="k">E</div></div>
+      <div><div class="n" id="sI" style="color:var(--I)">0</div><div class="k">I</div></div>
+      <div><div class="n" id="sR" style="color:var(--R)">0</div><div class="k">R</div></div>
+    </div>
+    <div class="sub" id="rstarOut" style="margin-top:6px"></div>
+    <canvas id="curve"></canvas>
+    <div class="legend">
+      <span><span class="dot" style="background:var(--S)"></span>S</span>
+      <span><span class="dot" style="background:var(--E)"></span>E</span>
+      <span><span class="dot" style="background:var(--I)"></span>I</span>
+      <span><span class="dot" style="background:var(--R)"></span>R</span>
+    </div>
+  </div>
+
+  <div class="grp">
+    <h2>Export PNG</h2>
+    <div class="btns">
+      <button id="exNet">Network</button>
+      <button id="exTraj">Trajectory</button>
+      <button id="exBoth">Combined</button>
+    </div>
+  </div>
+</div>
+
+<div id="plots">
+  <div class="plotbox">
+    <h3>Exposed &amp; Infectious vs time
+      <span class="lg" id="eiInfo"></span>
+      <button id="obBtn">Outbreak arrows: off</button>
+    </h3>
+    <canvas id="plotEI"></canvas>
+  </div>
+  <div class="plotbox">
+    <h3>Effective reproduction R* vs time
+      <span class="lg">measured · avg over last ⟨I duration⟩ · dashed = 1 &nbsp;— x: time</span></h3>
+    <canvas id="plotR"></canvas>
+  </div>
+</div>
+
+<div id="toPlots">▾ time-series plots</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ---------- utils ----------
+// The whole model core below runs unchanged under node.js (no document, no THREE),
+// so the R0 conversion can be checked numerically outside the browser.
+const HEADLESS=(typeof document==='undefined');
+const STUB=HEADLESS?new Proxy(function(){},{get:()=>STUB,set:()=>true,apply:()=>STUB}):null;
+const $=id=>HEADLESS?STUB:document.getElementById(id);
+const rint=n=>Math.floor(Math.random()*n);
+const dpr=()=>Math.min(devicePixelRatio||1,2);
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rint(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
+function gammaSample(shape,mean){
+  shape=Math.max(1,Math.round(shape)); const scale=mean/shape;
+  let p=1; for(let i=0;i<shape;i++) p*=Math.random();
+  return -scale*Math.log(p+1e-12);
+}
+function gaussian(){ let u=0,v=0; while(u===0)u=Math.random(); while(v===0)v=Math.random();
+  return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); }
+function gammaStd(k){
+  if(k<1) return gammaStd(k+1)*Math.pow(Math.random(),1/k);
+  const d=k-1/3, c=1/Math.sqrt(9*d);
+  for(;;){ let x,v; do{ x=gaussian(); v=1+c*x; }while(v<=0); v=v*v*v;
+    const u=Math.random();
+    if(u<1-0.0331*x*x*x*x) return d*v;
+    if(Math.log(u)<0.5*x*x+d*(1-v+Math.log(v))) return d*v; }
+}
+function fmtNum(v){ v=Math.round(v*100)/100; return Math.abs(v)>=10?String(Math.round(v)):String(v); }
+function fmtDt(v){ return v>=1?'1':String(parseFloat(v.toPrecision(2))); }
+function niceTicks(min,max,count){
+  const span=(max-min)||1; let step=Math.pow(10,Math.floor(Math.log10(span/count)));
+  const err=(span/count)/step; if(err>=5)step*=5; else if(err>=2)step*=2;
+  const ticks=[]; const start=Math.ceil(min/step-1e-9)*step;
+  for(let v=start;v<=max+step*0.001;v+=step) ticks.push(Math.round(v/step)*step);
+  return ticks;
+}
+function keyOf(i,j){ return i<j ? i*1e7+j : j*1e7+i; }
+function dlURL(url,name){ const a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); }
+const dtValues=(()=>{ const a=[]; let v=0.0001; while(v<1-1e-9){ a.push(parseFloat(v.toPrecision(4))); v*=2; } a.push(1); return a; })();
+const hetValues=[0.05,0.1,0.15,0.2,0.3,0.5,1,2,5,10];
+function snapDtIndex(t){ t=Math.max(dtValues[0],Math.min(dtValues[dtValues.length-1],t));
+  let best=0,bd=1e9; for(let i=0;i<dtValues.length;i++){ const d=Math.abs(Math.log(dtValues[i]/t)); if(d<bd){bd=d;best=i;} } return best; }
+
+// ---------- state ----------
+let G={N:600,mode:'modular',S:2,B:12,dist:'uniform',a:2,gamma:2.5,kdeg:6,
+       rotSpeed:0.08, repK:0,
+       rule:'alpha', alpha:1, partition:false, home:0.5, dt:0.2048, speed:60,
+       R0:2.5, het:10, Ed:3, Id:5, f:4, Rd:100, Rinf:false, kR:4, importMult:1};
+let nodes=[], adj=[], adjHome=[], adjBig=[], deg=[], edges=[], erest=[], etype=[];
+let meanDeg=1, netExcess=1, netInvK=1;
+let state, timer, rcount, binf, srcOf;
+// contact-time weights: wAB[m] is the weight a->b of edge m, wBA[m] the weight b->a
+let wAB=null, wBA=null, tauN=null, tauMean=1, wMean=1, wScale=1;
+// incident edges of every node, flat (CSR): incE[incS[i] .. incS[i+1])
+let incS=null, incE=null;
+let beta0=0, R0max=0, R0hit=0;
+// every spell of being infectious gets a number, so a person is counted once
+// per neighbour however many times the contact repeats — that is what R₀ means
+let epi=null, epiCount=0, hitEpi=null;
+let linkSrc, linkPhase, outLinks, tgtLink, edgeIndexMap, activeLinkSet=new Set();
+let coneMesh=null, coneOf=null, coneFree=[], CONECAP=0;
+// outbreak tracking
+let obLinks=new Map();        // m -> src, all infections during current outbreak
+let obShow=false;             // show all outbreak arrows (orange) instead of dynamic
+let obActive=false, obSusStart=0, obExposed=0, exposedFlag=null;
+let recEvents=[];
+let simTime=0, lastRstar=0, curRstar=0;
+const SUS=0,EXP=1,INF=2,REC=3;
+let running=false, simAccum=0, history=[];
+let REST=8, nodeR=1, linkR=0.2;
+let ctView=false;        // contact-time view: node size = τ, link thickness = w
+let menMode=false;       // draw every node as a little person
+let cooling=1, settled=false, framed=false;
+const XSTRETCH=1.3;
+const bgColors=[0x000000,0xffffff], bgNames=['Black','White']; let bgIndex=0;
+function isPowerLaw(){ return G.mode==='pl' || (G.mode==='modular' && G.dist==='power'); }
+
+// ====================================================================
+//  NETWORK GENERATION
+// ====================================================================
+function makePowerSampler(a,gamma){
+  const KMAX=400, cdf=[]; let s=0;
+  for(let k=1;k<=KMAX;k++){ s+=1/Math.pow(k+a,gamma); cdf.push(s); }
+  return ()=>{ const r=Math.random()*s; for(let k=0;k<KMAX;k++) if(r<=cdf[k]) return k+1; return KMAX; };
+}
+function addEdge(i,j,map,rest){
+  if(i===j) return; const a=Math.min(i,j),b=Math.max(i,j),key=a*1e7+b;
+  if(!map.has(key)) map.set(key,rest);
+}
+function linkGroup(members,map,rest){
+  const m=members.length; if(m<2) return;
+  if(m<=60){ for(let i=0;i<m;i++) for(let j=i+1;j<m;j++) addEdge(members[i],members[j],map,rest); }
+  else{ for(let i=0;i<m;i++) for(let t=0;t<12;t++){ const j=rint(m); if(j!==i) addEdge(members[i],members[j],map,rest); } }
+}
+function assignHeterogeneity(){
+  const N=nodes.length; if(!N) return; binf=new Float32Array(N);
+  const k=G.het; let sum=0;
+  for(let i=0;i<N;i++){ const x=gammaStd(k)/k; binf[i]=x; sum+=x; }
+  const m=sum/N||1; for(let i=0;i<N;i++) binf[i]/=m;
+}
+
+function buildNetwork(){
+  const N=G.N;
+  REST=Math.pow(N,1/3)*1.9+4;
+  const restBig=REST, restSmall=REST*3*Math.pow(N/500,0.2);
+  nodeR=REST*0.085*Math.pow(500/N,1/3);
+  linkR=REST*0.00255;
+  nodes=new Array(N);
+  for(let i=0;i<N;i++){
+    const r=Math.cbrt(Math.random())*Math.pow(N,1/3)*REST*0.5+REST,
+      th=Math.random()*Math.PI*2, ph=Math.acos(2*Math.random()-1);
+    nodes[i]={x:r*Math.sin(ph)*Math.cos(th),y:r*Math.sin(ph)*Math.sin(th),z:r*Math.cos(ph),
+              fx:0,fy:0,fz:0};
+  }
+  const map=new Map(); let info='';
+
+  if(G.mode==='er'){
+    const targetEdges=Math.round(G.kdeg*N/2);
+    let tries=0,max=targetEdges*30;
+    while(map.size<targetEdges && tries++<max) addEdge(rint(N),rint(N),map,restBig);
+    info=`Erdős–Rényi · target ⟨k⟩=${G.kdeg}`;
+  }else if(G.mode==='pl'){
+    const samp=makePowerSampler(G.a,G.gamma);
+    const stubs=[]; for(let i=0;i<N;i++){ const k=samp(); for(let q=0;q<k;q++) stubs.push(i); }
+    if(stubs.length%2===1) stubs.pop();
+    shuffle(stubs);
+    for(let s=0;s<stubs.length;s+=2) addEdge(stubs[s],stubs[s+1],map,restBig);
+    info=`Power-law network (config model) · a=${G.a}, γ=${G.gamma}`;
+  }else{
+    const smallCount=Math.max(1,Math.round(N/G.S));
+    const smallMembers=Array.from({length:smallCount},()=>[]);
+    for(let i=0;i<N;i++) smallMembers[rint(smallCount)].push(i);
+    smallMembers.forEach(m=>linkGroup(m,map,restSmall));
+    let bigMembership;
+    if(G.dist==='power'){
+      const samp=makePowerSampler(G.a,G.gamma);
+      const sizes=[]; let tot=0;
+      while(tot<N){ const s=samp(); sizes.push(s); tot+=s; }
+      const pool=[]; sizes.forEach((s,ci)=>{ for(let q=0;q<s;q++) pool.push(ci); });
+      shuffle(pool); bigMembership=pool.slice(0,N);
+      info=`Modular · ${smallCount} small (S≈${G.S}) · ${sizes.length} big from power law (a=${G.a}, γ=${G.gamma})`;
+    }else{
+      const bigCount=Math.max(1,Math.round(N/G.B));
+      bigMembership=new Array(N);
+      for(let i=0;i<N;i++) bigMembership[i]=rint(bigCount);
+      info=`Modular · ${smallCount} small (S≈${G.S}) · ${bigCount} big (B≈${G.B})`;
+    }
+    const bigMap=new Map();
+    for(let i=0;i<N;i++){ const c=bigMembership[i]; if(!bigMap.has(c)) bigMap.set(c,[]); bigMap.get(c).push(i); }
+    bigMap.forEach(m=>linkGroup(m,map,restBig));
+  }
+
+  adj=Array.from({length:N},()=>[]);
+  adjHome=Array.from({length:N},()=>[]);
+  adjBig=Array.from({length:N},()=>[]);
+  edges=[]; erest=[]; etype=[];
+  map.forEach((rest,key)=>{ const a=Math.floor(key/1e7), b=key%1e7;
+    adj[a].push(b); adj[b].push(a); edges.push(a,b); erest.push(rest);
+    const small = rest>restBig*1.5; etype.push(small?1:0);
+    if(small){ adjHome[a].push(b); adjHome[b].push(a); } else { adjBig[a].push(b); adjBig[b].push(a); }
+  });
+  deg=new Float32Array(N); let s1=0,s2=0,sInv=0;
+  for(let i=0;i<N;i++){ const k=adj[i].length; deg[i]=k||1;
+    s1+=k; s2+=k*(k-1); sInv+= k>0?1/k:0; }
+  meanDeg=s1/N||1; netExcess=(s2/N)/meanDeg||1; netInvK=sInv/N||1;
+
+  buildIncidence(); buildClasses();
+  const E=edges.length/2;
+  edgeIndexMap=new Map();
+  for(let m=0;m<E;m++) edgeIndexMap.set(edges[2*m]*1e7+edges[2*m+1], m);
+  linkSrc=new Int32Array(E).fill(-1);
+  linkPhase=new Uint8Array(E);
+  outLinks=Array.from({length:N},()=>[]);
+  tgtLink=new Int32Array(N).fill(-1);
+  activeLinkSet=new Set();
+  obLinks=new Map(); obActive=false; obSusStart=0; obExposed=0; exposedFlag=new Uint8Array(N);
+
+  state=new Uint8Array(N); timer=new Float32Array(N); rcount=new Float32Array(N);
+  srcOf=new Int32Array(N).fill(-2);     // -2 never infected · -1 seeded · ≥0 the infector
+  epi=new Int32Array(N); epiCount=0; hitEpi=new Int32Array(2*(edges.length/2)).fill(-1);
+  assignHeterogeneity();
+  recEvents=[]; simTime=0; lastRstar=0; curRstar=0; history=[];
+  buildWeights(); solveBeta0();
+  $('netInfo').innerHTML=info+` · ⟨k⟩=${meanDeg.toFixed(1)} · ⟨k(k-1)⟩/⟨k⟩=${netExcess.toFixed(1)} · E=${(edges.length/2)|0}`;
+  rebuildScene(); reheat(); refresh(); updateBetaOut();
+}
+// incident edges of every node, as a flat CSR list
+function buildIncidence(){
+  const N=nodes.length, E=edges.length/2;
+  incS=new Int32Array(N+1); incE=new Int32Array(2*E);
+  for(let m=0;m<E;m++){ incS[edges[2*m]+1]++; incS[edges[2*m+1]+1]++; }
+  for(let i=0;i<N;i++) incS[i+1]+=incS[i];
+  const cur=Int32Array.from(incS);
+  for(let m=0;m<E;m++){ incE[cur[edges[2*m]]++]=m; incE[cur[edges[2*m+1]]++]=m; }
+}
+function reheat(){ cooling=1; settled=false; framed=false; }
+
+// ====================================================================
+//  CONTACT TIME:   β_kj = β₀·w_kj ,  w_kj = (⟨k⟩/⟨τ⟩)·τ_k·τ_j/(k·j)
+//  τ_k is the total contact time of a degree-k node — the degree–time
+//  relation of the paper.  Overall scale is fixed by ⟨τ⟩ = 1, so β₀ is
+//  the rate of a node that owns one unit of contact time.
+// ====================================================================
+const RULES={
+  alpha  :{name:'α family',  lab:'τ<sub>k</sub> ∝ k<sup>1−α</sup> , w<sub>kj</sub> ∝ (k·j)<sup>−α</sup>'},
+  social :{name:'social',    lab:'τ<sub>k</sub> = a(1−e<sup>−k/b</sup>), a=45, b=12 — Danon et al., face-to-face contact, saturates'},
+  sexual :{name:'sexual',    lab:'τ<sub>k</sub> = A/k + B·k, A=25, B=6.5 — RADAR, sexual acts, grows linearly'},
+  busiest:{name:'busiest',   lab:'w<sub>kj</sub> = 1/max(k,j)<sup>α</sup> — the busier of the two sets the contact time (not separable)'},
+  asym   :{name:'asym',      lab:'w<sub>k→j</sub> ∝ 1/k — fixed budget split by the infector alone (one-sided, τ<sub>k</sub> = const)'}
+};
+function tauOfDeg(k){
+  switch(G.rule){
+    case 'social': return 45*(1-Math.exp(-k/12));
+    case 'sexual': return 25/k + 6.5*k;
+    case 'asym':   return 1;
+    default:       return Math.pow(k,1-G.alpha);
+  }
+}
+// raw (unnormalised) directed weights; a global factor is divided out afterwards
+function rawW(ka,kb){
+  if(G.rule==='asym')    return [1/ka, 1/kb];
+  if(G.rule==='busiest'){ const v=1/Math.pow(Math.max(ka,kb),G.alpha); return [v,v]; }
+  const v=tauOfDeg(ka)*tauOfDeg(kb)/(ka*kb); return [v,v];
+}
+function buildWeights(){
+  const N=nodes.length, E=edges.length/2;
+  wAB=new Float64Array(E); wBA=new Float64Array(E); tauN=new Float64Array(N);
+  for(let m=0;m<E;m++){
+    const a=edges[2*m], b=edges[2*m+1];
+    let [vab,vba]=rawW(deg[a],deg[b]);
+    if(G.partition){ const q = etype[m]?G.home:(1-G.home); vab*=q; vba*=q; }
+    wAB[m]=vab; wBA[m]=vba; tauN[a]+=vab; tauN[b]+=vba;
+  }
+  let s=0; for(let i=0;i<N;i++) s+=tauN[i];
+  const sc = s>0 ? N/s : 1;                       // ⟨τ⟩ = 1
+  for(let m=0;m<E;m++){ wAB[m]*=sc; wBA[m]*=sc; }
+  for(let i=0;i<N;i++) tauN[i]*=sc;
+  tauMean=1; wScale=sc;
+  let sw=0; for(let m=0;m<E;m++) sw+=0.5*(wAB[m]+wBA[m]);
+  wMean = E>0 ? sw/E : 0;
+}
+// chance that one infectious node ever passes the disease along an edge of
+// weight w.  The infectious period is Gamma(shape f, mean Id), so with a
+// constant hazard β the escape probability is the Laplace transform
+//      E[e^(−β·T)] = (1 + β·Id/f)^(−f)      →   T = 1 − (1 + β·Id/f)^(−f)
+function edgeT(b0,b,w){ const x=b0*b*w*G.Id/G.f; return x<=0?0:1-Math.pow(1+x,-G.f); }
+
+// ---- degree classes, for the next-generation matrix of the paper ----
+let clsOf=null, clsK=null, clsP=null, clsNu=null, nCls=0;
+function buildClasses(){
+  const N=nodes.length; if(!N) return;
+  let kmin=1e9,kmax=1; for(let i=0;i<N;i++){ const k=deg[i]; if(k<kmin)kmin=k; if(k>kmax)kmax=k; }
+  const span=Math.log(kmax/kmin)||1, NB=64;
+  clsOf=new Int32Array(N);
+  const cnt=new Float64Array(NB+1), ksum=new Float64Array(NB+1);
+  for(let i=0;i<N;i++){
+    let c=Math.floor(Math.log(deg[i]/kmin)/span*NB); if(c<0)c=0; if(c>NB)c=NB;
+    clsOf[i]=c; cnt[c]++; ksum[c]+=deg[i];
+  }
+  const map=new Int32Array(NB+1).fill(-1); const K=[],P=[];
+  for(let c=0;c<=NB;c++) if(cnt[c]>0){ map[c]=K.length; K.push(ksum[c]/cnt[c]); P.push(cnt[c]/N); }
+  for(let i=0;i<N;i++) clsOf[i]=map[clsOf[i]];
+  nCls=K.length; clsK=Float64Array.from(K); clsP=Float64Array.from(P);
+  let mk=0; for(let c=0;c<nCls;c++) mk+=clsP[c]*clsK[c];
+  clsNu=new Float64Array(nCls);
+  for(let c=0;c<nCls;c++) clsNu[c]=clsK[c]*clsP[c]/(mk||1);
+}
+// R₀ of the paper: the spectral radius of the degree-dependent next-generation
+// matrix   R_kj = (j−1)·ν_k·T_kj ,  ν_k = k·P_k/⟨k⟩   (Eq. 3 and ρ(R)).
+// T_kj is taken straight from the network: the mean, over all edges that run
+// from a degree-j node to a degree-k node, of
+//      T = 1 − (1 + β₀·b·w·τ_I/f)^(−f)
+// so the realised weights and the realised per-node superspreading b are used
+// and nothing is linearised.  Degrees are grouped into at most 64 log classes.
+let cTs=null, cTn=null, cX=null;
+function R0deg(b0){
+  const E=edges.length/2; if(!E||!nCls) return 0;
+  const D=nCls;
+  if(!cTs||cTs.length!==D*D){ cTs=new Float64Array(D*D); cTn=new Float64Array(D*D); cX=new Float64Array(D); }
+  cTs.fill(0); cTn.fill(0);
+  for(let m=0;m<E;m++){
+    const a=edges[2*m], b=edges[2*m+1], ca=clsOf[a], cb=clsOf[b];
+    cTs[cb*D+ca]+=edgeT(b0,binf[a],wAB[m]); cTn[cb*D+ca]++;   // a (class ca) → b (class cb)
+    cTs[ca*D+cb]+=edgeT(b0,binf[b],wBA[m]); cTn[ca*D+cb]++;   // b → a
+  }
+  for(let q=0;q<D*D;q++) if(cTn[q]>0) cTs[q]/=cTn[q];
+  cX.fill(1); let lam=0;
+  for(let it=0;it<300;it++){
+    let sy=0, sx=0;
+    const y=new Float64Array(D);
+    for(let k=0;k<D;k++){ let s=0;
+      for(let j=0;j<D;j++) s+=(clsK[j]-1)*clsNu[k]*cTs[k*D+j]*cX[j];
+      y[k]=s; sy+=s; }
+    for(let d=0;d<D;d++) sx+=cX[d];
+    const nl = sx>0 ? sy/sx : 0;
+    if(sy<=0) return 0;
+    for(let d=0;d<D;d++) cX[d]=y[d]/sy;
+    if(it>5 && Math.abs(nl-lam)<1e-6*Math.max(1e-12,nl)){ lam=nl; break; }
+    lam=nl;
+  }
+  return lam;
+}
+
+// Cross-check: the leading eigenvalue of the non-backtracking (message-passing)
+// next-generation matrix on the network exactly as it stands,
+//      M[(j→l),(i→j)] = T(j→l)   for i ≠ l
+// Power iteration costs O(E) per sweep because
+//      y(j→l) = T(j→l)·( Σ_i x(i→j) − x(l→j) ).
+// It uses the realised degrees, the realised per-node superspreading β and
+// the exact T above, so no small-β approximation is made anywhere.
+let nbX=null, nbY=null, nbS=null;
+function R0nb(b0){
+  const N=nodes.length, E=edges.length/2; if(!E||!N) return 0;
+  if(!nbX||nbX.length!==2*E){ nbX=new Float64Array(2*E); nbY=new Float64Array(2*E); nbS=new Float64Array(N); }
+  const T=new Float64Array(2*E);
+  for(let m=0;m<E;m++){
+    const a=edges[2*m], b=edges[2*m+1];
+    T[2*m]   = edgeT(b0,binf[a],wAB[m]);   // a → b
+    T[2*m+1] = edgeT(b0,binf[b],wBA[m]);   // b → a
+  }
+  let any=false; for(let d=0;d<2*E;d++) if(nbX[d]>0){any=true;break;}
+  if(!any) for(let d=0;d<2*E;d++) nbX[d]=1;
+  let lam=0;
+  for(let it=0;it<150;it++){
+    nbS.fill(0);
+    for(let i=0;i<N;i++){ let s=0;
+      for(let p=incS[i];p<incS[i+1];p++){ const m=incE[p];
+        s += (edges[2*m]===i)? nbX[2*m+1] : nbX[2*m]; }     // in-edges of i
+      nbS[i]=s; }
+    let sum=0;
+    for(let i=0;i<N;i++){ const S=nbS[i];
+      for(let p=incS[i];p<incS[i+1];p++){ const m=incE[p];
+        const out=(edges[2*m]===i)?2*m:2*m+1, inn=out^1;
+        const v=T[out]*(S-nbX[inn]); nbY[out]=v>0?v:0; sum+=nbY[out]; } }
+    let tot=0; for(let d=0;d<2*E;d++) tot+=nbX[d];
+    const nl = tot>0 ? sum/tot : 0;
+    if(sum<=0){ lam=0; break; }
+    const inv=1/sum; for(let d=0;d<2*E;d++) nbX[d]=nbY[d]*inv;
+    if(it>6 && Math.abs(nl-lam)<1e-4*Math.max(1e-9,nl)){ lam=nl; break; }
+    lam=nl;
+  }
+  return lam;
+}
+// invert R₀ → β₀ by bisection in log β (R₀ grows monotonically with β₀).
+// There is no closed form — T is a (1+x)^(−f) curve and R₀ an eigenvalue —
+// so the inversion is done numerically, to a part in 10⁷.
+let R0nbHit=0;
+function solveBeta0(){
+  const E=edges.length/2;
+  if(!E||!binf){ beta0=0; R0max=0; R0hit=0; R0nbHit=0; return; }
+  R0max=R0deg(1e9);                                 // every contact certain to pass it on
+  const target=+G.R0;
+  if(target<=0){ beta0=0; R0hit=0; R0nbHit=0; return; }
+  if(target>=R0max){ beta0=1e9; R0hit=R0max; R0nbHit=R0nb(beta0); return; }
+  let lo=Math.log(1e-9), hi=Math.log(1e9);
+  for(let it=0;it<48;it++){
+    const mid=0.5*(lo+hi), v=R0deg(Math.exp(mid));
+    if(v<target) lo=mid; else hi=mid;
+    if(hi-lo<1e-7) break;
+  }
+  beta0=Math.exp(0.5*(lo+hi));
+  R0hit=R0deg(beta0); R0nbHit=R0nb(beta0);
+}
+// the linear (small-β) reference:  R₀ ≈ β₀·τ_I·⟨(k−1)·τ_k²/k⟩ / ⟨τ⟩
+function R0linear(b0){
+  const N=nodes.length; if(!N) return 0; let s=0;
+  for(let i=0;i<N;i++){ const k=deg[i]; s+=(k-1)*tauN[i]*tauN[i]/k; }
+  return b0*G.Id*s/N;
+}
+
+// ====================================================================
+//  THREE.JS SCENE
+// ====================================================================
+let renderer,scene,camera,group,balls,links,raycaster,mouse,keyLight,clipPlane;
+let linkMode=HEADLESS?'none':'cyl';
+const CYL_CAP=60000;
+let camTheta=0.6,camPhi=1.05,camDist=60;
+let dummy=null;
+let colS=null,colE=null,colI=null,colR=null;
+let bigLink=null,smallLink=null,colInfLink=null,colOrange=null;
+let Y=null,tmpDir=null,tmpQ=null;
+let UPV=null,panVd=null,panRight=null,panTarget=null;
+let UPV3=null,FWD3=null,tmpA=null,tmpB=null,qBody=null,qArm=null,qHalo=null;
+let menTorso=null,menHead=null,menLegs=null,menArms=null,menHalo=null;
+
+function initThree(){
+  dummy=new THREE.Object3D();
+  colS=new THREE.Color(0x3b82f6); colE=new THREE.Color(0xf59e0b);
+  colI=new THREE.Color(0xef4444); colR=new THREE.Color(0x22c55e);
+  bigLink=new THREE.Color(0x4f6fd6); smallLink=new THREE.Color(0x22c071);
+  colInfLink=new THREE.Color(0xff3b30); colOrange=new THREE.Color(0xffa028);
+  Y=new THREE.Vector3(0,1,0); tmpDir=new THREE.Vector3(); tmpQ=new THREE.Quaternion();
+  UPV=new THREE.Vector3(0,1,0); panVd=new THREE.Vector3();
+  panRight=new THREE.Vector3(); panTarget=new THREE.Vector3();
+  UPV3=new THREE.Vector3(0,1,0); FWD3=new THREE.Vector3(0,0,1);
+  tmpA=new THREE.Vector3(); tmpB=new THREE.Vector3();
+  qBody=new THREE.Quaternion(); qArm=new THREE.Quaternion(); qHalo=new THREE.Quaternion();
+  qHalo.setFromUnitVectors(FWD3,UPV3);              // the halo ring lies flat
+  const cv=$('view');
+  renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,preserveDrawingBuffer:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  renderer.localClippingEnabled=true;
+  clipPlane=new THREE.Plane(new THREE.Vector3(0,0,1),1e9);
+  scene=new THREE.Scene(); scene.background=new THREE.Color(bgColors[0]);
+  scene.fog=new THREE.FogExp2(bgColors[0],0.004);
+  camera=new THREE.PerspectiveCamera(58,1,0.1,20000);
+  group=new THREE.Group(); scene.add(group);
+  scene.add(new THREE.AmbientLight(0x8090a8,0.7));
+  keyLight=new THREE.DirectionalLight(0xffffff,0.85);
+  keyLight.castShadow=true; keyLight.shadow.mapSize.set(1024,1024);
+  scene.add(keyLight);
+  const fill=new THREE.DirectionalLight(0xbcccff,0.3); fill.position.set(-1,-0.6,-0.8); scene.add(fill);
+  raycaster=new THREE.Raycaster(); mouse=new THREE.Vector2();
+  resize(); addEventListener('resize',resize); setupControls(cv);
+}
+function applyBg(i){ bgIndex=((i%bgColors.length)+bgColors.length)%bgColors.length; const c=bgColors[bgIndex];
+  if(scene){ scene.background.setHex(c); scene.fog.color.setHex(c);
+    scene.fog.density = bgIndex===0?0.004:0.0005; }
+  $('bg').textContent='BG: '+bgNames[bgIndex]; }
+function resize(){ const w=innerWidth,h=innerHeight;
+  renderer.setSize(w,h); camera.aspect=w/h; camera.updateProjectionMatrix();
+  drawSideCurve(); drawEI(); drawR(); }
+function disposeMesh(m){ if(!m)return; group.remove(m); m.geometry.dispose(); m.material.dispose(); }
+
+function fitRadius(){
+  const N=nodes.length; if(!N) return REST;
+  if(!isPowerLaw()){
+    let r2=0; for(let i=0;i<N;i++){ const n=nodes[i]; const d=n.x*n.x+n.y*n.y+n.z*n.z; if(d>r2)r2=d; }
+    return Math.sqrt(r2);
+  }
+  let cx=0,cy=0,cz=0; for(let i=0;i<N;i++){ cx+=nodes[i].x; cy+=nodes[i].y; cz+=nodes[i].z; }
+  cx/=N; cy/=N; cz/=N;
+  const arr=new Float64Array(N);
+  for(let i=0;i<N;i++){ const dx=nodes[i].x-cx, dy=nodes[i].y-cy, dz=nodes[i].z-cz; arr[i]=dx*dx+dy*dy+dz*dz; }
+  arr.sort();
+  const idx=Math.min(N-1, Math.floor(N*0.98));
+  return Math.sqrt(arr[idx]);
+}
+function maxNodeR(){ if(!ctView||!tauN) return nodeR;
+  let s=1; for(let i=0;i<tauN.length;i++){ const v=nodeScaleOf(i); if(v>s) s=v; }
+  return nodeR*s; }
+function fitCamera(){ const R=(fitRadius()||REST)+maxNodeR()*1.5;
+  const tv=Math.tan(camera.fov*Math.PI/360), th=tv*camera.aspect;
+  // the group is stretched by XSTRETCH in x, so a narrow (phone) window has to
+  // pull back further or the network runs off the sides
+  camDist=Math.max(R/tv, R*XSTRETCH/th); }
+function updateLighting(R){
+  keyLight.position.set(R,R*1.3,R*0.8);
+  const sc=keyLight.shadow.camera;
+  sc.left=-R*1.6; sc.right=R*1.6; sc.top=R*1.3; sc.bottom=-R*1.3; sc.near=1; sc.far=R*6;
+  sc.updateProjectionMatrix();
+}
+
+function rebuildScene(){
+  if(HEADLESS||!scene) return;
+  disposeMesh(balls); disposeMesh(links); disposeMesh(coneMesh); balls=links=coneMesh=null;
+  group.scale.set(XSTRETCH, 1, 1);
+  const N=nodes.length, E=edges.length/2;
+  const seg = N>2000?8 : N>800?12 : 16;
+  const sphere=new THREE.SphereGeometry(1,seg,Math.max(6,seg-4));
+  const ballMat=new THREE.MeshPhongMaterial({shininess:45,specular:0x222a38,clippingPlanes:[clipPlane]});
+  balls=new THREE.InstancedMesh(sphere,ballMat,N);
+  balls.instanceMatrix.setUsage(THREE.DynamicDrawUsage); balls.frustumCulled=false;
+  group.add(balls);
+  for(let i=0;i<N;i++) balls.setColorAt(i,colS);
+  balls.instanceColor.needsUpdate=true;
+
+  if(E<=CYL_CAP){
+    linkMode='cyl';
+    const cylGeo=new THREE.CylinderGeometry(1,1,1,6,1,true);
+    const linkMat=new THREE.MeshPhongMaterial({color:0xffffff,shininess:15,clippingPlanes:[clipPlane]});
+    links=new THREE.InstancedMesh(cylGeo,linkMat,Math.max(1,E));
+    links.instanceMatrix.setUsage(THREE.DynamicDrawUsage); links.frustumCulled=false;
+    links.receiveShadow=true;
+    group.add(links);
+    for(let m=0;m<E;m++) links.setColorAt(m, etype[m]?smallLink:bigLink);
+    if(links.instanceColor) links.instanceColor.needsUpdate=true;
+
+    CONECAP=Math.min(E,6000);
+    const coneGeo=new THREE.ConeGeometry(1,1,12);
+    const coneMat=new THREE.MeshPhongMaterial({color:0xffffff,emissive:0x200000,shininess:30,clippingPlanes:[clipPlane]});
+    coneMesh=new THREE.InstancedMesh(coneGeo,coneMat,Math.max(1,CONECAP));
+    coneMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); coneMesh.frustumCulled=false;
+    group.add(coneMesh);
+    coneOf=new Int32Array(E).fill(-1); coneFree=[];
+    for(let s=CONECAP-1;s>=0;s--){ coneFree.push(s); coneMesh.setColorAt(s,colInfLink); hideCone(s); }
+    if(coneMesh.instanceColor) coneMesh.instanceColor.needsUpdate=true;
+  }else{
+    linkMode='line'; coneMesh=null; coneOf=null; coneFree=[]; CONECAP=0;
+    const lg=new THREE.BufferGeometry();
+    lg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(edges.length*3),3));
+    const col=new Float32Array(edges.length*3);
+    for(let m=0;m<E;m++){ const c=etype[m]?smallLink:bigLink;
+      for(const v of [2*m,2*m+1]){ col[v*3]=c.r;col[v*3+1]=c.g;col[v*3+2]=c.b; } }
+    lg.setAttribute('color',new THREE.BufferAttribute(col,3));
+    links=new THREE.LineSegments(lg,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:0.3,clippingPlanes:[clipPlane]}));
+    links.frustumCulled=false;
+    group.add(links);
+  }
+
+  const Rnet=REST*Math.pow(N,1/3)*0.62+REST*2.5;
+  camDist=Rnet*1.2; updateLighting(Rnet);
+  const useShadow = N<=1500 && linkMode==='cyl';
+  renderer.shadowMap.enabled=useShadow;
+  balls.castShadow=useShadow; balls.receiveShadow=useShadow;
+  buildMen(N); applyMenMode();
+  updateMatrices(); syncColors();
+}
+
+// ---- contact-time view: node size ∝ τ_k , link thickness ∝ w_kj ----
+function nodeScaleOf(i){
+  if(!ctView||!tauN) return 1;
+  const t=tauN[i]/(tauMean||1);
+  return Math.max(0.3,Math.min(3,t));          // proportional, clamped so it stays visible
+}
+function ctLinkScale(m){
+  if(!ctView||!wAB||!wMean) return 1;
+  const w=0.5*(wAB[m]+wBA[m])/wMean;
+  return Math.max(0.12,Math.min(8,w));
+}
+
+// ---- infection link / arrow helpers (mode-aware: dynamic vs outbreak) ----
+function linkRadOf(m){
+  if(ctView) return linkR*ctLinkScale(m);       // thickness = contact time on that link
+  if(obShow) return obLinks.has(m)?linkR*3.5:linkR;
+  const p=linkPhase[m]; return p===1?linkR*5 : p===2?linkR*3.5 : linkR;
+}
+function linkColorOf(m){
+  if(obShow) return obLinks.has(m)?colOrange:(etype[m]?smallLink:bigLink);
+  const p=linkPhase[m]; return p===1?colInfLink : p===2?colOrange : (etype[m]?smallLink:bigLink);
+}
+function coneSrcOf(m){ if(obShow) return obLinks.has(m)?obLinks.get(m):-1; return linkPhase[m]>0?linkSrc[m]:-1; }
+function conePhaseOf(m){ return obShow?2:linkPhase[m]; }
+function setLinkMatrix(m){
+  if(linkMode!=='cyl'||!links) return;
+  const A=nodes[edges[2*m]],B=nodes[edges[2*m+1]];
+  tmpDir.set(B.x-A.x,B.y-A.y,B.z-A.z); const len=tmpDir.length()||0.0001;
+  dummy.position.set((A.x+B.x)/2,(A.y+B.y)/2,(A.z+B.z)/2);
+  tmpQ.setFromUnitVectors(Y,tmpDir.multiplyScalar(1/len)); dummy.quaternion.copy(tmpQ);
+  const rad=linkRadOf(m); dummy.scale.set(rad,len,rad); dummy.updateMatrix();
+  links.setMatrixAt(m,dummy.matrix); links.instanceMatrix.needsUpdate=true;
+}
+function setLinkColor(m){
+  if(linkMode!=='cyl'||!links) return;
+  links.setColorAt(m,linkColorOf(m));
+  if(links.instanceColor) links.instanceColor.needsUpdate=true;
+}
+function setCone(slot,a,b,phase){
+  if(!coneMesh) return;
+  const A=nodes[a],B=nodes[b];
+  tmpDir.set(B.x-A.x,B.y-A.y,B.z-A.z); const len=tmpDir.length()||1; tmpDir.multiplyScalar(1/len);
+  const f=phase===2?0.7:1;
+  const cr=linkR*11*f, ch=Math.min(len*0.45, nodeR*1.8)*(phase===2?0.85:1);
+  const ax=B.x-tmpDir.x*nodeR*0.9, ay=B.y-tmpDir.y*nodeR*0.9, az=B.z-tmpDir.z*nodeR*0.9;
+  dummy.position.set(ax-tmpDir.x*ch*0.5, ay-tmpDir.y*ch*0.5, az-tmpDir.z*ch*0.5);
+  tmpQ.setFromUnitVectors(Y,tmpDir); dummy.quaternion.copy(tmpQ);
+  dummy.scale.set(cr,ch,cr); dummy.updateMatrix();
+  coneMesh.setMatrixAt(slot,dummy.matrix); coneMesh.instanceMatrix.needsUpdate=true;
+}
+function setConeColor(slot,phase){ if(!coneMesh)return;
+  coneMesh.setColorAt(slot, phase===2?colOrange:colInfLink);
+  if(coneMesh.instanceColor) coneMesh.instanceColor.needsUpdate=true; }
+function hideCone(slot){ if(!coneMesh)return;
+  dummy.position.set(0,0,0); dummy.quaternion.identity(); dummy.scale.set(0,0,0); dummy.updateMatrix();
+  coneMesh.setMatrixAt(slot,dummy.matrix); coneMesh.instanceMatrix.needsUpdate=true; }
+function freeCone(m){ if(!coneOf) return; const slot=coneOf[m]; if(slot>=0){ hideCone(slot); coneFree.push(slot); coneOf[m]=-1; } }
+function setConeFor(m){
+  if(!coneMesh||!coneOf) return;
+  const src=coneSrcOf(m);
+  if(src<0){ freeCone(m); return; }
+  if(coneOf[m]<0){ if(coneFree.length) coneOf[m]=coneFree.pop(); else return; }
+  const b=(edges[2*m]===src)?edges[2*m+1]:edges[2*m]; const ph=conePhaseOf(m);
+  setCone(coneOf[m],src,b,ph); setConeColor(coneOf[m],ph);
+}
+function renderLink(m){ if(linkMode!=='cyl'||!links) return; setLinkColor(m); setLinkMatrix(m); setConeFor(m); }
+function refreshAllLinks(){ if(linkMode!=='cyl'||!linkPhase) return; for(let m=0;m<linkPhase.length;m++) renderLink(m); }
+
+function markLink(m,src,tgt){
+  if(m==null||linkMode!=='cyl'||!linkSrc) return;
+  if(state[src]!==INF) return;
+  obLinks.set(m,src);                           // record for the current outbreak
+  if(!(linkSrc[m]===src && linkPhase[m]===1)){
+    linkSrc[m]=src; linkPhase[m]=1;
+    if(outLinks[src]) outLinks[src].push(m);
+    tgtLink[tgt]=m; activeLinkSet.add(m);
+  }
+  renderLink(m);
+}
+function revertLink(m){ linkSrc[m]=-1; linkPhase[m]=0; activeLinkSet.delete(m); renderLink(m); }
+function onNodeRecover(i){
+  if(linkMode!=='cyl') return;
+  const ol=outLinks[i];
+  if(ol){ for(const m of ol){ if(linkSrc[m]===i && linkPhase[m]===1){ linkPhase[m]=2; renderLink(m); } } ol.length=0; }
+  const im=tgtLink[i];
+  if(im>=0 && linkPhase[im]>0) revertLink(im);
+  tgtLink[i]=-1;
+}
+function clearDynamicLinks(){
+  if(!linkPhase) return;
+  for(let m=0;m<linkPhase.length;m++){ linkPhase[m]=0; linkSrc[m]=-1; }
+  if(activeLinkSet) activeLinkSet.clear();
+  if(outLinks) for(const a of outLinks) a.length=0;
+  if(tgtLink) tgtLink.fill(-1);
+}
+function resetOutbreakArrows(){ obLinks=new Map(); clearDynamicLinks(); refreshAllLinks(); }
+
+function updateMatrices(){
+  if(!balls)return; const N=nodes.length;
+  for(let i=0;i<N;i++){ const n=nodes[i];
+    dummy.position.set(n.x,n.y,n.z); dummy.scale.setScalar(nodeR*nodeScaleOf(i)); dummy.quaternion.identity();
+    dummy.updateMatrix(); balls.setMatrixAt(i,dummy.matrix);
+  }
+  balls.instanceMatrix.needsUpdate=true;
+  if(menMode) updateMen();
+  if(linkMode==='cyl'){
+    for(let e=0,m=0;e<edges.length;e+=2,m++){
+      const A=nodes[edges[e]],B=nodes[edges[e+1]];
+      tmpDir.set(B.x-A.x,B.y-A.y,B.z-A.z);
+      const len=tmpDir.length()||0.0001;
+      dummy.position.set((A.x+B.x)/2,(A.y+B.y)/2,(A.z+B.z)/2);
+      tmpQ.setFromUnitVectors(Y,tmpDir.multiplyScalar(1/len));
+      dummy.quaternion.copy(tmpQ);
+      const rad=linkRadOf(m);
+      dummy.scale.set(rad,len,rad);
+      dummy.updateMatrix(); links.setMatrixAt(m,dummy.matrix);
+    }
+    links.instanceMatrix.needsUpdate=true;
+    if(obShow){ for(const m of obLinks.keys()) setConeFor(m); }
+    else { for(const m of activeLinkSet) setConeFor(m); }
+  }else{
+    const lp=links.geometry.attributes.position.array;
+    for(let e=0,k=0;e<edges.length;e++,k+=3){ const n=nodes[edges[e]]; lp[k]=n.x;lp[k+1]=n.y;lp[k+2]=n.z; }
+    links.geometry.attributes.position.needsUpdate=true;
+  }
+}
+
+function syncColors(){
+  if(!balls)return;
+  for(let i=0;i<nodes.length;i++){ const v=state[i];
+    balls.setColorAt(i, v===INF?colI : v===EXP?colE : v===REC?colR : colS); }
+  balls.instanceColor.needsUpdate=true;
+  if(menMode) updateMen();
+}
+
+// ====================================================================
+//  LITTLE PEOPLE  (same construction as the wrong-ideas applet)
+//  The right arm points at whoever infected him — srcOf[i].
+// ====================================================================
+function colorOf(i){ const v=state[i]; return v===INF?colI : v===EXP?colE : v===REC?colR : colS; }
+function manScale(i){ return nodeR*nodeScaleOf(i)*1.7; }
+/* the horizontal direction this person faces: towards whoever infected him */
+function manFacing(i,out){
+  const src=srcOf?srcOf[i]:-2, n=nodes[i];
+  if(src>=0 && src<nodes.length){
+    const m=nodes[src]; out.set(m.x-n.x,0,m.z-n.z);
+    if(out.lengthSq()>1e-9){ out.normalize(); return true; }
+  }
+  out.set(n.x,0,n.z);                       /* nobody infected him: face outward */
+  if(out.lengthSq()<1e-9) out.set(0,0,1); else out.normalize();
+  return false;
+}
+function buildMen(N){
+  for(const m of [menTorso,menHead,menLegs,menArms,menHalo]) disposeMesh(m);
+  menTorso=menHead=menLegs=menArms=menHalo=null;
+  if(HEADLESS||!scene||!N) return;
+  const seg=N>2000?5:7;
+  const mk=(geo,mat,count)=>{ const m=new THREE.InstancedMesh(geo,mat,count);
+    m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.frustumCulled=false;
+    group.add(m); return m; };
+  const skin=new THREE.MeshPhongMaterial({shininess:28,specular:0x1c2432,clippingPlanes:[clipPlane]});
+  menLegs =mk(new THREE.CylinderGeometry(0.075,0.075,0.60,seg), skin,         2*N);
+  menTorso=mk(new THREE.CylinderGeometry(0.17,0.26,0.62,seg),   skin.clone(),   N);
+  menArms =mk(new THREE.CylinderGeometry(0.065,0.065,0.60,seg), skin.clone(), 2*N);
+  menHead =mk(new THREE.SphereGeometry(0.25,seg+3,seg+1),       skin.clone(),   N);
+  const gold=new THREE.MeshPhongMaterial({color:0xffcf33,emissive:0x5a3f00,shininess:70,
+                                          clippingPlanes:[clipPlane]});
+  menHalo =mk(new THREE.TorusGeometry(0.34,0.06,5,12), gold, N);
+  for(const m of [menTorso,menHead,menLegs,menArms,menHalo]) m.visible=false;
+}
+function updateMen(){
+  if(HEADLESS||!menTorso) return;
+  const N=Math.min(nodes.length,menTorso.count);
+  for(let i=0;i<N;i++){
+    const n=nodes[i], s=manScale(i);
+    const told=manFacing(i,tmpA);
+    const fx=tmpA.x, fz=tmpA.z, rx=fz, rz=-fx;     /* right = up × forward */
+    qBody.setFromUnitVectors(FWD3,tmpA);
+    const col=colorOf(i);
+    /* two legs */
+    for(let L=0;L<2;L++){ const g=L?1:-1;
+      dummy.position.set(n.x+rx*0.15*s*g, n.y+0.30*s, n.z+rz*0.15*s*g);
+      dummy.quaternion.identity(); dummy.scale.setScalar(s); dummy.updateMatrix();
+      menLegs.setMatrixAt(2*i+L,dummy.matrix); menLegs.setColorAt(2*i+L,col); }
+    /* torso, turned towards the one who infected him */
+    dummy.position.set(n.x,n.y+0.92*s,n.z);
+    dummy.quaternion.copy(qBody); dummy.scale.setScalar(s); dummy.updateMatrix();
+    menTorso.setMatrixAt(i,dummy.matrix); menTorso.setColorAt(i,col);
+    /* head */
+    dummy.position.set(n.x,n.y+1.44*s,n.z); dummy.updateMatrix();
+    menHead.setMatrixAt(i,dummy.matrix); menHead.setColorAt(i,col);
+    /* arms — the right one points at the node he caught it from */
+    for(let A=0;A<2;A++){ const g=A?1:-1;
+      const sx=n.x+rx*0.26*s*g, sy=n.y+1.16*s, sz=n.z+rz*0.26*s*g;
+      let dx,dy,dz;
+      if(A===1&&told){ dx=fx; dy=0.20; dz=fz; }
+      else { dx=rx*0.30*g; dy=-1; dz=rz*0.30*g; }
+      const dl=Math.hypot(dx,dy,dz)||1; dx/=dl; dy/=dl; dz/=dl;
+      tmpB.set(dx,dy,dz); qArm.setFromUnitVectors(UPV3,tmpB);
+      dummy.position.set(sx+dx*0.30*s, sy+dy*0.30*s, sz+dz*0.30*s);
+      dummy.quaternion.copy(qArm); dummy.scale.setScalar(s); dummy.updateMatrix();
+      menArms.setMatrixAt(2*i+A,dummy.matrix); menArms.setColorAt(2*i+A,col); }
+    /* halo — this one started the outbreak (seeded or imported) */
+    const halo = srcOf && srcOf[i]===-1 && state[i]!==SUS;
+    dummy.position.set(n.x,n.y+1.90*s,n.z);
+    dummy.quaternion.copy(qHalo); dummy.scale.setScalar(halo?s:0); dummy.updateMatrix();
+    menHalo.setMatrixAt(i,dummy.matrix);
+  }
+  for(const m of [menTorso,menHead,menLegs,menArms,menHalo]){
+    m.instanceMatrix.needsUpdate=true;
+    if(m.instanceColor) m.instanceColor.needsUpdate=true; }
+}
+function applyMenMode(){
+  if(HEADLESS) return;
+  if(balls) balls.visible=!menMode;
+  for(const m of [menTorso,menHead,menLegs,menArms,menHalo]) if(m) m.visible=menMode;
+  const b=$('menBtn'); b.classList.toggle('on',menMode);
+  b.textContent = menMode?'☻ Humans':'● Nodes';
+  if(menMode) updateMen();
+}
+
+// ---- overdamped relaxation ----
+function layoutStep(){
+  const N=nodes.length; if(!N) return 0;
+  for(let i=0;i<N;i++){ const n=nodes[i]; n.fx=0;n.fy=0;n.fz=0; }
+  const kS=0.6;
+  for(let e=0,m=0;e<edges.length;e+=2,m++){
+    const A=nodes[edges[e]],B=nodes[edges[e+1]];
+    let dx=B.x-A.x,dy=B.y-A.y,dz=B.z-A.z;
+    const d=Math.hypot(dx,dy,dz)||0.001, f=kS*(d-erest[m])/d;
+    dx*=f;dy*=f;dz*=f;
+    A.fx+=dx;A.fy+=dy;A.fz+=dz; B.fx-=dx;B.fy-=dy;B.fz-=dz;
+  }
+  const rep=REST*REST*0.8;
+  const hubPref = G.repK>0 ? G.repK*0.1*REST*REST*REST*REST/(meanDeg*meanDeg) : 0;
+  if(N<=900){
+    for(let i=0;i<N;i++){ const A=nodes[i];
+      for(let j=i+1;j<N;j++){ const B=nodes[j];
+        const dxo=A.x-B.x,dyo=A.y-B.y,dzo=A.z-B.z; const d2=dxo*dxo+dyo*dyo+dzo*dzo+0.01;
+        const inv=1/Math.sqrt(d2);
+        let f=rep/d2;
+        if(hubPref) f+= hubPref*deg[i]*deg[j]/(d2*d2)*Math.sqrt(d2);
+        f*=inv;
+        const fx=dxo*f, fy=dyo*f, fz=dzo*f;
+        A.fx+=fx;A.fy+=fy;A.fz+=fz; B.fx-=fx;B.fy-=fy;B.fz-=fz;
+      }}
+  }else{
+    for(let i=0;i<N;i++){ const A=nodes[i];
+      for(let t=0;t<6;t++){ const j=rint(N); if(j===i)continue; const B=nodes[j];
+        const dxo=A.x-B.x,dyo=A.y-B.y,dzo=A.z-B.z; const d2=dxo*dxo+dyo*dyo+dzo*dzo+0.01;
+        const inv=1/Math.sqrt(d2);
+        let f=rep*0.5/d2;
+        if(hubPref) f+= hubPref*deg[i]*deg[j]/(d2*d2)*Math.sqrt(d2)*(N/6);
+        f*=inv;
+        A.fx+=dxo*f;A.fy+=dyo*f;A.fz+=dzo*f;
+      }}
+  }
+  const step=0.18*cooling, maxd=REST*0.5; let moved=0;
+  for(let i=0;i<N;i++){ const n=nodes[i];
+    let dx=n.fx*step - n.x*0.002, dy=n.fy*step - n.y*0.002, dz=n.fz*step - n.z*0.002;
+    const dl=Math.hypot(dx,dy,dz); if(dl>maxd){ const s=maxd/dl; dx*=s;dy*=s;dz*=s; }
+    n.x+=dx;n.y+=dy;n.z+=dz; moved+=Math.abs(dx)+Math.abs(dy)+Math.abs(dz);
+  }
+  let mx=0,my=0,mz=0; for(let i=0;i<N;i++){ mx+=nodes[i].x; my+=nodes[i].y; mz+=nodes[i].z; }
+  mx/=N; my/=N; mz/=N;
+  for(let i=0;i<N;i++){ nodes[i].x-=mx; nodes[i].y-=my; nodes[i].z-=mz; }
+  cooling=Math.max(0,cooling*0.992-0.0008);
+  if(cooling<=0.001 || moved/N<REST*0.0008) settled=true;
+}
+
+// ---------- camera + interaction ----------
+function setupControls(cv){
+  let drag=false,px=0,py=0;
+  cv.addEventListener('pointerdown',e=>{drag=true;px=e.clientX;py=e.clientY;cv.dragMoved=false;});
+  addEventListener('pointerup',()=>drag=false);
+  addEventListener('pointermove',e=>{
+    if(!drag)return; if(Math.abs(e.clientX-px)+Math.abs(e.clientY-py)>3) cv.dragMoved=true;
+    camTheta-=(e.clientX-px)*0.005; camPhi-=(e.clientY-py)*0.005;
+    camPhi=Math.max(0.12,Math.min(Math.PI-0.12,camPhi)); px=e.clientX;py=e.clientY;
+  });
+  cv.addEventListener('wheel',e=>{e.preventDefault(); camDist*=(1+Math.sign(e.deltaY)*0.08);},{passive:false});
+  cv.addEventListener('click',e=>{ if(cv.dragMoved)return; onClickInfect(e); });
+}
+function onClickInfect(e){
+  mouse.x=(e.clientX/innerWidth)*2-1; mouse.y=-(e.clientY/innerHeight)*2+1;
+  raycaster.setFromCamera(mouse,camera);
+  const wasVis=balls.visible; balls.visible=true;
+  const hit=raycaster.intersectObject(balls);
+  balls.visible=wasVis;
+  if(hit.length && hit[0].instanceId!=null){ const id=hit[0].instanceId;
+    if(state[id]===SUS){ startOutbreakIfNeeded(); }
+    state[id]=INF; timer[id]=gammaSample(G.f,G.Id); rcount[id]=0; epi[id]=++epiCount; srcOf[id]=-1; refresh(); }
+}
+
+// ====================================================================
+//  OUTBREAK + SEIR DYNAMICS
+// ====================================================================
+function startOutbreakIfNeeded(){
+  if(obActive) return;
+  obActive=true; resetOutbreakArrows();
+  let s=0; for(let k=0;k<state.length;k++) if(state[k]===SUS) s++;
+  obSusStart=s; obExposed=0; if(exposedFlag) exposedFlag.fill(0);
+}
+function seedRandom(n=1){ if(!nodes.length)return;
+  for(let k=0;k<n;k++){ const id=rint(state.length); if(state[id]===SUS) startOutbreakIfNeeded();
+    state[id]=INF; timer[id]=gammaSample(G.f,G.Id); rcount[id]=0; epi[id]=++epiCount; srcOf[id]=-1; }
+  refresh(); }
+function seedTop(){
+  if(!nodes.length) return; const N=nodes.length;
+  let mean=0; for(let i=0;i<N;i++) mean+=binf[i]; mean/=N;
+  const idx=Array.from({length:N},(_,i)=>i);
+  idx.sort((a,b)=>binf[b]-binf[a]);
+  const topCount=Math.max(1,Math.floor(N*0.05));
+  const thr=binf[idx[topCount-1]];
+  const pick = (thr<=mean*1.15) ? rint(N) : idx[rint(topCount)];
+  if(state[pick]===SUS) startOutbreakIfNeeded();
+  state[pick]=INF; timer[pick]=gammaSample(G.f,G.Id); rcount[pick]=0; epi[pick]=++epiCount; srcOf[pick]=-1; refresh();
+}
+function resetDisease(){ if(state){ state.fill(SUS); timer.fill(0); rcount.fill(0); srcOf.fill(-2); }
+  obLinks=new Map(); obActive=false; obSusStart=0; obExposed=0; if(exposedFlag) exposedFlag.fill(0);
+  clearDynamicLinks(); refreshAllLinks();
+  recEvents=[]; simTime=0; lastRstar=0; curRstar=0; history=[]; running=false;
+  $('play').textContent='▶ Start'; $('play').classList.remove('on'); refresh(); }
+
+function simStep(dt){
+  const N=state.length;
+  const newE=[];
+  // every edge is drawn on its own:  p = 1 − exp(−β₀·b_i·w_(i→j)·dt).
+  // w carries the whole degree–time relation, so one loop serves every model.
+  for(let i=0;i<N;i++){
+    if(state[i]!==INF) continue;
+    const bi=beta0*binf[i]*dt, mySrc=srcOf[i];
+    for(let p=incS[i];p<incS[i+1];p++){
+      const m=incE[p], a=edges[2*m], b=edges[2*m+1];
+      const j=(a===i)?b:a, d=(a===i)?2*m:2*m+1, w=(a===i)?wAB[m]:wBA[m];
+      if(w<=0) continue;
+      if(Math.random() < -Math.expm1(-bi*w)){
+        // R* counts people, not contacts: once per neighbour, infector left out
+        if(j!==mySrc && hitEpi[d]!==epi[i]){ hitEpi[d]=epi[i]; rcount[i]++; }
+        if(state[j]===SUS) newE.push({j,src:i,m});
+      }
+    }
+  }
+  for(const o of newE){ if(state[o.j]===SUS){ state[o.j]=EXP; timer[o.j]=gammaSample(G.f,G.Ed);
+    srcOf[o.j]=o.src; markLink(o.m,o.src,o.j);
+    if(exposedFlag && !exposedFlag[o.j]){ exposedFlag[o.j]=1; obExposed++; } } }
+  for(let i=0;i<N;i++){
+    const s=state[i]; if(s===SUS) continue;
+    timer[i]-=dt;
+    if(timer[i]<=0){
+      if(s===EXP){ state[i]=INF; timer[i]=gammaSample(G.f,G.Id); rcount[i]=0; epi[i]=++epiCount; }
+      else if(s===INF){ state[i]=REC; timer[i]= G.Rinf ? Infinity : gammaSample(G.kR,G.Rd);
+        recEvents.push({t:simTime, c:rcount[i]}); onNodeRecover(i); }
+      else if(s===REC){ state[i]=SUS; timer[i]=0; srcOf[i]=-2; }
+    }
+  }
+  if(!G.Rinf){ const flux=Math.max(1e-6,G.importMult*G.Rd);
+    if(Math.random()<dt/flux){ const id=rint(N); if(state[id]===SUS){ startOutbreakIfNeeded();
+      state[id]=INF; timer[id]=gammaSample(G.f,G.Id); rcount[id]=0; epi[id]=++epiCount; srcOf[id]=-1; } } }
+
+  simTime+=dt;
+  let s=0,e=0,iC=0,r=0;
+  for(let k=0;k<N;k++){ const v=state[k]; if(v===SUS)s++; else if(v===EXP)e++; else if(v===INF)iC++; else r++; }
+  if(e===0 && iC===0) obActive=false;       // outbreak ended (arrows kept until next one)
+  const win=Math.max(G.Id,dt);
+  while(recEvents.length && recEvents[0].t < simTime-win) recEvents.shift();
+  if(recEvents.length){ let sum=0; for(const ev of recEvents) sum+=ev.c; curRstar=sum/recEvents.length; lastRstar=curRstar; }
+  else curRstar=lastRstar;
+  history.push([s,e,iC,r,curRstar,simTime]); if(history.length>2400) history.shift();
+
+  if(running && e===0 && iC===0 && G.Rinf){ running=false;
+    $('play').textContent='▶ Start'; $('play').classList.remove('on'); }
+}
+
+// ---------- drawing ----------
+function refresh(){ if(HEADLESS) return;
+  syncColors(); updateStatsText(); drawSideCurve(); drawEI(); drawR(); }
+function updateStatsText(){
+  let s=0,e=0,i=0,r=0;
+  for(let k=0;k<(state?state.length:0);k++){ const v=state[k];
+    if(v===SUS)s++; else if(v===EXP)e++; else if(v===INF)i++; else r++; }
+  $('sS').textContent=s; $('sE').textContent=e; $('sI').textContent=i; $('sR').textContent=r;
+  $('rstarOut').innerHTML='measured R* = <b style="color:var(--txt)">'+curRstar.toFixed(2)+'</b>';
+  const ratio = obSusStart>0 ? obExposed/obSusStart : 0;
+  $('eiInfo').innerHTML='<span class="dot" style="background:var(--E)"></span>E '+
+    '<span class="dot" style="background:var(--I)"></span>I &nbsp;·&nbsp; '+
+    'R now <b style="color:var(--R)">'+r+'</b> &nbsp;·&nbsp; '+
+    'exposed this outbreak <b style="color:var(--E)">'+obExposed+'</b> &nbsp;·&nbsp; '+
+    'ratio '+ratio.toFixed(2)+' (S₀='+obSusStart+')';
+}
+function drawSideCurve(){
+  const c=$('curve'),ctx=c.getContext('2d'),P=dpr();
+  const w=c.width=c.clientWidth*P,h=c.height=64*P;
+  ctx.clearRect(0,0,w,h); if(history.length<2||!state)return;
+  const N=state.length,n=history.length;
+  [['#3b82f6',0],['#f59e0b',1],['#ef4444',2],['#22c55e',3]].forEach(([col,idx])=>{
+    ctx.beginPath(); ctx.strokeStyle=col; ctx.lineWidth=1.4*P;
+    for(let k=0;k<n;k++){ const x=k/(n-1)*w,y=h-(history[k][idx]/N)*h; k?ctx.lineTo(x,y):ctx.moveTo(x,y); }
+    ctx.stroke();
+  });
+}
+function panelRect(w,h,P,xLabels){ return {x0:42*P,y0:10*P,x1:w-10*P,y1:h-(xLabels?24*P:12*P)}; }
+function drawAxes(ctx,P,R,t0,t1,ymax,xLabels){
+  ctx.font=(12*P)+'px system-ui'; ctx.lineWidth=1*P;
+  ctx.textAlign='right'; ctx.textBaseline='middle';
+  niceTicks(0,ymax,4).forEach(v=>{ const y=R.y1-(v/ymax)*(R.y1-R.y0);
+    ctx.strokeStyle='#16203a'; ctx.beginPath(); ctx.moveTo(R.x0,y); ctx.lineTo(R.x1,y); ctx.stroke();
+    ctx.fillStyle='#8b97b5'; ctx.fillText(fmtNum(v), R.x0-6*P, y); });
+  ctx.textAlign='center'; ctx.textBaseline='top';
+  niceTicks(t0,t1,6).forEach(v=>{ const x=R.x0+(t1>t0?(v-t0)/(t1-t0):0)*(R.x1-R.x0);
+    ctx.strokeStyle='#16203a'; ctx.beginPath(); ctx.moveTo(x,R.y0); ctx.lineTo(x,R.y1); ctx.stroke();
+    if(xLabels){ ctx.fillStyle='#8b97b5'; ctx.fillText(fmtNum(v), x, R.y1+5*P); } });
+  ctx.strokeStyle='#2a3550'; ctx.strokeRect(R.x0,R.y0,R.x1-R.x0,R.y1-R.y0);
+}
+function drawEI(){
+  const c=$('plotEI'); if(!c)return; const ctx=c.getContext('2d'),P=dpr();
+  const w=c.width=c.clientWidth*P,h=c.height=c.clientHeight*P; ctx.clearRect(0,0,w,h);
+  if(history.length<2) return;
+  const t0=history[0][5], t1=history[history.length-1][5];
+  let mx=1; for(let k=0;k<history.length;k++){ if(history[k][1]>mx)mx=history[k][1]; if(history[k][2]>mx)mx=history[k][2]; }
+  mx*=1.08;
+  const R=panelRect(w,h,P,false);
+  drawAxes(ctx,P,R,t0,t1,mx,false);
+  [['#f59e0b',1],['#ef4444',2]].forEach(([col,idx])=>{
+    ctx.beginPath(); ctx.strokeStyle=col; ctx.lineWidth=1.8*P;
+    for(let k=0;k<history.length;k++){ const t=history[k][5];
+      const x=R.x0+((t-t0)/((t1-t0)||1))*(R.x1-R.x0), y=R.y1-(history[k][idx]/mx)*(R.y1-R.y0);
+      k?ctx.lineTo(x,y):ctx.moveTo(x,y);} ctx.stroke();
+  });
+}
+function drawR(){
+  const c=$('plotR'); if(!c)return; const ctx=c.getContext('2d'),P=dpr();
+  const w=c.width=c.clientWidth*P,h=c.height=c.clientHeight*P; ctx.clearRect(0,0,w,h);
+  if(history.length<2) return;
+  const t0=history[0][5], t1=history[history.length-1][5];
+  let mx=2; for(let k=0;k<history.length;k++){ if(history[k][4]>mx)mx=history[k][4]; }
+  mx*=1.08;
+  const R=panelRect(w,h,P,true);
+  drawAxes(ctx,P,R,t0,t1,mx,true);
+  const yo=R.y1-(1/mx)*(R.y1-R.y0);
+  ctx.strokeStyle='#5b6b95'; ctx.setLineDash([4*P,4*P]); ctx.lineWidth=1*P;
+  ctx.beginPath(); ctx.moveTo(R.x0,yo); ctx.lineTo(R.x1,yo); ctx.stroke(); ctx.setLineDash([]);
+  ctx.beginPath(); ctx.strokeStyle='#7fe3ff'; ctx.lineWidth=1.9*P;
+  for(let k=0;k<history.length;k++){ const t=history[k][5];
+    const x=R.x0+((t-t0)/((t1-t0)||1))*(R.x1-R.x0), y=R.y1-(history[k][4]/mx)*(R.y1-R.y0);
+    k?ctx.lineTo(x,y):ctx.moveTo(x,y);} ctx.stroke();
+  ctx.fillStyle='#8b97b5'; ctx.font=(12*P)+'px system-ui'; ctx.textAlign='right'; ctx.textBaseline='bottom';
+  ctx.fillText('time', R.x1, h-3*P);
+}
+
+// ---------- PNG export ----------
+function networkDataURL(){ renderer.render(scene,camera); return renderer.domElement.toDataURL('image/png'); }
+function buildTrajectoryCanvas(W,H){
+  W=W||980; H=H||560;
+  const c=document.createElement('canvas'); c.width=W;c.height=H; const x=c.getContext('2d');
+  x.fillStyle='#ffffff'; x.fillRect(0,0,W,H);
+  x.fillStyle='#111'; x.font='bold 20px system-ui'; x.textAlign='left'; x.textBaseline='alphabetic';
+  x.fillText('Disease trajectory',24,32);
+  x.font='14px system-ui'; x.fillStyle='#333';
+  x.fillText('R₀ (input) = '+(+G.R0).toFixed(2)+'    ·    measured R* = '+curRstar.toFixed(2)+
+    '    ·    N = '+(state?state.length:0),24,54);
+  const N=state?state.length:1;
+  const L=64,Rr=W-24,T=80,Bm=H-50, pw=Rr-L, ph=Bm-T;
+  x.strokeStyle='#ccc'; x.lineWidth=1; x.strokeRect(L,T,pw,ph);
+  if(!history||history.length<2){ x.fillStyle='#888'; x.font='14px system-ui'; x.fillText('no data yet',L+10,T+24); return c; }
+  const t0=history[0][5], t1=history[history.length-1][5];
+  x.font='12px system-ui'; x.textAlign='right'; x.textBaseline='middle';
+  for(let g=0;g<=4;g++){ const val=N*g/4, yy=Bm-(val/N)*ph;
+    x.strokeStyle='#eee'; x.beginPath(); x.moveTo(L,yy); x.lineTo(Rr,yy); x.stroke();
+    x.fillStyle='#555'; x.fillText(Math.round(val),L-6,yy); }
+  x.textAlign='center'; x.textBaseline='top';
+  for(let g=0;g<=5;g++){ const tv=t0+(t1-t0)*g/5, xx=L+pw*g/5; x.fillStyle='#555'; x.fillText(tv.toFixed(0),xx,Bm+6); }
+  x.fillText('time',(L+Rr)/2,Bm+24);
+  const series=[['#3b82f6',0,'S'],['#f59e0b',1,'E'],['#ef4444',2,'I'],['#22c55e',3,'R']];
+  series.forEach(([col,idx])=>{ x.strokeStyle=col; x.lineWidth=2; x.beginPath();
+    for(let k=0;k<history.length;k++){ const t=history[k][5], xx=L+((t-t0)/((t1-t0)||1))*pw, yy=Bm-(history[k][idx]/N)*ph; k?x.lineTo(xx,yy):x.moveTo(xx,yy);} x.stroke(); });
+  x.textAlign='left'; x.textBaseline='middle'; x.font='13px system-ui';
+  let lx=L+12, ly=T+14; series.forEach(([col,,lab])=>{ x.fillStyle=col; x.fillRect(lx,ly-5,12,10); x.fillStyle='#222'; x.fillText(lab,lx+16,ly); lx+=44; });
+  return c;
+}
+function exportNetwork(){ dlURL(networkDataURL(),'network.png'); }
+function exportTrajectory(){ dlURL(buildTrajectoryCanvas().toDataURL('image/png'),'trajectory.png'); }
+function exportCombined(){
+  const url=networkDataURL(); const img=new Image();
+  img.onload=()=>{
+    const traj=buildTrajectoryCanvas(980, Math.max(560,img.height));
+    const gap=18, W=img.width+gap+traj.width, H=Math.max(img.height,traj.height);
+    const c=document.createElement('canvas'); c.width=W;c.height=H; const x=c.getContext('2d');
+    x.fillStyle='#ffffff'; x.fillRect(0,0,W,H);
+    x.drawImage(img,0,0); x.drawImage(traj,img.width+gap,0);
+    dlURL(c.toDataURL('image/png'),'network_and_trajectory.png');
+  };
+  img.src=url;
+}
+
+// ====================================================================
+//  RENDER LOOP
+// ====================================================================
+let lastT=performance.now();
+function animate(t){
+  requestAnimationFrame(animate);
+  const dtR=Math.min(0.05,(t-lastT)/1000); lastT=t;
+  if(!settled){ layoutStep(); layoutStep(); updateMatrices(); fitCamera(); }
+  else if(!framed){ framed=true; updateLighting(fitRadius()||REST); fitCamera(); }
+  group.rotation.y += dtR*G.rotSpeed;
+  const cx=camDist*Math.sin(camPhi)*Math.cos(camTheta),
+        cy=camDist*Math.cos(camPhi),
+        cz=camDist*Math.sin(camPhi)*Math.sin(camTheta);
+  panVd.set(-cx,-cy,-cz).normalize();
+  panRight.crossVectors(panVd,UPV).normalize();
+  const halfV=camera.fov*Math.PI/360;
+  const panW=2*camDist*Math.tan(halfV)*camera.aspect*0.05;
+  camera.position.set(cx-panRight.x*panW, cy-panRight.y*panW, cz-panRight.z*panW);
+  panTarget.set(-panRight.x*panW, -panRight.y*panW, -panRight.z*panW);
+  camera.lookAt(panTarget);
+  if(running){ simAccum+=dtR*G.speed; let guard=0,did=false;
+    while(simAccum>=1 && guard++<800){ simStep(G.dt); simAccum-=1; did=true; }
+    if(did) refresh(); }
+  renderer.render(scene,camera);
+}
+
+// ====================================================================
+//  UI
+// ====================================================================
+function bindSlider(id,vid,fmt,cb){ const el=$(id),v=$(vid);
+  const upd=()=>{v.textContent=fmt(el.value);cb&&cb(parseFloat(el.value));};
+  el.addEventListener('input',upd); upd(); }
+function syncPLsliders(){
+  const ag=String(G.a), gg=(+G.gamma).toFixed(1);
+  $('aM').value=G.a; $('vaM').textContent=ag; $('gM').value=G.gamma; $('vgM').textContent=gg;
+  $('aP').value=G.a; $('vaP').textContent=ag; $('gP').value=G.gamma; $('vgP').textContent=gg;
+}
+function showGrp(id,on){ const el=$(id); el.classList.remove('hidden'); el.style.display=on?'block':'none'; }
+// what the chosen network is meant to stand for — plain words, two or three lines
+const NETABOUT={
+  modular:'Households inside workplaces: contacts come in clumps, and your friends have '+
+          'about as many friends as you do.',
+  er     :'Pure chance: everybody draws their contacts at random, so almost nobody is far '+
+          'from average.',
+  pl     :'A few people with enormous numbers of contacts, most with very few — as in real '+
+          'sexual networks. Where contact time matters most.'
+};
+function updatePanels(){
+  $('netAbout').textContent=NETABOUT[G.mode]||'';
+  $('mModular').classList.toggle('on',G.mode==='modular');
+  $('mER').classList.toggle('on',G.mode==='er');
+  $('mPL').classList.toggle('on',G.mode==='pl');
+  showGrp('modGrp', G.mode==='modular');
+  showGrp('erGrp',  G.mode==='er');
+  showGrp('plNet',  G.mode==='pl');
+  $('modPL').classList.toggle('hidden', !(G.mode==='modular'&&G.dist==='power'));
+  syncPLsliders();
+}
+function regen(){ running=false; $('play').textContent='▶ Start'; $('play').classList.remove('on');
+  buildNetwork(); updateBetaOut(); }
+function setMode(m){ G.mode=m; updatePanels(); regen(); }
+function setDist(d){ G.dist=d;
+  $('dUniform').classList.toggle('on',d==='uniform'); $('dPower').classList.toggle('on',d==='power');
+  updatePanels(); regen(); }
+function setAlpha(a){ G.alpha=a; $('alpha').value=a; $('valpha').textContent=(+a).toFixed(2); }
+function setRule(r,a){ G.rule=r; if(a!=null) setAlpha(a); recomputeRate(); }
+function setPartition(on){ G.partition=on;
+  $('partBtn').textContent='Partition: '+(on?'on':'off'); $('partBtn').classList.toggle('on',on);
+  $('partGrp').classList.toggle('hidden',!on); recomputeRate(); }
+function setCtView(on){ ctView=on;
+  const b=$('ctBtn'); b.classList.toggle('on',on);
+  b.textContent = on?'⏱ contact time':'≡ equal weight';
+  framed=false;                                   // let the camera re-fit: τ changes the sizes
+  $('info').textContent = on
+    ? 'link thickness = w · node size = τ'
+    : 'drag = orbit · scroll = zoom · click a node = infect';
+  updateMatrices(); refreshAllLinks(); }
+function setMenMode(on){ menMode=on; applyMenMode(); updateMatrices(); }
+function setAbout(on){ $('about').classList.toggle('hidden',!on);
+  $('aboutBtn').textContent = on?'What’s it about? ▴':'What’s it about? ▾';
+  $('aboutBtn').classList.toggle('on',on);
+  if(on) $('about').scrollTop=0; }
+function setObShow(on){ obShow=on; const b=$('obBtn'); b.textContent='Outbreak arrows: '+(on?'on':'off'); b.classList.toggle('on',on);
+  refreshAllLinks(); }
+function updateImpVisibility(){ $('impGrp').classList.toggle('hidden',G.Rinf); }
+function sig(v,n){ if(!isFinite(v)) return '∞'; if(v===0) return '0';
+  const a=Math.abs(v); if(a>=1e4||a<1e-4) return v.toExponential(1).replace('e','e');
+  return v.toPrecision(n||3).replace(/\.?0+$/,''); }
+function ruleName(){
+  if(G.rule!=='alpha') return RULES[G.rule].name;
+  if(G.alpha<=0.001) return 'parallel (α=0)';
+  if(G.alpha>=0.999) return 'balanced (α=1)';
+  return 'α = '+(+G.alpha).toFixed(2);
+}
+// the contact equation of the chosen rule, with the current α put in,
+// followed by the contact time it actually gives two sample people on this network
+function wPair(ka,kb){ const r=rawW(ka,kb); return [r[0]*wScale, r[1]*wScale]; }
+function num(v){ return (!isFinite(v)||v===0)?'0':
+  (Math.abs(v)>=100?v.toFixed(0):Math.abs(v)>=1?v.toFixed(2):v.toPrecision(2)); }
+function ruleEquation(){
+  const a=G.alpha, A=a.toFixed(2), P=(1-a).toFixed(2);
+  let tau='', w='', tail='';
+  if(G.rule==='alpha'){
+    tau = a<=0.001 ? 'τ<sub>k</sub> = k'
+        : a>=0.999 ? 'τ<sub>k</sub> = 1'
+        : 'τ<sub>k</sub> = k<sup>'+P+'</sup>';
+    w   = a<=0.001 ? 'w<sub>kj</sub> = const'
+        : a>=0.999 ? 'w<sub>kj</sub> ∝ 1/(k·j)'
+        : 'w<sub>kj</sub> ∝ (k·j)<sup>−'+A+'</sup>';
+    tail = a<=0.001 ? 'unlimited contact time — every link gets the same rate β₀'
+         : a>=0.999 ? 'fixed time budget — everybody has the same τ, so every extra friend thins the rest'
+         : 'in between: τ grows with k, but more slowly than k';
+  } else if(G.rule==='social'){
+    tau = 'τ<sub>k</sub> = 45(1 − e<sup>−k/12</sup>)';
+    w   = 'w<sub>kj</sub> ∝ τ<sub>k</sub>τ<sub>j</sub>/(k·j)';
+    tail = 'τ(5) = '+num(tauOfDeg(5))+', τ(20) = '+num(tauOfDeg(20))+
+           ', τ(40) = '+num(tauOfDeg(40))+' — four times the friends, far from four times the hours (Danon et al.)';
+  } else if(G.rule==='sexual'){
+    tau = 'τ<sub>k</sub> = 25/k + 6.5·k';
+    w   = 'w<sub>kj</sub> ∝ τ<sub>k</sub>τ<sub>j</sub>/(k·j)';
+    tail = 'τ(5) = '+num(tauOfDeg(5))+', τ(20) = '+num(tauOfDeg(20))+
+           ', τ(40) = '+num(tauOfDeg(40))+' — double the partners, double the acts (RADAR)';
+  } else if(G.rule==='busiest'){
+    tau = 'no τ — w is set directly';
+    w   = a<=0.001 ? 'w<sub>kj</sub> = 1'
+        : a>=0.999 ? 'w<sub>kj</sub> = 1/max(k,j)'
+        : 'w<sub>kj</sub> = 1/max(k,j)<sup>'+A+'</sup>';
+    tail = 'the busier of the two decides — not separable, so it is not of the form τ<sub>k</sub>τ<sub>j</sub>/(k·j)';
+  } else {
+    tau = 'τ<sub>k</sub> = 1 (everybody alike)';
+    w   = 'w<sub>k→j</sub> = 1/k';
+    tail = 'one-sided: only the infector’s own budget is split, the receiver’s degree does not count';
+  }
+  // what those formulas come to for a person with 5 friends and one with 20
+  let ex;
+  if(G.rule==='asym'){
+    const [a1]=wPair(5,20), [b1]=wPair(20,5);
+    ex='w(5→20) = '+num(a1)+' , w(20→5) = '+num(b1);
+  } else {
+    ex='w(5,20) = '+num(wPair(5,20)[0])+' , w(20,20) = '+num(wPair(20,20)[0])+
+       ' , w(5,5) = '+num(wPair(5,5)[0]);
+  }
+  if(G.partition) ex+=' , ×'+(+G.home).toFixed(1)+' inside a small cluster, ×'+
+    (1-G.home).toFixed(1)+' outside';
+  return '<b style="color:var(--txt)">'+tau+' &nbsp;→&nbsp; '+w+'</b><br>'+
+         'on this network (⟨τ⟩ = 1): '+ex+'<br>'+tail;
+}
+function updateRuleOut(){
+  $('ruleOut').innerHTML=ruleEquation();
+  $('rPar').classList.toggle('on', G.rule==='alpha'&&G.alpha<=0.001);
+  $('rBal').classList.toggle('on', G.rule==='alpha'&&G.alpha>=0.999);
+  $('rMix').classList.toggle('on', G.rule==='alpha'&&G.alpha>0.001&&G.alpha<0.999);
+  $('rSocial').classList.toggle('on', G.rule==='social');
+  $('rSexual').classList.toggle('on', G.rule==='sexual');
+  $('rBusy').classList.toggle('on', G.rule==='busiest');
+  $('rAsym').classList.toggle('on', G.rule==='asym');
+}
+function updateBetaOut(){
+  if(HEADLESS) return;
+  updateRuleOut();
+  const lin=R0linear(beta0), over = R0hit>0 && +G.R0>R0hit*1.001;
+  $('betaOut').innerHTML=
+    'β₀ = <b style="color:var(--txt)">'+sig(beta0,4)+'</b> per unit time &nbsp;·&nbsp; '+
+    'typical edge rate β₀·w = '+sig(beta0*wMean,3)+
+    (over?' &nbsp;·&nbsp; <span style="color:var(--I)">R₀ &gt; max '+R0max.toFixed(2)+' on this network</span>'
+         :' &nbsp;·&nbsp; back-check '+R0hit.toFixed(3))+
+    '<br>R₀ = ρ(R), R<sub>kj</sub> = (j−1)ν<sub>k</sub>T<sub>kj</sub>, T = 1 − (1+β₀·b·w·τ<sub>I</sub>/f)<sup>−f</sup>'+
+    ' &nbsp;·&nbsp; same network, non-backtracking: '+R0nbHit.toFixed(2)+
+    ' &nbsp;·&nbsp; linear approx: '+lin.toFixed(2);
+  updateCorner();
+}
+// small lower-case read-out in the lower right corner of the view
+function updateCorner(){
+  if(HEADLESS) return;
+  const dt=G.dt, pTyp=-Math.expm1(-beta0*wMean*dt), pMax=-Math.expm1(-beta0*wMean*G.Id);
+  $('corner').innerHTML=
+    ruleName()+' &nbsp;·&nbsp; r₀ = '+(+G.R0).toFixed(2)+
+    ' &nbsp;·&nbsp; β₀ = <b>'+sig(beta0,3)+'</b> per unit time<br>'+
+    'typical link: rate <b>'+sig(beta0*wMean,3)+'</b>, '+
+    'p = <b>'+sig(pTyp,2)+'</b> per step of '+fmtDt(dt)+
+    ', ever <b>'+sig(pMax,2)+'</b><br>'+
+    'infectious <b>'+(+G.Id).toFixed(1)+'</b> (gamma f='+G.f+'), '+
+    'latent <b>'+(+G.Ed).toFixed(1)+'</b>, '+
+    'immunity <b>'+(G.Rinf?'for ever':(+G.Rd).toFixed(0))+'</b>';
+}
+// everything that changes β₀ funnels through here
+function recomputeRate(){ if(!nodes.length) return;
+  buildWeights(); solveBeta0(); updateBetaOut();
+  if(ctView){ updateMatrices(); refreshAllLinks(); } }
+function applyAutoDt(){
+  if(G.het<1){ const target=0.1*G.het/Math.max(0.01,G.R0);
+    const idx=snapDtIndex(target); $('dt').value=idx; G.dt=dtValues[idx]; $('vdt').textContent=fmtDt(G.dt);
+    updateCorner(); }
+}
+function setHet(k){ G.het=k; if(nodes.length){ assignHeterogeneity(); recomputeRate(); } applyAutoDt(); }
+
+function setPresetActive(p){ $('pA').classList.toggle('on',p==='A'); $('pB').classList.toggle('on',p==='B'); $('pC').classList.toggle('on',p==='C'); }
+function applyPreset(p){
+  setPresetActive(p);
+  G.R0=2.5; G.a=2; G.gamma=2.5;
+  let rule='alpha', al=1;
+  if(p==='A'){ G.mode='modular'; G.dist='uniform'; G.repK=0; }
+  else if(p==='B'){ G.mode='modular'; G.dist='power'; G.repK=20; }
+  else { G.mode='pl'; G.repK=10; rule='social'; }
+  G.rule=rule; setAlpha(al);
+  $('repk').value=G.repK; $('vrepk').textContent=(+G.repK).toFixed(1);
+  $('R0').value=G.R0; $('vR0').textContent=(+G.R0).toFixed(1);
+  $('dUniform').classList.toggle('on',G.dist==='uniform'); $('dPower').classList.toggle('on',G.dist==='power');
+  updatePanels(); applyBg(1);
+  running=false; buildNetwork(); autoStart();
+}
+
+function wireUI(){
+  $('dt').max=dtValues.length-1; $('het').max=hetValues.length-1;
+  bindSlider('N','vN',v=>v,v=>G.N=parseInt(v));
+  bindSlider('rot','vrot',v=>(v/100).toFixed(2),v=>G.rotSpeed=v/100);
+  bindSlider('repk','vrepk',v=>(+v).toFixed(1),v=>{G.repK=v; reheat();});
+  bindSlider('S','vS',v=>v,v=>{G.S=parseInt(v); updateBetaOut();});
+  bindSlider('B','vB',v=>v,v=>{G.B=parseInt(v); updateBetaOut();});
+  bindSlider('aM','vaM',v=>v,v=>G.a=parseInt(v));
+  bindSlider('gM','vgM',v=>(+v).toFixed(1),v=>G.gamma=v);
+  bindSlider('aP','vaP',v=>v,v=>G.a=parseInt(v));
+  bindSlider('gP','vgP',v=>(+v).toFixed(1),v=>G.gamma=v);
+  bindSlider('kdeg','vk',v=>v,v=>G.kdeg=parseInt(v));
+  bindSlider('home','vhome',v=>(+v).toFixed(1),v=>{G.home=v; recomputeRate();});
+  bindSlider('alpha','valpha',v=>(+v).toFixed(2),v=>{G.alpha=v;
+    if(G.rule!=='busiest') G.rule='alpha';   // Busiest uses α too, so keep it
+    recomputeRate();});
+  bindSlider('dt','vdt',i=>fmtDt(dtValues[i|0]),i=>{G.dt=dtValues[i|0]; updateCorner();});
+  bindSlider('spd','vspd',v=>v,v=>G.speed=parseInt(v));
+  bindSlider('R0','vR0',v=>(+v).toFixed(1),v=>{G.R0=v; recomputeRate(); applyAutoDt();});
+  bindSlider('het','vhet',i=>String(hetValues[i|0]),i=>setHet(hetValues[i|0]));
+  bindSlider('Ed','vEd',v=>(+v).toFixed(1),v=>{G.Ed=v; updateCorner();});
+  bindSlider('Id','vId',v=>(+v).toFixed(1),v=>{G.Id=v; recomputeRate();});
+  bindSlider('f','vf',v=>v,v=>{G.f=parseInt(v); recomputeRate();});
+  bindSlider('Rd','vRd',v=> (v>500?'∞':v), v=>{ G.Rd=v; G.Rinf = v>500; updateImpVisibility(); updateCorner(); });
+  bindSlider('kR','vkR',v=>v,v=>{G.kR=parseInt(v); updateCorner();});
+  bindSlider('imp','vimp',v=>'×'+(+v).toFixed(1),v=>G.importMult=v);
+
+  ['N','S','B','kdeg','aM','gM','aP','gP'].forEach(id=>$(id).addEventListener('change',regen));
+
+  $('mModular').onclick=()=>setMode('modular');
+  $('mER').onclick=()=>setMode('er');
+  $('mPL').onclick=()=>setMode('pl');
+  $('dUniform').onclick=()=>setDist('uniform');
+  $('dPower').onclick=()=>setDist('power');
+  $('rPar').onclick=()=>setRule('alpha',0);
+  $('rMix').onclick=()=>setRule('alpha',0.5);
+  $('rBal').onclick=()=>setRule('alpha',1);
+  $('rSocial').onclick=()=>setRule('social');
+  $('rSexual').onclick=()=>setRule('sexual');
+  $('rBusy').onclick=()=>setRule('busiest');
+  $('rAsym').onclick=()=>setRule('asym');
+  $('aboutBtn').onclick=()=>setAbout($('about').classList.contains('hidden'));
+  $('aboutClose').onclick=()=>setAbout(false);
+  addEventListener('keydown',e=>{ if(e.key==='Escape') setAbout(false); });
+  $('ctBtn').onclick=()=>setCtView(!ctView);
+  $('menBtn').onclick=()=>setMenMode(!menMode);
+  $('menuBtn').onclick=()=>$('panel').classList.toggle('open');
+  $('view').addEventListener('pointerdown',()=>$('panel').classList.remove('open'));
+  $('partBtn').onclick=()=>setPartition(!G.partition);
+  $('bg').onclick=()=>applyBg(bgIndex+1);
+  $('obBtn').onclick=()=>setObShow(!obShow);
+  $('pA').onclick=()=>applyPreset('A');
+  $('pB').onclick=()=>applyPreset('B');
+  $('pC').onclick=()=>applyPreset('C');
+  $('exNet').onclick=()=>exportNetwork();
+  $('exTraj').onclick=()=>exportTrajectory();
+  $('exBoth').onclick=()=>exportCombined();
+  $('regen').onclick=()=>regen();
+  $('relax').onclick=()=>reheat();
+  $('play').onclick=()=>{ running=!running;
+    $('play').textContent=running?'⏸ Pause':'▶ Start'; $('play').classList.toggle('on',running);
+    if(running){ let any=false; for(let k=0;k<state.length;k++) if(state[k]===INF||state[k]===EXP){any=true;break;}
+      if(!any) seedTop(); } };
+  $('seed').onclick=()=>seedRandom(1);
+  $('reset').onclick=()=>resetDisease();
+  updateImpVisibility(); updatePanels();
+
+  const tp=$('toPlots');
+  tp.onclick=()=>{ if(window.scrollY<10) $('plots').scrollIntoView({behavior:'smooth'});
+    else window.scrollTo({top:0,behavior:'smooth'}); };
+  addEventListener('scroll',()=>{ const top=window.scrollY<10;
+    tp.textContent = top ? '▾ time-series plots' : '▴ back to network';
+    document.body.classList.toggle('scrolled',!top); });
+}
+
+function autoStart(){
+  seedTop();
+  running=true; $('play').textContent='⏸ Pause'; $('play').classList.add('on');
+}
+
+// ---------- boot ----------
+if(!HEADLESS){
+  initThree(); wireUI(); applyPreset('A');
+  requestAnimationFrame(animate);
+}
+// node.js hook, so the R0 conversion can be checked outside the browser
+if(HEADLESS) globalThis.__model={G,buildNetwork,buildWeights,solveBeta0,R0deg,R0nb,R0linear,
+  simStep,resetDisease,seedRandom,edgeT,tauOfDeg,gammaSample,
+  get:()=>({nodes,adj,deg,edges,etype,state,timer,rcount,binf,srcOf,wAB,wBA,tauN,
+            meanDeg,netExcess,beta0,R0max,wMean,incS,incE,EXP,INF,REC,SUS}),
+  setG:o=>Object.assign(G,o)};
+</script>
+</body>
+</html>
