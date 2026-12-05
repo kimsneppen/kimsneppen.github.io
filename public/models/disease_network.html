@@ -73,6 +73,22 @@
   #about ul{margin:0 0 9px;padding-left:17px;font-size:12px;line-height:1.6;color:var(--txt)}
   #about li{margin-bottom:5px}
   #about .ct{color:var(--acc);font-weight:600}
+  /* nested pull-down inside the help panel */
+  #about details.sub2{margin:14px 0 12px;border:1px solid var(--line);
+    border-radius:8px;background:rgba(12,18,34,.55)}
+  #about details.sub2>summary{cursor:pointer;list-style:none;padding:9px 12px;
+    font-size:12px;text-transform:uppercase;letter-spacing:.5px;
+    color:var(--acc);font-weight:600}
+  #about details.sub2>summary::-webkit-details-marker{display:none}
+  #about details.sub2>summary::after{content:' \25be';font-size:11px}
+  #about details.sub2[open]>summary::after{content:' \25b4'}
+  #about details.sub2>summary:hover{color:var(--txt)}
+  #about details.sub2 .body{padding:0 12px 4px}
+  #about details.sub2 h5{font-size:11.5px;letter-spacing:.3px;color:var(--txt);
+    margin:14px 0 6px;font-weight:700}
+  #about details.sub2 ol{margin:0 0 9px;padding-left:18px;font-size:12px;
+    line-height:1.6;color:var(--txt)}
+  #about details.sub2 ol li{margin-bottom:6px}
   #about code{background:#0c1222;border:1px solid var(--line);border-radius:4px;
     padding:1px 5px;font-size:11px;font-variant-numeric:tabular-nums}
   #curve{width:100%;height:64px;display:block;margin-top:8px;
@@ -221,6 +237,221 @@
   a shape number <i>f</i>. Large <i>f</i> means almost everybody is infectious for
   nearly exactly 5 days. <i>f</i> = 1 means it is wildly variable: some people for
   half a day, some for three weeks.</p>
+
+  <details class="sub2">
+  <summary>Engine of spreading</summary>
+  <div class="body">
+
+  <p>You turn a dial marked R<sub>0</sub>. The computer cannot use that. What it
+  needs, down in the loop, is a plain number: <i>the chance that this link passes
+  the illness on during this step</i>. Everything in this box is the machinery that
+  turns the one into the other, and then runs it.</p>
+
+  <p>There are three jobs. First, work out what one link does over one illness.
+  Second, work out what that means for R<sub>0</sub>. Third, run it backwards,
+  because you gave R<sub>0</sub> and the engine wants the rate.</p>
+
+  <h5>1. One link, one illness</h5>
+
+  <p>An infectious person <i>i</i> pushes at each neighbour <i>j</i> at a steady
+  <b>rate</b>, measured in attempts per day:</p>
+
+  <p style="padding-left:10px"><span class="ct">rate = &beta;<sub>0</sub> &middot;
+  b<sub>i</sub> &middot; w<sub>ij</sub></span></p>
+
+  <p>Three pieces. <b>&beta;<sub>0</sub></b> is one single number for the whole
+  town &mdash; how catching the bug is. <b>b<sub>i</sub></b> is this person&rsquo;s
+  own infectiousness, 1 for everybody unless you have turned on variation.
+  <b>w<sub>ij</sub></b> is the link&rsquo;s weight, the contact time, and it is the
+  only piece that knows anything about who is wired to whom.</p>
+
+  <p>Now, how likely is it that the bug ever crosses that link? If the illness
+  lasted exactly <i>I<sub>d</sub></i> days you would just write
+  1 &minus; e<sup>&minus;rate&middot;I<sub>d</sub></sup>. But it does not. The
+  infectious period is drawn from a gamma distribution with mean <i>I<sub>d</sub></i>
+  and shape <i>f</i>, so you have to average over every possible duration. That
+  average has a tidy closed form:</p>
+
+  <p style="padding-left:10px"><span class="ct">T = 1 &minus;
+  (1 + &beta;<sub>0</sub> b w I<sub>d</sub>/f)<sup>&minus;f</sup></span></p>
+
+  <p>Worth a number. On the town the applet opens with, a typical link has
+  w = 0.072, and &beta;<sub>0</sub> comes out at 0.71, with
+  I<sub>d</sub> = 5 days and <i>f</i> = 4. So the bracket is
+  1 + 0.71&times;0.072&times;5/4 = 1.064, and T = 1 &minus; 1.064<sup>&minus;4</sup>
+  = <b>0.22</b>. Just under a one-in-four chance that this particular friendship
+  carries the bug, over the whole illness.</p>
+
+  <p>Had you pretended everyone stayed infectious for exactly 5 days you would have
+  got 0.225 instead of 0.221. Close, but not the same, and the gap grows as <i>f</i>
+  shrinks. The reason is nice: the people who recover early cut off more than the
+  people who linger add, because a link that has already almost certainly fired
+  cannot fire much harder.</p>
+
+  <h5>2. From one link to R<sub>0</sub></h5>
+
+  <p>R<sub>0</sub> is how many people one early case hands it to. The tempting move
+  is to take an average person and multiply. That is wrong, and wrong in a way that
+  matters.</p>
+
+  <p>You do not catch a disease from an average person. You catch it <i>along a
+  link</i>. Pick a link at random and follow it, and you arrive at somebody popular
+  far more often than at somebody quiet &mdash; a person with 20 friends has 20
+  chances of being at the far end, a person with 2 has 2. So the people the outbreak
+  actually reaches are more sociable than the town as a whole. That is the
+  friendship paradox, and it is doing real work here.</p>
+
+  <p>So the applet does not average. It builds a small table, one row and one column
+  for each degree in the town. The entry in row <i>k</i>, column <i>j</i> says: if a
+  case has degree <i>j</i>, how many degree-<i>k</i> people does he infect? That is
+  three factors multiplied &mdash; he has <i>j</i> &minus; 1 links left over (one was
+  the one he caught it through), a share &nu;<sub>k</sub> of link-ends belong to
+  degree-<i>k</i> people, and each such link transmits with the T above.</p>
+
+  <p>Generation after generation, that table gets applied again and again, and after
+  a while the mixture of degrees settles down and the total simply multiplies by a
+  fixed factor each round. That factor is R<sub>0</sub> &mdash; mathematically, the
+  largest eigenvalue of the table. The applet finds it by the laziest possible
+  method: start with any guess, apply the table, apply it again, three hundred times in all,
+  and watch what the multiplier settles to.</p>
+
+  <p>Two independent checks are computed alongside and shown with it: a
+  non-backtracking count done over links rather than degree classes, and the naive
+  linear estimate you get from ignoring everything above. When the three agree you
+  can trust the number; when they part company the network is telling you something.</p>
+
+  <h5>3. Running the handle backwards</h5>
+
+  <p>Now the awkward bit. You gave R<sub>0</sub>; the engine wants
+  &beta;<sub>0</sub>. There is no formula to turn the table inside out.</p>
+
+  <p>There is no need for one. R<sub>0</sub> climbs smoothly as &beta;<sub>0</sub>
+  climbs, and never dips, so you can hunt it down. Try a tiny &beta;<sub>0</sub>
+  (10<sup>&minus;9</sup>): R<sub>0</sub> comes out near zero, too small. Try an
+  enormous one (10<sup>9</sup>): every link certainly transmits, and you get the
+  largest R<sub>0</sub> this network can possibly support. Then halve the gap,
+  look which side you are on, halve again. Forty-eight halvings, each one in the
+  logarithm of &beta;<sub>0</sub>, and the answer is pinned to more decimal places
+  than anybody needs &mdash; 2<sup>48</sup> is about 3&times;10<sup>14</sup>.</p>
+
+  <p>One honest limit falls out of this for free. That enormous-&beta;<sub>0</sub>
+  value is a ceiling: no matter how catching you make the bug, a sparse network
+  cannot deliver more than so much. Ask for more and the applet tells you, instead
+  of quietly lying.</p>
+
+  <h5>4. One step of the model: the Parallel case</h5>
+
+  <p>Set &alpha; = 0 and the button says <b>Parallel</b>. Here
+  &tau;(k) = k: double your friends and you double your contact time, because every
+  friendship runs in parallel and none of them gets shorter. Put that into
+  w<sub>kj</sub> &prop; &tau;<sub>k</sub>&tau;<sub>j</sub>/(kj) and the <i>k</i>s
+  cancel on the spot. <b>Every link in the town has the same weight</b>, and after
+  the normalisation that weight is simply 1/&langle;k&rangle;. On the opening town,
+  &langle;k&rangle; &asymp; 14, so w = 0.072 on all of them. The applet solves
+  &beta;<sub>0</sub> = 0.60.</p>
+
+  <p>Now watch one step go by. The clock advances by <i>dt</i> = 0.20 days, about
+  five steps to the day.</p>
+
+  <ol>
+  <li>Walk through all 600 people. Skip anybody who is not infectious right now. An
+  S, an E or an R does nothing this step.</li>
+
+  <li>For an infectious person <i>i</i>, work out his rate per link:
+  0.60 &times; 0.072 = 0.043 a day. Over a step of 0.20 days that is a chance of
+  1 &minus; e<sup>&minus;0.043&times;0.20</sup> = <b>0.0088</b>. Roughly one in 113.</li>
+
+  <li>Walk along his links. <i>Each link gets its own coin flip</i>, its own random
+  number, independent of all the others. That is the whole content of the word
+  &ldquo;parallel&rdquo;: his friendships do not compete for his time, so they do
+  not compete for his coin flips either.</li>
+
+  <li>A flip that succeeds does <i>not</i> infect anybody yet. It is written down on
+  a list. (The applet also ticks off that this neighbour was reached, once, so it can
+  count later how many different people this case really infected &mdash; a second
+  success down the same link is not a second victim.)</li>
+
+  <li>When every infectious person has had his turn, go through the list. Anybody
+  still susceptible now becomes E. The applet records who infected him &mdash; that
+  is the arm, when you are looking at Humans &mdash; and draws his latent time from
+  the gamma.</li>
+
+  <li>Finally the timers tick. E people whose latent time has run out become I. I
+  people whose infectious period has run out become R. R people whose immunity has
+  run out go back to S, and forget who infected them, so the arm drops. A few
+  imports may be seeded.</li>
+  </ol>
+
+  <p>Why the list in step 4, instead of infecting at once? Two reasons, and both are
+  about fairness. Nobody infected during this step can pass it on during the same
+  step &mdash; otherwise the bug could race across the whole town in one tick,
+  and the answer would depend on the order the people happen to be numbered in.
+  And if two infectious friends both roll a success against the same susceptible
+  person, both rolls are made; one of them gets recorded as the infector.</p>
+
+  <p>The consequence of all this is the thing the paper is about. Person <i>i</i>
+  has <i>k</i> links and each gets the same push, so <b>his total rate is
+  proportional to <i>k</i></b>. Measured on the Erd&#337;s&ndash;R&eacute;nyi town:
+  a person with 8 friends pushes out at 0.96 a day, a person with 14 at 1.67.
+  Ratio 1.75, which is exactly 14/8. The sociable are the engine.</p>
+
+  <h5>5. The same step at &alpha; = 1</h5>
+
+  <p>Now the punchline, and it is almost an anticlimax. Slide &alpha; to 1 and press
+  step. <b>Not one line of the loop above changes.</b> Not the walk, not the coin
+  flips, not the list, not the timers. One number per link changes, and that is all.</p>
+
+  <p>At &alpha; = 1, &tau;(k) = k<sup>0</sup> = 1. Your day is 24 hours long whether
+  you have 2 friends or 30; more friends just means each gets a thinner slice. Put
+  &tau; = 1 into the formula and the weights come out</p>
+
+  <p style="padding-left:10px"><span class="ct">w<sub>ij</sub> &prop;
+  1/(k<sub>i</sub> k<sub>j</sub>)</span></p>
+
+  <p>which on the opening town gives w(5,5) = 0.53, w(5,20) = 0.13 and
+  w(20,20) = 0.033. Two quiet people share a thick link; two hubs barely touch.</p>
+
+  <p>Two separate things are happening in that one expression, and it pays to pull
+  them apart.</p>
+
+  <p><b>The 1/k<sub>i</sub>.</b> Person <i>i</i> still makes k<sub>i</sub> coin
+  flips, one per link, but each one is weaker by a factor k<sub>i</sub>. Multiply:
+  the k<sub>i</sub> cancels. <i>How many friends you have drops out of how fast you
+  push the bug outward.</i> On the Erd&#337;s&ndash;R&eacute;nyi town the person with
+  8 friends now pushes at 1.04 a day and the person with 14 at 1.15 &mdash; compare
+  0.96 and 1.67 before. The hub has lost nearly all of his advantage.</p>
+
+  <p><b>The 1/k<sub>j</sub>.</b> Reaching a popular person down any one link is hard,
+  precisely because he is popular: you are one of many, and he gives you a thin
+  slice. This is what blunts the friendship paradox from the other end. Following a
+  link still lands you on a hub more often, but landing there no longer helps you
+  much.</p>
+
+  <p>And because the hubs have stopped doing the heavy lifting, &beta;<sub>0</sub>
+  has to rise to keep R<sub>0</sub> at the 2.5 you asked for: from 0.60 to 0.71 on
+  the opening town. The ordinary links must make up what the hubs no longer deliver.
+  Read that the other way round and you have the paper&rsquo;s result. Switch to the
+  <b>Power law</b> town, where the average person has under 5 contacts and one has
+  136, and the gap becomes a chasm: &beta;<sub>0</sub> = 0.16 at &alpha; = 0 against
+  2.47 at &alpha; = 1. A factor of fifteen. At &alpha; = 0 the hubs will carry the bug
+  however feeble it is, and the larger you build such a town the feebler it is allowed
+  to be &mdash; that is the threshold vanishing. At &alpha; = 1 they cannot, and a
+  threshold survives.</p>
+
+  <p class="q">One caution, and it is the same one as in the warning section below.
+  The cancelling in &ldquo;the 1/k<sub>i</sub>&rdquo; is clean only if your friends&rsquo;
+  degrees have nothing to do with your own. On the modular town they have everything
+  to do with it, and the cancelling comes out lopsided: 1.23 a day at k = 5 against
+  0.47 at k = 23. Rewire with <b>Random &eta;</b> and watch it straighten out.</p>
+
+  <p>Everything between the two extremes is the same story with the dial part way
+  round. &alpha; = 0.5 gives &tau; &prop; &radic;k, the weights sit between the two
+  sets of numbers above, and the loop &mdash; still &mdash; does not change. That is
+  the whole design: one engine, one number per link, and the entire argument of the
+  paper lives inside that number.</p>
+
+  </div>
+  </details>
 
   <h4>Contact time: &tau; and w</h4>
 
