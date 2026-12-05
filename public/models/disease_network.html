@@ -130,7 +130,10 @@
     #plots{margin-right:0;padding:6px 10px 70px}
     #toPlots{left:50%}
     #info{display:none}
-    #corner{font-size:9px;left:8px;right:8px;bottom:88px;max-width:none}
+    /* while the controls are open over the view, the overlays would sit on top of them */
+    body:has(#panel.open) #corner,body:has(#panel.open) #viewbar{display:none}
+    /* five buttons wrap to two rows on a phone, so the read-out sits above them */
+    #corner{font-size:9px;left:8px;right:8px;bottom:124px;max-width:none}
     .plotbox canvas{height:150px}
   }
 </style>
@@ -382,6 +385,81 @@
   k = 7 down to about 0.8 at k = 20. Erd&#337;s&ndash;R&eacute;nyi stays flat to within
   5 %. Keep that in mind when you compare the two.</p>
 
+  <h4>Rewiring: the same people, different friends</h4>
+
+  <p>The warning above is easy to state and hard to feel. So here is a trick that lets
+  you see it.</p>
+
+  <p>Take two friendships &mdash; Anna&ndash;Ben and Carla&ndash;David &mdash; and re-tie
+  them: Anna is now friends with Carla, and Ben with David. Count everybody&rsquo;s
+  friends. Anna still has the same number. So does Ben, so does Carla, so does David.
+  <b>Nobody gained or lost a single contact.</b> The degree histogram does not move by one
+  bar.</p>
+
+  <p>What did change is <i>who</i> is next to whom. And that is precisely the quantity the
+  warning is about. So now you can hold the degrees fixed, turn the correlations up and
+  down, and watch what happens to a quantity that was supposed to depend only on degree.</p>
+
+  <p>Do the re-tying about 350 000 times &mdash; 10 &times; E &times; ln E, where E is the
+  number of <b>links</b>, 4213 of them in the standard town, and the exact count is printed
+  under the buttons &mdash; each time keeping the swap only if it pulls some sum down, and
+  you can steer the network. Counting in links rather than in people means each link gets
+  its fair share of chances, and the three generators, which have very different numbers of
+  links, all get mixed as thoroughly. Two sums are on offer:</p>
+
+  <ul>
+    <li><b>Assortative</b> pulls down &Sigma;|k(i) &minus; k(j)|, the difference in number
+      of contacts across every link. Busy people end up wired to busy people.</li>
+    <li><b>Random &eta;</b> gives everybody a random number &eta; between 0 and 1 and pulls
+      down &Sigma;|&eta;(i) &minus; &eta;(j)|. That has nothing to do with degree at all.
+      But a hub that needs all twenty of its neighbours inside a narrow band of &eta;
+      cannot easily sit beside another hub, so it <i>might</i> come out disassortative as
+      a side effect.</li>
+  </ul>
+
+  <p>Might. That is a guess, not a theorem, so the applet measures it rather than claiming
+  it. Beside the buttons it prints Newman&rsquo;s degree assortativity r, before and after:
+  +1 means like sits with like, &minus;1 means opposites attract, 0 means no pattern at
+  all.</p>
+
+  <p>Here is what actually happens, on 600 people. On the <b>modular</b> network the
+  &eta; recipe takes r from <b>+0.76 to &minus;0.02</b> &mdash; that is, it wipes the
+  built-in assortativity out and leaves essentially nothing, rather than turning it round.
+  On <b>Erd&#337;s&ndash;R&eacute;nyi</b>, which starts at r = 0 anyway, it does nothing
+  worth the name (&minus;0.02 to +0.02). Only on a <b>power-law</b> network does it go
+  properly negative, <b>&minus;0.07 to &minus;0.26</b> &mdash; and that is the one case
+  with hubs for the argument above to bite on, so the guess was right exactly where the
+  reasoning said it should be, and nowhere else. The assortative button is far blunter and
+  far stronger: +0.98 on the modular network, +0.97 on the ER one, +0.42 on the power-law
+  one, where the hubs simply run out of other hubs to sit beside.</p>
+
+  <p>Now watch the line underneath, the realised &tau;. At &alpha; = 1 every single person
+  is supposed to end up with &tau; = 1. On the modular network they do not: it runs from
+  <b>1.84</b> at k = 6 down to <b>0.67</b> at k = 23, a factor of nearly three between the
+  quiet and the busy. Press <b>Random &eta;</b>: the correlations go, and &tau; comes back
+  to <b>0.99</b> and <b>0.96</b> &mdash; flat, as the formula promised all along. Press
+  <b>Assortative</b> on the Erd&#337;s&ndash;R&eacute;nyi network instead, where &tau; was
+  already flat (0.94 to 1.00), and it is torn apart into <b>1.92</b> and <b>0.41</b>.</p>
+
+  <p>Same people. Same number of friends each. Same formula. Only the company they keep
+  is different, and the contact time the model actually delivers is out by a factor of
+  nearly five. That is worth knowing before you trust any number that came out of a
+  weighted network.</p>
+
+  <p>One last check that the machinery is honest: set &alpha; = 0 first, where
+  &tau;<sub>k</sub> is meant to be proportional to k and w is the same on every link.
+  Then rewire however you like. The realised &tau; does not budge by so much as a
+  thousandth, because with a constant w a node&rsquo;s total contact time really is just
+  its number of contacts, and who those contacts are cannot matter. The drift at
+  &alpha; = 1 is a real effect, not a measurement artefact.</p>
+
+  <p>Two things to watch out for. The swapping <b>destroys the clusters</b> the modular
+  generator built &mdash; the group-size plot at the bottom of the page is measured from
+  the links that are actually there, so you can see the groups shatter and read off how
+  many of their internal links are left. And a swap is only taken if it leaves the network
+  in no more pieces than it was already in; the power-law generator sometimes leaves a few
+  stragglers behind, and those stay stranded.</p>
+
   <h4>The controls, one box at a time</h4>
 
   <p><b class="ct">Preset.</b> Three places to start.
@@ -424,6 +502,14 @@
   numbers will differ a little. <b>Re-relax layout</b> keeps the same network and
   reshuffles the picture. Underneath, the line of small print tells you the number of
   links, the average degree and the largest degree you actually got.</p>
+
+  <p><b class="ct">Rewiring &middot; assortativity.</b> Re-ties the links without changing
+  anybody’s number of contacts, as described above. <b>As generated</b> puts the original
+  wiring back, so you can flip between the three and compare. The <b>sweep length</b>
+  slider multiplies E &middot; ln E, with E the number of links; the attempted-swap count
+  under it is the number that actually gets used, and it follows the network, since the
+  three generators make very different numbers of links. Underneath, r and the realised τ before and after, and how many
+  pieces the network is in.</p>
 
   <p><b class="ct">Contact time &middot; degree&ndash;time relation.</b> The seven rules.
   The first row is the &alpha; dial:</p>
@@ -561,6 +647,7 @@
   <button id="menBtn" title="switch between plain spheres and little humans; a human's right arm points at whoever infected him">● Nodes</button>
   <button id="bgBtn" title="background of the view">bg: black</button>
   <button id="sqBtn" title="save a square .png of the view alone — no panel, no text, no buttons">⬛ sq</button>
+  <button id="pauseBtn" title="start and stop the clock — the same switch as ▶ Start in the panel">⏸ paused</button>
 </div>
 
 <div id="corner"></div>
@@ -656,6 +743,40 @@
       <button id="relax">Re-relax layout</button>
     </div>
     <div class="sub" id="netInfo" style="margin-top:8px"></div>
+  </div>
+
+  <div class="grp">
+    <h2>Rewiring · assortativity</h2>
+    <div class="sub" style="margin:0 0 7px;font-size:10px">
+      Double-edge swapping: take two links a–b and c–d and re-tie them as a–c and b–d.
+      Nobody gains or loses a contact, so <b>every degree stays exactly as it was</b> and the
+      degree histogram does not move — only who is wired to whom. A swap is taken when it
+      lowers the sum below, and only if the network is left in no more pieces than before.
+    </div>
+    <div class="btns">
+      <button id="rwNone" class="on">As generated</button>
+      <button id="rwAssort">Assortative</button>
+      <button id="rwEta">Random η</button>
+    </div>
+    <div class="sub" style="margin:7px 0 0;font-size:10px">
+      assortative: minimise Σ|k(i) − k(j)| over linked pairs ·
+      random η: give everyone a number η ∈ [0,1], drawn fresh, and minimise
+      Σ|η(i) − η(j)|. The second is Kim's recipe; whether it makes the
+      <i>degrees</i> disassortative is measured below, not assumed.
+    </div>
+    <div class="sub" style="margin:7px 0 0;font-size:10px;
+         border-left:2px solid var(--E);padding-left:6px">
+      Rewiring destroys the clusters the modular generator built — watch the
+      group-size plot at the bottom of the page.
+    </div>
+    <div class="sub" style="margin:7px 0 0;font-size:10px">
+      The sweep is counted in <b>links</b>: 10 · E · ln E attempts, E the number of
+      links in the network, so the three generators get very different sweeps.
+    </div>
+    <label>Sweep length <span class="val" id="vrwm" style="float:right"></span></label>
+    <input type="range" id="rwm" min="1" max="40" step="1" value="10">
+    <div class="sub" id="rwTries" style="font-size:10px;margin-top:2px"></div>
+    <div class="sub" id="rwOut" style="margin-top:7px;font-size:10.5px;line-height:1.55"></div>
   </div>
 
   <div class="grp">
@@ -842,7 +963,7 @@ let meanDeg=1, netExcess=1, netInvK=1;
 let state, timer, rcount, binf, srcOf;
 // contact-time weights: wAB[m] is the weight a->b of edge m, wBA[m] the weight b->a
 let wAB=null, wBA=null, tauN=null, tauMean=1, wMean=1, wScale=1;
-let modSmallSizes=null, modBigSizes=null;   // for the group-size histogram
+let modSmallMembers=null, modBigMembers=null;   // for the group-size histogram
 // incident edges of every node, flat (CSR): incE[incS[i] .. incS[i+1])
 let incS=null, incE=null;
 let beta0=0, R0max=0, R0hit=0;
@@ -859,6 +980,13 @@ let recEvents=[];
 let simTime=0, lastRstar=0, curRstar=0;
 const SUS=0,EXP=1,INF=2,REC=3;
 let running=false, simAccum=0, history=[];
+// two buttons drive the same clock: the one in the SEIR group and the one in
+// the lower-left row. Both are named for the state they are in.
+function setRunning(on){ running=!!on;
+  $('play').textContent = running?'⏸ Pause':'▶ Start';
+  $('play').classList.toggle('on',running);
+  $('pauseBtn').textContent = running?'▶ running':'⏸ paused';
+  $('pauseBtn').classList.toggle('on',running); }
 let REST=8, nodeR=1, linkR=0.2;
 let ctView=false;        // contact-time view: node size = τ, link thickness = w
 let menMode=false;       // draw every node as a little person
@@ -906,7 +1034,7 @@ function buildNetwork(){
   }
   const map=new Map(); let info='';
 
-  modSmallSizes=null; modBigSizes=null;
+  modSmallMembers=null; modBigMembers=null;
   if(G.mode==='er'){
     const targetEdges=Math.round(G.kdeg*N/2);
     let tries=0,max=targetEdges*30;
@@ -941,26 +1069,37 @@ function buildNetwork(){
     const bigMap=new Map();
     for(let i=0;i<N;i++){ const c=bigMembership[i]; if(!bigMap.has(c)) bigMap.set(c,[]); bigMap.get(c).push(i); }
     bigMap.forEach(m=>linkGroup(m,map,restBig));
-    modSmallSizes=smallMembers.map(m=>m.length).filter(v=>v>0);
-    modBigSizes=[...bigMap.values()].map(m=>m.length);
+    modSmallMembers=smallMembers.filter(m=>m.length>0);
+    modBigMembers=[...bigMap.values()].filter(m=>m.length>0);
   }
 
+  edges=[]; erest=[]; etype=[];
+  map.forEach((rest,key)=>{ const a=Math.floor(key/1e7), b=key%1e7;
+    edges.push(a,b); erest.push(rest); etype.push(rest>restBig*1.5?1:0); });
+  netInfoBase=info;
+  rewireMode='none'; etaVal=null; rewireNote='';
+  rebuildFromEdges(false);
+  edges0=edges.slice();                 // the generator's own wiring, to go back to
+}
+
+// Everything that follows from who is wired to whom. buildNetwork calls it once;
+// the rewiring calls it again after it has moved edges about. Every degree is the
+// same either way, so nothing here assumes a particular generator.
+function rebuildFromEdges(keepHet){
+  const N=nodes.length, E=edges.length/2;
   adj=Array.from({length:N},()=>[]);
   adjHome=Array.from({length:N},()=>[]);
   adjBig=Array.from({length:N},()=>[]);
-  edges=[]; erest=[]; etype=[];
-  map.forEach((rest,key)=>{ const a=Math.floor(key/1e7), b=key%1e7;
-    adj[a].push(b); adj[b].push(a); edges.push(a,b); erest.push(rest);
-    const small = rest>restBig*1.5; etype.push(small?1:0);
-    if(small){ adjHome[a].push(b); adjHome[b].push(a); } else { adjBig[a].push(b); adjBig[b].push(a); }
-  });
+  for(let m=0;m<E;m++){ const a=edges[2*m], b=edges[2*m+1];
+    adj[a].push(b); adj[b].push(a);
+    if(etype[m]){ adjHome[a].push(b); adjHome[b].push(a); }
+    else { adjBig[a].push(b); adjBig[b].push(a); } }
   deg=new Float32Array(N); let s1=0,s2=0,sInv=0;
   for(let i=0;i<N;i++){ const k=adj[i].length; deg[i]=k||1;
     s1+=k; s2+=k*(k-1); sInv+= k>0?1/k:0; }
   meanDeg=s1/N||1; netExcess=(s2/N)/meanDeg||1; netInvK=sInv/N||1;
 
   buildIncidence(); buildClasses();
-  const E=edges.length/2;
   edgeIndexMap=new Map();
   for(let m=0;m<E;m++) edgeIndexMap.set(edges[2*m]*1e7+edges[2*m+1], m);
   linkSrc=new Int32Array(E).fill(-1);
@@ -972,14 +1111,169 @@ function buildNetwork(){
 
   state=new Uint8Array(N); timer=new Float32Array(N); rcount=new Float32Array(N);
   srcOf=new Int32Array(N).fill(-2);     // -2 never infected · -1 seeded · ≥0 the infector
-  epi=new Int32Array(N); epiCount=0; hitEpi=new Int32Array(2*(edges.length/2)).fill(-1);
-  assignHeterogeneity();
-  recEvents=[]; simTime=0; lastRstar=0; curRstar=0; history=[];
+  epi=new Int32Array(N); epiCount=0; hitEpi=new Int32Array(2*E).fill(-1);
+  if(!keepHet||!binf||binf.length!==N) assignHeterogeneity();
+  recEvents=[]; simTime=0; lastRstar=0; curRstar=0; history=[]; setRunning(false);
   buildWeights(); solveBeta0();
-  $('netInfo').innerHTML=info+` · ⟨k⟩=${meanDeg.toFixed(1)} · ⟨k(k-1)⟩/⟨k⟩=${netExcess.toFixed(1)} · E=${(edges.length/2)|0}`;
-  buildHistograms();
+  $('netInfo').innerHTML=netInfoBase+` · ⟨k⟩=${meanDeg.toFixed(1)} · ⟨k(k-1)⟩/⟨k⟩=${netExcess.toFixed(1)} · E=${E|0}`+
+    (rewireNote?` · <span style="color:var(--E)">${rewireNote}</span>`:'');
+  buildHistograms(); updateRwTries();
   rebuildScene(); reheat(); refresh(); updateBetaOut();
 }
+
+// ====================================================================
+//  REWIRING — double-edge swaps that keep every degree exactly as it was
+// ====================================================================
+let netInfoBase='', rewireNote='';
+let edges0=null;                 // the wiring the generator made
+let rewireMode='none';           // 'none' | 'assort' | 'eta'
+let etaVal=null;                 // one random number per node, for the η recipe
+let rewireMult=10;               // attempts = mult · E · ln E, E = number of links
+let rewireBusy=false;
+function rewireAttempts(){ const E=Math.max(2,(edges.length/2)|0);
+  return Math.max(1, Math.round(rewireMult*E*Math.log(E))); }
+
+// Newman's degree assortativity coefficient, over the edge list
+function assortCoef(){
+  const E=edges.length/2; if(!E) return 0;
+  let sjk=0, ssum=0, ssq=0;
+  for(let m=0;m<E;m++){ const j=deg[edges[2*m]], k=deg[edges[2*m+1]];
+    sjk+=j*k; ssum+=0.5*(j+k); ssq+=0.5*(j*j+k*k); }
+  const a=sjk/E, b=(ssum/E)*(ssum/E), c=ssq/E;
+  return (c-b)!==0 ? (a-b)/(c-b) : 0;
+}
+// The realised total contact time at the smallest and at the largest degree.
+// w_kj hands a node the τ_k that was asked for only where neighbour degrees are
+// uncorrelated, so this pair is a direct read-out of that caveat.
+function tauSpread(){
+  if(!tauN||!deg) return null;
+  const by=new Map();
+  for(let i=0;i<tauN.length;i++){ const k=deg[i]|0;
+    const e=by.get(k)||[0,0]; e[0]+=tauN[i]; e[1]++; by.set(k,e); }
+  const ks=[...by.keys()].filter(k=>by.get(k)[1]>=3).sort((x,y)=>x-y);
+  if(ks.length<2) return null;
+  const lo=ks[0], hi=ks[ks.length-1];
+  return {klo:lo, tlo:by.get(lo)[0]/by.get(lo)[1],
+          khi:hi, thi:by.get(hi)[0]/by.get(hi)[1]};
+}
+// Is b still reachable from a?  Called only on a swap that would otherwise be
+// taken, and it stops the moment it finds b, which is usually a few steps away.
+let reachMark=null, reachStamp=0;
+function reachable(a,b){
+  const N=adj.length;
+  if(!reachMark||reachMark.length!==N) reachMark=new Int32Array(N);
+  reachStamp++;
+  const st=[a]; reachMark[a]=reachStamp;
+  while(st.length){ const v=st.pop(), A=adj[v];
+    for(let q=0;q<A.length;q++){ const u=A[q];
+      if(u===b) return true;
+      if(reachMark[u]!==reachStamp){ reachMark[u]=reachStamp; st.push(u); } } }
+  return false;
+}
+// how many pieces the network falls into (1 = globally connected)
+function componentCount(){
+  const N=adj.length, seen=new Uint8Array(N); let c=0; const st=[];
+  for(let i=0;i<N;i++){ if(seen[i]) continue; c++; st.length=0; st.push(i); seen[i]=1;
+    while(st.length){ const v=st.pop(), A=adj[v];
+      for(let q=0;q<A.length;q++){ const u=A[q]; if(!seen[u]){ seen[u]=1; st.push(u); } } } }
+  return c;
+}
+let eset=null;
+function edgeSet(){ const E=edges.length/2, S=new Set();
+  for(let m=0;m<E;m++) S.add(keyOf(edges[2*m],edges[2*m+1]));
+  return S; }
+function swapEdges(m,p,a,b,c,d){      // (a-b),(c-d)  ->  (a-c),(b-d)
+  edges[2*m]=Math.min(a,c); edges[2*m+1]=Math.max(a,c);
+  edges[2*p]=Math.min(b,d); edges[2*p+1]=Math.max(b,d);
+  const rm=(x,y)=>{ const A=adj[x], i=A.indexOf(y); if(i>=0){ A[i]=A[A.length-1]; A.pop(); } };
+  rm(a,b); rm(b,a); rm(c,d); rm(d,c);
+  adj[a].push(c); adj[c].push(a); adj[b].push(d); adj[d].push(b);
+  eset.delete(keyOf(a,b)); eset.delete(keyOf(c,d));
+  eset.add(keyOf(a,c)); eset.add(keyOf(b,d));
+}
+// one block of attempts; returns how many were taken
+function rewireChunk(mode,count){
+  const E=edges.length/2;
+  const cost = mode==='eta'
+    ? (i,j)=>Math.abs(etaVal[i]-etaVal[j])
+    : (i,j)=>Math.abs(deg[i]-deg[j]);
+  let taken=0;
+  for(let t=0;t<count;t++){
+    const m=rint(E), p=rint(E); if(m===p) continue;
+    const a=edges[2*m], b=edges[2*m+1];
+    let c=edges[2*p], d=edges[2*p+1];
+    if(Math.random()<0.5){ const q=c; c=d; d=q; }              // both re-pairings
+    if(a===c||a===d||b===c||b===d) continue;                   // no self-loops
+    if(eset.has(keyOf(a,c))||eset.has(keyOf(b,d))) continue;   // no double edges
+    if(!(cost(a,c)+cost(b,d) < cost(a,b)+cost(c,d))) continue; // must lower the sum
+    swapEdges(m,p,a,b,c,d);
+    if(!reachable(a,b)){ swapEdges(m,p,a,c,b,d); continue; }   // would split it: undo
+    taken++;
+  }
+  return taken;
+}
+function rewireLabel(mode){ return mode==='eta' ? 'random-η smoothing'
+  : mode==='assort' ? 'assortative' : 'as generated'; }
+// adj has to be current before the swapping starts
+function rebuildEdgeState(){
+  const N=nodes.length, E=edges.length/2;
+  adj=Array.from({length:N},()=>[]);
+  for(let m=0;m<E;m++){ adj[edges[2*m]].push(edges[2*m+1]); adj[edges[2*m+1]].push(edges[2*m]); }
+}
+// Run the whole rewiring. In the browser it goes in blocks, so the page keeps
+// breathing and can show progress; under node it runs straight through.
+function runRewire(mode,onDone){
+  if(rewireBusy) return;
+  // go back to the wiring the generator made first, so that before and after
+  // are the same network seen two ways
+  if(rewireMode!=='none'&&edges0){ edges=edges0.slice(); rewireMode='none'; rewireNote='';
+    rebuildFromEdges(true); }
+  const before={r:assortCoef(), tau:tauSpread(), comp:componentCount()};
+  if(mode==='none'){ reportRewire(before,0,0); onDone&&onDone(); return; }
+  if(mode==='eta'){ etaVal=new Float64Array(nodes.length);
+    for(let i=0;i<etaVal.length;i++) etaVal[i]=Math.random(); }
+  rebuildEdgeState();
+  eset=edgeSet();
+  const total=rewireAttempts(); let done=0, taken=0;
+  const now=()=>(typeof performance!=='undefined'?performance.now():Date.now());
+  const t0=now();
+  const finish=()=>{ rewireMode=mode;
+    rewireNote=rewireLabel(mode)+' · '+taken+' swaps';
+    rebuildFromEdges(true);
+    reportRewire(before,taken,now()-t0); rewireBusy=false; onDone&&onDone(); };
+  if(HEADLESS){ taken=rewireChunk(mode,total); finish(); return; }
+  rewireBusy=true;
+  // a block is whatever fits in about 20 ms, so a big network stays responsive
+  let blk=4000;
+  const step=()=>{
+    const t1=now();
+    blk=Math.min(blk,total-done);
+    taken+=rewireChunk(mode,blk); done+=blk;
+    const ms=now()-t1;
+    // aim at ~14 ms a block, and never let it grow more than threefold at a step,
+    // so one block can never lock the page up for long
+    blk = Math.max(500, Math.min(blk*3, Math.round(blk*14/Math.max(ms,0.2))));
+    if(done<total){ $('rwOut').innerHTML='rewiring … '+Math.round(100*done/total)+
+        ' %, '+taken.toLocaleString('en')+' swaps taken of '+total.toLocaleString('en')+
+        ' tries'; setTimeout(step,0); }
+    else finish();
+  };
+  setTimeout(step,0);
+}
+function reportRewire(before,taken,ms){
+  if(HEADLESS) return;
+  const after={r:assortCoef(), tau:tauSpread(), comp:componentCount()};
+  const t=x=>x? x.tlo.toFixed(2)+' at k='+x.klo+' → '+x.thi.toFixed(2)+' at k='+x.khi : 'n/a';
+  $('rwOut').innerHTML=
+    'degree assortativity r: <b>'+before.r.toFixed(3)+'</b> → <b>'+after.r.toFixed(3)+'</b>'+
+    (taken?' &nbsp;('+taken+' swaps of '+rewireAttempts()+' tries, '+Math.round(ms)+' ms)':'')+'<br>'+
+    'realised τ: '+t(before.tau)+' &nbsp;→&nbsp; '+t(after.tau)+'<br>'+
+    'pieces: '+before.comp+' → <b>'+after.comp+'</b>'+
+    (after.comp===1?' (connected)':' (it already came in pieces; no swap added one)');
+  const on = rewireMode==='none'?'rwNone':rewireMode==='assort'?'rwAssort':'rwEta';
+  ['rwNone','rwAssort','rwEta'].forEach(id=>$(id).classList.toggle('on',id===on));
+}
+
 // incident edges of every node, as a flat CSR list
 function buildIncidence(){
   const N=nodes.length, E=edges.length/2;
@@ -1694,8 +1988,7 @@ function simStep(dt){
   else curRstar=lastRstar;
   history.push([s,e,iC,r,curRstar,simTime]); if(history.length>2400) history.shift();
 
-  if(running && e===0 && iC===0 && G.Rinf){ running=false;
-    $('play').textContent='▶ Start'; $('play').classList.remove('on'); }
+  if(running && e===0 && iC===0 && G.Rinf) setRunning(false);
 }
 
 // ---------- drawing ----------
@@ -1878,19 +2171,57 @@ function degSeries(){
   const pts=[]; for(let k=0;k<degCounts.length;k++) if(degCounts[k]>0) pts.push([k,degCounts[k]]);
   return [{pts,col:'#6ea8ff',bars:true}];
 }
+// A cluster only still exists if its members are still linked to one another.
+// After rewiring most of them are in pieces, so measure, do not recite.
+function fragmentSizes(groups){
+  const out=[];
+  for(const g of groups){
+    if(!g.length) continue;
+    const idx=new Map(); g.forEach((v,i)=>idx.set(v,i));
+    const seen=new Uint8Array(g.length), st=[];
+    for(let i=0;i<g.length;i++){ if(seen[i]) continue;
+      let c=0; st.length=0; st.push(i); seen[i]=1;
+      while(st.length){ const v=st.pop(); c++; const A=adj[g[v]];
+        for(let q=0;q<A.length;q++){ const w=idx.get(A[q]);
+          if(w!==undefined&&!seen[w]){ seen[w]=1; st.push(w); } } }
+      out.push(c); }
+  }
+  return out;
+}
+// share of the links the generator put inside a group that are still there
+function groupLinkSurvival(){
+  if(!modBigMembers) return null;
+  let want=0, got=0;
+  const all=modBigMembers.concat(modSmallMembers||[]);
+  for(const g of all){ const L=g.length; want+=L*(L-1)/2;
+    const set=new Set(g);
+    for(const v of g){ const A=adj[v]; for(const u of A) if(u>v&&set.has(u)) got++; } }
+  return want? got/want : null;
+}
 function grpSeries(){
-  if(G.mode==='modular'&&modBigSizes){
-    const a=[]; if(modSmallSizes&&modSmallSizes.length)
-      a.push({pts:sizeHist(modSmallSizes),col:'#22c071',lab:'small clusters',bars:false});
-    a.push({pts:sizeHist(modBigSizes),col:'#6ea8ff',lab:'big clusters',bars:false});
+  if(G.mode==='modular'&&modBigMembers){
+    const a=[];
+    if(rewireMode!=='none')
+      a.push({pts:sizeHist(modBigMembers.map(m=>m.length)),col:'#5b6b95',
+              lab:'big, as generated',bars:false});
+    if(modSmallMembers&&modSmallMembers.length)
+      a.push({pts:sizeHist(fragmentSizes(modSmallMembers)),col:'#22c071',
+              lab:'small clusters',bars:false});
+    a.push({pts:sizeHist(fragmentSizes(modBigMembers)),col:'#6ea8ff',
+            lab:rewireMode==='none'?'big clusters':'big, what is left',bars:false});
     return a;
   }
   if(!compSizes) return [];
   return [{pts:sizeHist(compSizes),col:'#6ea8ff',bars:false}];
 }
-function grpNote(){ return G.mode==='modular'
-  ? 'how many clusters of each size'
-  : 'this network has no clusters built in \u2014 sizes of its connected pieces instead'; }
+function grpNote(){
+  if(G.mode!=='modular')
+    return 'this network has no clusters built in \u2014 sizes of its connected pieces instead';
+  const sv=groupLinkSurvival();
+  return 'how many clusters of each size'+
+    (rewireMode!=='none'&&sv!=null
+      ? ' \u00b7 rewired: '+(100*sv).toFixed(0)+' % of the links inside the original groups are left'
+      : ''); }
 function drawDeg(){ if(HEADLESS) return;
   const c=$('plotDeg'); if(!c||!c.getContext) return;
   const P=dpr(), w=c.width=c.clientWidth*P, h=c.height=c.clientHeight*P;
@@ -2062,7 +2393,7 @@ function updatePanels(){
   $('modPL').classList.toggle('hidden', !(G.mode==='modular'&&G.dist==='power'));
   syncPLsliders();
 }
-function regen(){ running=false; $('play').textContent='▶ Start'; $('play').classList.remove('on');
+function regen(){ setRunning(false);
   buildNetwork(); updateBetaOut(); }
 function setMode(m){ G.mode=m; updatePanels(); regen(); }
 function setDist(d){ G.dist=d;
@@ -2089,6 +2420,10 @@ function setAbout(on){ $('about').classList.toggle('hidden',!on);
 function setObShow(on){ obShow=on; const b=$('obBtn'); b.textContent='Outbreak arrows: '+(on?'on':'off'); b.classList.toggle('on',on);
   refreshAllLinks(); }
 function updateImpVisibility(){ $('impGrp').classList.toggle('hidden',G.Rinf); }
+function updateRwTries(){ const E=(edges.length/2)|0;
+  $('rwTries').innerHTML=rewireMult+' · E · ln E = <b>'+
+    rewireAttempts().toLocaleString('en')+'</b> attempted swaps &nbsp;(E = '+
+    E.toLocaleString('en')+' <b>links</b>; '+(nodes.length||G.N)+' people)'; }
 function sig(v,n){ if(!isFinite(v)) return '∞'; if(v===0) return '0';
   const a=Math.abs(v); if(a>=1e4||a<1e-4) return v.toExponential(1).replace('e','e');
   return v.toPrecision(n||3).replace(/\.?0+$/,''); }
@@ -2213,7 +2548,7 @@ function applyPreset(p){
   $('R0').value=G.R0; $('vR0').textContent=(+G.R0).toFixed(1);
   $('dUniform').classList.toggle('on',G.dist==='uniform'); $('dPower').classList.toggle('on',G.dist==='power');
   updatePanels(); applyBg(1);
-  running=false; buildNetwork(); autoStart();
+  setRunning(false); buildNetwork(); autoStart();
 }
 
 function wireUI(){
@@ -2267,6 +2602,10 @@ function wireUI(){
   $('partBtn').onclick=()=>setPartition(!G.partition);
   $('bg').onclick=()=>applyBg(bgIndex+1);
   $('bgBtn').onclick=()=>applyBg(bgIndex+1);
+  bindSlider('rwm','vrwm',v=>'×'+v,v=>{ rewireMult=parseInt(v); updateRwTries(); });
+  $('rwNone').onclick=()=>runRewire('none');
+  $('rwAssort').onclick=()=>runRewire('assort');
+  $('rwEta').onclick=()=>runRewire('eta');
   $('sqBtn').onclick=()=>exportSquare();
   $('degScale').onclick=()=>{ histScale.deg=histScale.deg==='log'?'lin':'log';
     syncScaleBtns(); drawDeg(); };
@@ -2285,10 +2624,11 @@ function wireUI(){
   $('exBoth').onclick=()=>exportCombined();
   $('regen').onclick=()=>regen();
   $('relax').onclick=()=>reheat();
-  $('play').onclick=()=>{ running=!running;
-    $('play').textContent=running?'⏸ Pause':'▶ Start'; $('play').classList.toggle('on',running);
+  const toggleRun=()=>{ setRunning(!running);
     if(running){ let any=false; for(let k=0;k<state.length;k++) if(state[k]===INF||state[k]===EXP){any=true;break;}
       if(!any) seedTop(); } };
+  $('play').onclick=toggleRun;
+  $('pauseBtn').onclick=toggleRun;
   $('seed').onclick=()=>seedRandom(1);
   $('reset').onclick=()=>resetDisease();
   updateImpVisibility(); updatePanels();
@@ -2303,7 +2643,7 @@ function wireUI(){
 
 function autoStart(){
   seedTop();
-  running=true; $('play').textContent='⏸ Pause'; $('play').classList.add('on');
+  setRunning(true);
 }
 
 // ---------- boot ----------
@@ -2314,6 +2654,8 @@ if(!HEADLESS){
 // node.js hook, so the R0 conversion can be checked outside the browser
 if(HEADLESS) globalThis.__model={G,buildNetwork,buildWeights,solveBeta0,R0deg,R0nb,R0linear,
   simStep,resetDisease,seedRandom,edgeT,tauOfDeg,gammaSample,
+  runRewire,assortCoef,tauSpread,componentCount,rewireAttempts,
+  setMult:v=>{rewireMult=v;},
   get:()=>({nodes,adj,deg,edges,etype,state,timer,rcount,binf,srcOf,wAB,wBA,tauN,
             meanDeg,netExcess,beta0,R0max,wMean,incS,incE,EXP,INF,REC,SUS}),
   setG:o=>Object.assign(G,o)};
