@@ -165,6 +165,15 @@
   #plotBar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;
     color:var(--mut);font-size:11px;margin:4px 18px 0 0}
   #plotBar button{flex:none;min-width:0;padding:3px 10px;font-size:11px}
+  #plotBar .grp{display:flex;gap:7px;align-items:center;white-space:nowrap}
+  #plotBar .grp input[type=range]{width:130px;margin:0}
+  #plotBar .grp b{color:var(--txt);font-weight:600;min-width:118px;display:inline-block}
+  /* on a phone the control gives up the slider length and the fixed read-out
+     width that keeps it from jiggling, rather than push the bar off the page */
+  @media (max-width:820px){
+    #plotBar .grp input[type=range]{width:96px}
+    #plotBar .grp b{min-width:0}
+  }
   #rsBar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;
     margin:16px 0 2px;color:var(--mut);font-size:11px}
   #rsBar button{flex:none;min-width:0;padding:3px 10px;font-size:11px}
@@ -505,8 +514,8 @@
   anywhere from 0.75 to 2.06 times the degree-class one, and the simulated epidemic
   matches neither to better than about 30 %. That is not a bug in any of them; it is
   what a reproduction number is worth on a particular finite network with modules and
-  triangles in it. The section <i>Why the measured R* keeps shooting past the dial</i>
-  works through the measurements.</p>
+  triangles in it. The pull-down <i>Why measured R* becomes different</i> works through the
+  measurements.</p>
 
   <h5>3. Running the handle backwards</h5>
 
@@ -793,7 +802,9 @@
   R<sub>0</sub>, and see the disease cling on; set &alpha; = 1 and watch the same
   disease die.</p>
 
-  <h4>R<sub>0</sub>, and how the applet turns it into a rate</h4>
+  <details class="sub2">
+  <summary>Turning an R<sub>0</sub> into an infection rate</summary>
+  <div class="body">
 
   <p><b>R<sub>0</sub></b> is the number of people that one infectious person gives it to,
   on average, right at the start, while everybody else is still susceptible. Below 1
@@ -833,7 +844,12 @@
   &beta;<sub>0</sub> it settled on, and it agrees to seven digits. The conversion is
   not where the trouble is.</p>
 
-  <h4>Why the measured R* keeps shooting past the dial</h4>
+  </div>
+  </details>
+
+  <details class="sub2">
+  <summary>Why measured R* becomes different</summary>
+  <div class="body">
 
   <p>Set R<sub>0</sub> to 2.5, press Start, and watch the R* read-out. It will hit 5,
   sometimes 6, long before the epidemic has gone anywhere. That looks like a broken
@@ -912,9 +928,23 @@
   through the hubs first and is left with the quiet &mdash; the degree bias the paper is
   about, in three numbers.</p>
 
+  </div>
+  </details>
+
   <h4>A warning about the modular network</h4>
 
-  <p>The recipe w<sub>kj</sub> &prop; &tau;<sub>k</sub>&tau;<sub>j</sub>/(k&middot;j)
+  <p>The <b>modular</b> town &mdash; everybody in one small household and one larger
+  gathering &mdash; is the one from Frost Nielsen, Simonsen &amp; Sneppen,
+  &ldquo;COVID-19 superspreading suggests mitigation by social network modulation&rdquo;,
+  <a href="https://doi.org/10.1103/PhysRevLett.126.118301" target="_blank" rel="noopener"
+     style="color:var(--acc)">Phys. Rev. Lett. <b>126</b>, 118301 (2021)</a>. That paper
+  asks which contacts to cut when you cannot cut them all, and answers: the big
+  gatherings, because superspreading lives there and almost nowhere else. The
+  <b>Partition</b> slider here is that experiment, and the <b>Group sizes</b> plot is where
+  you watch the gatherings it acts on.</p>
+
+  <p>It has one awkward property, and it is worth knowing before you compare it with
+  anything. The recipe w<sub>kj</sub> &prop; &tau;<sub>k</sub>&tau;<sub>j</sub>/(k&middot;j)
   delivers the &tau; you asked for only if a person&rsquo;s friends have degrees
   unrelated to their own. The <b>modular</b> generator here is not like that: it builds
   clusters, so somebody in a big cluster has neighbours who are also in big clusters,
@@ -1138,7 +1168,10 @@
 
   <p><b class="ct">Network.</b> Chooses how the links are made.
   <b>Modular</b>: everybody belongs to one small cluster and one big one, and is linked
-  to everyone in both. <b>Erd&#337;s&ndash;R&eacute;nyi</b>: links thrown down at random,
+  to everyone in both &mdash; a household and a workplace, the town of Frost Nielsen,
+  Simonsen &amp; Sneppen,
+  <a href="https://doi.org/10.1103/PhysRevLett.126.118301" target="_blank" rel="noopener"
+     style="color:var(--acc)">Phys. Rev. Lett. <b>126</b>, 118301 (2021)</a>. <b>Erd&#337;s&ndash;R&eacute;nyi</b>: links thrown down at random,
   so almost everybody has close to the average number &mdash; the boring, even case,
   and the one the mathematics describes best. <b>Power Law</b>: a few people with very
   many contacts and a long tail of people with few. <b>Nodes N</b> sets how many people
@@ -1342,6 +1375,19 @@
   <p>Scroll down, or use the pill at the bottom. There are two plots about time, a block
   of numbers about the network, and four plots about the people in it.</p>
 
+  <p><b class="ct">time shown</b>, the slider at the top, sets how much of the past the two
+  time plots draw. The middle setting, <b>default</b>, is what they have always shown.
+  Three notches to the left shorten it by about 1.5 each time, nine to the right lengthen
+  it by the same factor, and the last notch is <b>all of it</b> &mdash; every day since the
+  last Reset, or the last hundred thousand steps if the run has got past that, which at
+  the standard dt is some twenty thousand days. The two ends are two different pictures of the same run. Short, and you watch
+  one wave being built, person by person. Long, and fifty waves line up as a row of blue
+  spikes and you can see at a glance whether they are growing, shrinking or holding steady.
+  The label gives the span in days; a run shorter than that simply shows all of itself.
+  (Nothing is thrown away as the window widens: when there are more days than there are
+  pixels the applet draws every n<sup>th</sup> sample, so the picture stays quick however
+  long the run has been.)</p>
+
   <p>Two things are true of every one of them. Each carries a line in bold above it,
   carrying three reproduction numbers and then, in brackets, which network this is, how it
   was wired, and which contact rule is running. The three are worth keeping apart, because
@@ -1361,7 +1407,7 @@
   </ul>
 
   <p>Request, prediction, measurement. Watching the three move apart is half the point of
-  the applet, and the section <i>Why the measured R* keeps shooting past the dial</i> is
+  the applet, and the pull-down <i>Why measured R* becomes different</i> is
   about exactly that. The line is also there so that a saved picture still knows what it
   is a picture of: nobody can reconstruct the settings from a cloud of dots three weeks
   later.</p>
@@ -1421,7 +1467,11 @@
   number: 0, 1, 2. Each of those is drawn as one small <b>dot</b>, placed at the moment he
   finished. Because they are whole numbers, the dots land in neat rows &mdash; a row at 0,
   a row at 1, a row at 2. The <b>thin line</b> is those dots averaged over the last
-  &#10216;I duration&#10217;.</p>
+  &#10216;I duration&#10217;, and the area under it is <b>shaded pale blue</b>. The shading
+  is not extra information; it is the same line made easier to read. A filled shape is
+  taken in at a glance where a wobbling line has to be followed, and when you widen the
+  <b>time shown</b> slider until fifty waves fit on the plot, each wave becomes one blue
+  spike and the whole history of the town can be read in a second.</p>
 
   <p><b>His R*</b> is what he would have managed in a town where nobody else had caught it
   yet, leaving out the one person who gave it to him. It is not a count, it is a sum of
@@ -1489,8 +1539,9 @@
   <p>One of those links, though, goes back to whoever gave it to <i>him</i>, and that person
   is already infected. So one link has to come off the total, and which one is not known
   &mdash; only its odds. That is the small uncertainty, and the two plots differ in nothing
-  else. On the <b>left</b> the infector is taken to be whichever neighbour was likeliest to
-  have managed it. On the <b>right</b> he is drawn from <b>x</b>, the leading eigenvector of
+  else. On the left, <b>R* naive</b>, the infector is taken to be whichever neighbour was
+  likeliest to have managed it. On the right, <b>R* with epidemic weight</b>, he is drawn
+  from <b>x</b>, the leading eigenvector of
   the non-backtracking matrix of this very network: x says how often each link really
   carries the disease once the epidemic is up and running, and its eigenvalue &lambda; is
   the reproduction number itself. Both are scattered against k, one mark per person, with
@@ -1688,6 +1739,15 @@
       <i>The measurements behind the <b>Sexual &tau;</b> button, where the total does keep
       growing with the number of partners. Cited in full in reference 1; the applet fits the
       shape &tau;<sub>k</sub> = 25/k + 6.5k to it.</i></li>
+
+    <li><b>Frost Nielsen, Simonsen &amp; Sneppen</b>, &ldquo;COVID-19 superspreading suggests
+      mitigation by social network modulation&rdquo;,
+      <a href="https://doi.org/10.1103/PhysRevLett.126.118301" target="_blank" rel="noopener"
+         style="color:var(--acc)">Phys. Rev. Lett. <b>126</b>, 118301 (2021)</a>.
+      <i>Where the <b>modular</b> town comes from: people wired into a small household and a
+      larger workplace or gathering. The paper shows that trimming the large groups, rather
+      than every contact equally, is what stops a superspreading epidemic &mdash; which is
+      what the <b>Partition</b> slider lets you do here.</i></li>
 
     <li><b>Maslov &amp; Sneppen</b>, &ldquo;Specificity and stability in topology of protein
       networks&rdquo;,
@@ -1994,6 +2054,9 @@
 <div id="plots">
   <div id="plotBar">
     <button id="bwBtn" title="white paper and grey shades instead of colour, on screen and in every saved picture">plots: colour</button>
+    <span class="grp" title="how much of the past the two time plots show: three notches shorter than the usual window, nine longer, and then the whole run since the last Reset. A run shorter than the window simply shows all of itself.">time shown
+      <input type="range" id="twin" min="0" max="13" step="1" value="3">
+      <b id="vtwin">default</b></span>
     <span>every plot carries the line <b>Asked R₀ · Mean R* · Realized R* (network, wiring;
       rule)</b> &mdash; what you asked for, what this network makes of it, what the epidemic
       is doing &mdash; and every plot saves as .png or as a square sq</span>
@@ -2011,7 +2074,8 @@
     <h3>Effective reproduction R* vs time
       <span class="lg">every dot is one person, placed when he stopped being infectious
         and how many he had actually given it to &middot;
-        thin line: those dots averaged over the last ⟨I duration⟩ &middot;
+        thin line: those dots averaged over the last ⟨I duration⟩, with the area under it
+        shaded &middot;
         thick line: what those same people <b>would</b> have infected in a town where
         nobody else had it yet &mdash; that is the one to compare with R&#8320; &middot;
         grey dashes = 1 &middot; amber dashes = the R&#8320; you asked for &middot;
@@ -2064,7 +2128,7 @@
 
     <div class="plotrow">
       <div class="plotbox">
-        <h3>R* per person, worked out
+        <h3>R* naive
           <button id="rsPng1" title="save this plot as a .png">.png</button>
           <button id="rsSq1" title="save this plot as a square .png">sq</button>
         </h3>
@@ -2072,7 +2136,7 @@
         <canvas id="plotRs1"></canvas>
       </div>
       <div class="plotbox">
-        <h3>R* per person, as the epidemic weights it
+        <h3>R* with epidemic weight
           <button id="rsPng2" title="save this plot as a .png">.png</button>
           <button id="rsSq2" title="save this plot as a square .png">sq</button>
         </h3>
@@ -2260,6 +2324,45 @@ function rstarReady(t){ return ruleChangedAt<0 || t>=ruleChangedAt+rstarWait(); 
 function markRuleChanged(){ ruleChangedAt = history.length? simTime : -1; }
 const SUS=0,EXP=1,INF=2,REC=3;
 let running=false, simAccum=0, history=[];
+// ---- how much of the past the two time plots show ----
+// The plots used to show whatever was in the buffer, which was the last 2400
+// steps and nothing else. That is still the default; the bar beside the plots
+// now steps away from it by about 1.5 each notch — three shorter, nine longer,
+// and then everything since the last reset.
+const TWIN_BASE  = 2400;                                   // steps: the old window
+const TWIN_EXP   = [-3,-2,-1,0,1,2,3,4,5,6,7,8,9,null];    // null = all of it
+const TWIN_DEF   = 3;
+let   twinIdx    = TWIN_DEF;
+// 1.5^9 × 2400 = 92 000 steps, so the longest window has something to show.
+const HIST_MAX   = 100000;
+const HIST_SLACK = 2000;                 // trim in one bite, not one step at a time
+function twinSpan(){ const e=TWIN_EXP[twinIdx];
+  return e===null ? Infinity : TWIN_BASE*G.dt*Math.pow(1.5,e); }
+function twinText(){ const e=TWIN_EXP[twinIdx];
+  if(e===null) return 'all of it';
+  const f=Math.pow(1.5,Math.abs(e));
+  const name = e===0 ? 'default' : (e<0?'÷':'×')+(f<10?f.toFixed(1):String(Math.round(f)));
+  return name+'  ('+fmtNum(TWIN_BASE*G.dt*Math.pow(1.5,e))+' days)'; }
+function twinSync(){ if(!HEADLESS && $('vtwin')) $('vtwin').textContent=twinText(); }
+// first sample at or after time t — history is in time order, so bisect it
+function histIndexAt(t){
+  let lo=0, hi=history.length-1, ans=history.length-1;
+  while(lo<=hi){ const m=(lo+hi)>>1;
+    if(history[m][5]>=t){ ans=m; hi=m-1; } else lo=m+1; }
+  return ans; }
+// The stretch the two time plots draw, and a stride that keeps the number of
+// points bounded however long the run has been. Without the stride, asking for
+// the whole of a long run would mean a hundred thousand line segments a frame.
+function histWindow(maxPts){
+  const n=history.length; if(n<2) return null;
+  const t1=history[n-1][5], span=twinSpan();
+  let i0 = (span===Infinity) ? 0 : histIndexAt(t1-span);
+  if(i0>n-2) i0=n-2;
+  const step=Math.max(1,Math.ceil((n-1-i0)/(maxPts||1600)));
+  return {i0, i1:n-1, step, t0:history[i0][5], t1}; }
+function histEach(win,fn){ const {i0,i1,step}=win;
+  for(let k=i0;k<i1;k+=step) fn(k);
+  fn(i1); }
 // two buttons drive the same clock: the one in the SEIR group and the one in
 // the lower-left row. Both are named for the state they are in.
 function setRunning(on){ running=!!on;
@@ -3569,7 +3672,7 @@ function simStep(dt){
         { const pot=potentialR(i);
           recEvents.push({t:simTime, c:acount[i], p:pot});
           recDots.push([simTime, acount[i]]);
-          if(recDots.length>4000) recDots.shift();
+          if(recDots.length>24000) recDots.shift();
           cumRsum+=acount[i]; cumRn++; cumPsum+=pot; cumPn++; }
         onNodeRecover(i); }
       else if(s===REC){ state[i]=SUS; timer[i]=0; srcOf[i]=-2; }
@@ -3593,7 +3696,8 @@ function simStep(dt){
     curRstar=sp/recEvents.length; lastRstar=curRstar;
     rawRstar=sc/recEvents.length; rstarSeen=true; }
   else { curRstar=NaN; rawRstar=NaN; }   // nobody has finished lately: draw nothing
-  history.push([s,e,iC,r,curRstar,simTime,rawRstar]); if(history.length>2400) history.shift();
+  history.push([s,e,iC,r,curRstar,simTime,rawRstar]);
+  if(history.length>HIST_MAX+HIST_SLACK) history=history.slice(history.length-HIST_MAX);
 
   if(running && e===0 && iC===0 && G.Rinf) setRunning(false);
 }
@@ -3624,11 +3728,13 @@ function updateStatsText(){
 function drawSideCurve(){
   const c=$('curve'),ctx=c.getContext('2d'),P=dpr();
   const w=c.width=c.clientWidth*P,h=c.height=64*P;
-  ctx.clearRect(0,0,w,h); if(history.length<2||!state)return;
-  const N=state.length,n=history.length;
+  ctx.clearRect(0,0,w,h); if(!state)return;
+  const win=histWindow(600); if(!win) return;
+  const N=state.length, span=(win.i1-win.i0)||1;
   [['#3b82f6',0],['#f59e0b',1],['#ef4444',2],['#22c55e',3]].forEach(([col,idx])=>{
-    ctx.beginPath(); ctx.strokeStyle=col; ctx.lineWidth=1.4*P;
-    for(let k=0;k<n;k++){ const x=k/(n-1)*w,y=h-(history[k][idx]/N)*h; k?ctx.lineTo(x,y):ctx.moveTo(x,y); }
+    ctx.beginPath(); ctx.strokeStyle=col; ctx.lineWidth=1.4*P; let first=true;
+    histEach(win,k=>{ const x=(k-win.i0)/span*w, y=h-(history[k][idx]/N)*h;
+      if(first){ ctx.moveTo(x,y); first=false; } else ctx.lineTo(x,y); });
     ctx.stroke();
   });
 }
@@ -3675,9 +3781,10 @@ function drawEIOn(ctx,W,H,P,TH,opts){
   opts=opts||{}; const LW=(opts.lw||1)*P;
   if(TH.bg){ ctx.fillStyle=TH.bg; ctx.fillRect(0,0,W,H); } else ctx.clearRect(0,0,W,H);
   plotHead(ctx,W,P,TH,opts);
-  if(history.length<2) return;
-  const t0=history[0][5], t1=history[history.length-1][5];
-  let mx=1; for(let k=0;k<history.length;k++){ if(history[k][1]>mx)mx=history[k][1]; if(history[k][2]>mx)mx=history[k][2]; }
+  const win=histWindow(); if(!win) return;
+  const t0=win.t0, t1=win.t1;
+  let mx=1; histEach(win,k=>{ if(history[k][1]>mx)mx=history[k][1];
+                              if(history[k][2]>mx)mx=history[k][2]; });
   mx*=1.08;
   const R=panelRect(W,H,P,true,opts);
   drawAxes(ctx,P,R,t0,t1,mx,true,TH,LW);
@@ -3686,34 +3793,37 @@ function drawEIOn(ctx,W,H,P,TH,opts){
   cols.forEach(([col,idx,dash])=>{
     ctx.beginPath(); ctx.strokeStyle=col; ctx.lineWidth=1.8*LW;
     if(dash) ctx.setLineDash([6*LW,5*LW]);
-    for(let k=0;k<history.length;k++){ const t=history[k][5];
+    let first=true;
+    histEach(win,k=>{ const t=history[k][5];
       const x=R.x0+((t-t0)/((t1-t0)||1))*(R.x1-R.x0), y=R.y1-(history[k][idx]/mx)*(R.y1-R.y0);
-      k?ctx.lineTo(x,y):ctx.moveTo(x,y);} ctx.stroke(); ctx.setLineDash([]);
+      if(first){ ctx.moveTo(x,y); first=false; } else ctx.lineTo(x,y); });
+    ctx.stroke(); ctx.setLineDash([]);
   });
   ctx.fillStyle=TH.txt; ctx.font=(11*F*P)+'px system-ui';
   ctx.textAlign='right'; ctx.textBaseline='bottom'; ctx.fillText('time', R.x1, H-4*P);
   ctx.textAlign='left'; ctx.textBaseline='top';
-  ctx.fillText('exposed (thin) and infectious', R.x0+6*P, R.y0+5*P);
+  ctx.fillText(opts.ylab||'exposed (thin) and infectious', R.x0+6*P, R.y0+5*P);
 }
 function drawROn(ctx,W,H,P,TH,opts){
   opts=opts||{}; const LW=(opts.lw||1)*P, bw=!!opts.bw;
   if(TH.bg){ ctx.fillStyle=TH.bg; ctx.fillRect(0,0,W,H); } else ctx.clearRect(0,0,W,H);
   plotHead(ctx,W,P,TH,opts);
-  if(history.length<2) return;
-  const t0=history[0][5], t1=history[history.length-1][5];
+  const win=histWindow(); if(!win) return;
+  const t0=win.t0, t1=win.t1;
   // the axis is set by the averaged curve and by R0, not by the raw one: a
   // single person who infects fifteen would otherwise squash everything else
   // into the bottom of the plot. The raw line is clipped to the frame instead,
   // so a spike simply runs off the top and comes back.
   let mx=Math.max(2,(+G.R0)*1.05);
-  for(let k=0;k<history.length;k++) if(history[k][4]>mx)mx=history[k][4];   // NaN never wins
+  histEach(win,k=>{ if(history[k][4]>mx)mx=history[k][4]; });   // NaN never wins
+  // everybody who finished inside the window, for the dots and for the scale
+  const vis=[]; for(const d of recDots) if(d[0]>=t0 && rstarReady(d[0])) vis.push(d);
   // The dots are whole numbers and one of them can be 30 while the rest are 0,
   // 1 or 2. Make room for 95 out of every 100 of them and let the rest run off
   // the top: the alternative is a plot of one person and a floor of dust.
-  { const vals=[]; for(const d of recDots) if(d[0]>=t0) vals.push(d[1]);
-    if(vals.length>4){ vals.sort((a,b)=>a-b);
-      const p95=vals[Math.min(vals.length-1,Math.floor(0.95*vals.length))];
-      if(p95>mx) mx=p95; } }
+  if(vis.length>4){ const vals=vis.map(d=>d[1]).sort((a,b)=>a-b);
+    const p95=vals[Math.min(vals.length-1,Math.floor(0.95*vals.length))];
+    if(p95>mx) mx=p95; }
   mx*=1.08;
   const R=panelRect(W,H,P,true,opts);
   drawAxes(ctx,P,R,t0,t1,mx,true,TH,LW);
@@ -3734,7 +3844,9 @@ function drawROn(ctx,W,H,P,TH,opts){
   ctx.fillText('R\u2080 = '+(+G.R0).toFixed(1), R.x0+6*P, yAt(+G.R0)-3*P);
   // the gap after a change of contact rule, where the measurement is part old
   // rule and part new and so is not shown at all
-  if(ruleChangedAt>=0 && ruleChangedAt<=t1){
+  // (and only while the window still covers it: on a short window a change
+  //  made long ago is simply off the left-hand edge)
+  if(ruleChangedAt>=0 && ruleChangedAt<=t1 && ruleChangedAt+rstarWait()>=t0){
     const xa=xAt(Math.max(ruleChangedAt,t0)), xb=xAt(Math.min(ruleChangedAt+rstarWait(),t1));
     ctx.fillStyle=bw?'rgba(0,0,0,0.07)':'rgba(245,158,11,0.10)';
     ctx.fillRect(xa,R.y0,Math.max(xb-xa,1*P),R.y1-R.y0);
@@ -3745,30 +3857,48 @@ function drawROn(ctx,W,H,P,TH,opts){
     ctx.textAlign='left'; ctx.textBaseline='top';
     ctx.fillText('contact rule changed', xa+4*P, R.y0+4*P);
   }
-  // the raw measurement first and thin, the smoothed one on top of it. The pen
-  // lifts wherever the figure belongs to two rules at once.
-  const line=(col,lw,raw)=>{ ctx.beginPath(); ctx.strokeStyle=col; ctx.lineWidth=lw;
+  // the thick curve, drawn last and over everything. The pen lifts wherever the
+  // figure would belong to two contact rules at once.
+  const line=(col,lw)=>{ ctx.beginPath(); ctx.strokeStyle=col; ctx.lineWidth=lw;
     let pen=false;
-    for(let k=0;k<history.length;k++){ const t=history[k][5];
-      const v = raw?history[k][6]:history[k][4];
-      if(!rstarReady(t) || !isFinite(v)){ pen=false; continue; }
+    histEach(win,k=>{ const t=history[k][5], v=history[k][4];
+      if(!rstarReady(t) || !isFinite(v)){ pen=false; return; }
       const x=xAt(t), y=yAt(v);
-      if(pen) ctx.lineTo(x,y); else { ctx.moveTo(x,y); pen=true; } }
+      if(pen) ctx.lineTo(x,y); else { ctx.moveTo(x,y); pen=true; } });
     ctx.stroke(); };
+  // the thin curve — what those people really infected — cut into the stretches
+  // where there is a figure to draw at all
+  const runs=[]; { let cur=null;
+    histEach(win,k=>{ const t=history[k][5], v=history[k][6];
+      if(!rstarReady(t) || !isFinite(v)){ cur=null; return; }
+      if(!cur){ cur=[]; runs.push(cur); }
+      cur.push([xAt(t),yAt(v)]); }); }
   ctx.save(); ctx.beginPath(); ctx.rect(R.x0,R.y0,R.x1-R.x0,R.y1-R.y0); ctx.clip();
+  // Shade what is under the thin line. A filled shape is read by the eye in one
+  // go where a wobbling line has to be followed, and the shape is the epidemic:
+  // its area is, near enough, the people infected while the window ran.
+  ctx.fillStyle = bw?'rgba(0,0,0,0.12)':'rgba(127,227,255,0.20)';
+  const base=yAt(0);
+  for(const run of runs){ if(run.length<2) continue;
+    ctx.beginPath(); ctx.moveTo(run[0][0],base);
+    for(const pt of run) ctx.lineTo(pt[0],pt[1]);
+    ctx.lineTo(run[run.length-1][0],base); ctx.closePath(); ctx.fill(); }
   // one dot per person, placed where he stopped being infectious and how many
   // he had actually given it to by then. Whole numbers, so they land in rows.
   ctx.fillStyle = bw?'rgba(0,0,0,0.40)':'rgba(127,227,255,0.55)';
-  const rad=1.7*LW;
-  for(const d of recDots){ if(d[0]<t0||!rstarReady(d[0])) continue;
-    ctx.beginPath(); ctx.arc(xAt(d[0]), yAt(d[1]), rad, 0, 6.2832); ctx.fill(); }
-  line(colThin,1*LW,true);
+  const rad=1.7*LW, dstep=Math.max(1,Math.ceil(vis.length/4000));
+  for(let q=0;q<vis.length;q+=dstep){
+    ctx.beginPath(); ctx.arc(xAt(vis[q][0]), yAt(vis[q][1]), rad, 0, 6.2832); ctx.fill(); }
+  ctx.strokeStyle=colThin; ctx.lineWidth=1*LW;
+  for(const run of runs){ ctx.beginPath();
+    for(let q=0;q<run.length;q++) q?ctx.lineTo(run[q][0],run[q][1]):ctx.moveTo(run[q][0],run[q][1]);
+    ctx.stroke(); }
   ctx.restore();
-  line(colThick,1.9*LW,false);
+  line(colThick,1.9*LW);
   ctx.fillStyle=TH.txt; ctx.font=(11*F*P)+'px system-ui';
   ctx.textAlign='right'; ctx.textBaseline='bottom'; ctx.fillText('time', R.x1, H-4*P);
   ctx.textAlign='left'; ctx.textBaseline='top';
-  ctx.fillText('R*', R.x0+6*P, R.y0+5*P);
+  ctx.fillText(opts.ylab||'R*', R.x0+6*P, R.y0+5*P);
 }
 function drawEI(){ if(HEADLESS) return;
   const c=$('plotEI'); if(!c||!c.getContext)return; const P=dpr();
@@ -4178,10 +4308,10 @@ const RS_XMAX_LIN=25;      // the default right-hand end of a linear k axis
 const RS_YMIN_LOG=0.2;     // the default foot of a logarithmic R* axis
 const RS_PLOTS=[
   {id:1,key:'est',file:'rstar_worked_out',
-   title:'R* per person, worked out',
+   title:'R* naive',
    ylab:'R*'},
   {id:2,key:'eig',file:'rstar_eigenvector',
-   title:'R* per person, as the epidemic weights it',
+   title:'R* with epidemic weight',
    ylab:'R*'},
   {id:3,key:'tau',file:'contact_time_per_person',
    title:'Contact time per person',
@@ -4347,21 +4477,28 @@ function drawRstar(recompute){
 
 // ---- saving any plot as a picture: colour or black-and-white, always on white
 //      paper, with black numbers and every line 80 % thicker ----
+// On screen a plot has a heading above it in the page, so the corner of the
+// frame only needs a short reminder of what is plotted. A saved picture leaves
+// the page behind, so there the heading becomes the y-axis label and the title
+// line is dropped: one name for the quantity, where a reader of the figure
+// looks for it. The two histograms keep their own labels, since 'Degree
+// distribution' names a plot and 'people with k or more' names an axis.
+const PRINT_YLAB={ei:'Exposed and infectious', r:'Effective reproduction R*'};
 function buildPlotCanvas(kind,W,H){
   const c=document.createElement('canvas'); c.width=W; c.height=H;
   const ctx=c.getContext('2d'), P=W/640;
   const spec=RS_PLOTS.find(s=>s.key===kind);
   if(spec){
     const S=scatterStats(spec.key);
-    drawXY(ctx,W,H,P,TH_LIGHT,scatterSeries(S),'k = number of contacts',spec.ylab,
-      rsLogX(),rsLogY(),'nothing to show',spec.title,
+    drawXY(ctx,W,H,P,TH_LIGHT,scatterSeries(S),'k = number of contacts',spec.title,
+      rsLogX(),rsLogY(),'nothing to show',null,
       printOpts(Object.assign({sub:plotCaption()}, rsAxisOpts(S))));
     return c;
   }
   if(kind==='ei'){ drawEIOn(ctx,W,H,P,TH_LIGHT,
-      printOpts({title:'Exposed and infectious vs time', sub:plotCaption()})); return c; }
+      printOpts({ylab:PRINT_YLAB.ei, sub:plotCaption()})); return c; }
   if(kind==='r'){ drawROn(ctx,W,H,P,TH_LIGHT,
-      printOpts({title:'Effective reproduction R* vs time', sub:plotCaption()})); return c; }
+      printOpts({ylab:PRINT_YLAB.r, sub:plotCaption()})); return c; }
   const cum=histCum[kind], s=histScale[kind];
   drawXY(ctx,W,H,P,TH_LIGHT, kind==='deg'?degSeries():grpSeries(),
     kind==='deg'?'k = number of contacts':'members in the group',
@@ -4472,8 +4609,9 @@ function buildTrajectoryCanvas(W,H){
   const N=state?state.length:1;
   const L=64,Rr=W-24,T=80,Bm=H-50, pw=Rr-L, ph=Bm-T;
   x.strokeStyle='#ccc'; x.lineWidth=1; x.strokeRect(L,T,pw,ph);
-  if(!history||history.length<2){ x.fillStyle='#888'; x.font='14px system-ui'; x.fillText('no data yet',L+10,T+24); return c; }
-  const t0=history[0][5], t1=history[history.length-1][5];
+  const win=histWindow(1200);
+  if(!win){ x.fillStyle='#888'; x.font='14px system-ui'; x.fillText('no data yet',L+10,T+24); return c; }
+  const t0=win.t0, t1=win.t1;
   x.font='12px system-ui'; x.textAlign='right'; x.textBaseline='middle';
   for(let g=0;g<=4;g++){ const val=N*g/4, yy=Bm-(val/N)*ph;
     x.strokeStyle='#eee'; x.beginPath(); x.moveTo(L,yy); x.lineTo(Rr,yy); x.stroke();
@@ -4482,8 +4620,9 @@ function buildTrajectoryCanvas(W,H){
   for(let g=0;g<=5;g++){ const tv=t0+(t1-t0)*g/5, xx=L+pw*g/5; x.fillStyle='#555'; x.fillText(tv.toFixed(0),xx,Bm+6); }
   x.fillText('time',(L+Rr)/2,Bm+24);
   const series=[['#3b82f6',0,'S'],['#f59e0b',1,'E'],['#ef4444',2,'I'],['#22c55e',3,'R']];
-  series.forEach(([col,idx])=>{ x.strokeStyle=col; x.lineWidth=2; x.beginPath();
-    for(let k=0;k<history.length;k++){ const t=history[k][5], xx=L+((t-t0)/((t1-t0)||1))*pw, yy=Bm-(history[k][idx]/N)*ph; k?x.lineTo(xx,yy):x.moveTo(xx,yy);} x.stroke(); });
+  series.forEach(([col,idx])=>{ x.strokeStyle=col; x.lineWidth=2; x.beginPath(); let first=true;
+    histEach(win,k=>{ const t=history[k][5], xx=L+((t-t0)/((t1-t0)||1))*pw, yy=Bm-(history[k][idx]/N)*ph;
+      if(first){ x.moveTo(xx,yy); first=false; } else x.lineTo(xx,yy); }); x.stroke(); });
   x.textAlign='left'; x.textBaseline='middle'; x.font='13px system-ui';
   let lx=L+12, ly=T+14; series.forEach(([col,,lab])=>{ x.fillStyle=col; x.fillRect(lx,ly-5,12,10); x.fillStyle='#222'; x.fillText(lab,lx+16,ly); lx+=44; });
   return c;
@@ -4795,7 +4934,7 @@ function recomputeRate(){ if(!nodes.length) return;
   if(ctView){ updateMatrices(); refreshAllLinks(); } }
 function applyAutoDt(){
   if(G.het<1){ const target=0.1*G.het/Math.max(0.01,G.R0);
-    const idx=snapDtIndex(target); $('dt').value=idx; G.dt=dtValues[idx]; $('vdt').textContent=fmtDt(G.dt);
+    const idx=snapDtIndex(target); $('dt').value=idx; G.dt=dtValues[idx]; $('vdt').textContent=fmtDt(G.dt); twinSync();
     updateCorner(); }
 }
 function setHet(k){ G.het=k; if(nodes.length){ assignHeterogeneity(); recomputeRate(); } applyAutoDt(); }
@@ -4832,7 +4971,7 @@ function wireUI(){
   bindSlider('alpha','valpha',v=>(+v).toFixed(2),v=>{G.alpha=v;
     if(G.rule!=='busiest') G.rule='alpha';   // Busiest uses α too, so keep it
     recomputeRate();});
-  bindSlider('dt','vdt',i=>fmtDt(dtValues[i|0]),i=>{G.dt=dtValues[i|0]; updateCorner();});
+  bindSlider('dt','vdt',i=>fmtDt(dtValues[i|0]),i=>{G.dt=dtValues[i|0]; updateCorner(); twinSync();});
   bindSlider('spd','vspd',v=>v,v=>G.speed=parseInt(v));
   bindSlider('R0','vR0',v=>(+v).toFixed(1),v=>{G.R0=v; recomputeRate(); applyAutoDt();});
   bindSlider('het','vhet',i=>String(hetValues[i|0]),i=>setHet(hetValues[i|0]));
@@ -4911,6 +5050,9 @@ function wireUI(){
   $('rsReset').onclick=()=>{ rsRange={xmin:null,xmax:null,ymin:null,ymax:null};
     for(const id of ['rsXmin','rsXmax','rsYmin','rsYmax']) $(id).value='';
     drawRstar(false); };
+  $('twin').addEventListener('input',e=>{ twinIdx=parseInt(e.target.value,10)||0;
+    twinSync(); drawEI(); drawR(); drawSideCurve(); });
+  twinSync();
   $('bwBtn').onclick=()=>{ plotBW=!plotBW;
     $('bwBtn').textContent='plots: '+(plotBW?'black & white':'colour');
     redrawAllPlots(); };
