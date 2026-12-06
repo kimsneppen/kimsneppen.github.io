@@ -142,6 +142,9 @@
   .plotbox h3 button{flex:none;min-width:0;padding:3px 9px;font-size:11px;margin-left:auto}
   .plotbox canvas{width:100%;height:340px;display:block;
     background:#0c1222;border:1px solid var(--line);border-radius:8px}
+  /* the two time plots carry more than the rest — two curves, a cloud of dots
+     and the susceptible pool behind them — so they get a tenth more room */
+  #plotEI,#plotR{height:374px}
   .plotnote{color:var(--mut);font-size:11px;line-height:1.5;margin:0 0 5px}
   /* the two network histograms: half the width, twice the height, side by side */
   .plotrow{display:flex;gap:18px;align-items:stretch;margin-right:18px}
@@ -210,6 +213,7 @@
   @media (max-width:1000px){ :root{--pw:272px;--gap:12px}
     #about{width:min(460px,calc(100vw - 24px))}
     .plotbox canvas{height:300px}
+    #plotEI,#plotR{height:330px}
     .plotrow .plotbox canvas{height:300px}
     #corner{max-width:min(360px,46vw)} }
   /* on a mid-width window the plots pill reaches the corner read-out: lift it */
@@ -241,6 +245,7 @@
     /* five buttons wrap to two rows on a phone, so the read-out sits above them */
     #corner{font-size:9px;left:8px;right:8px;bottom:124px;max-width:none}
     .plotbox canvas{height:300px}
+    #plotEI,#plotR{height:330px}
   }
 </style>
 </head>
@@ -2064,6 +2069,9 @@
   <div class="plotbox">
     <h3>Exposed &amp; Infectious vs time
       <span class="lg" id="eiInfo"></span>
+      <span class="lg">pale blue behind everything = the people still open to catching it,
+        the whole town drawn 10 high on whatever scale the plot happens to be using &middot;
+        so it floods the quiet stretches and a wave eats it away</span>
       <button id="obBtn">Outbreak arrows: off</button>
       <button id="eiPng" title="save this plot as a .png">.png</button>
       <button id="eiSq" title="save this plot as a square .png">sq</button>
@@ -2079,7 +2087,10 @@
         thick line: what those same people <b>would</b> have infected in a town where
         nobody else had it yet &mdash; that is the one to compare with R&#8320; &middot;
         grey dashes = 1 &middot; amber dashes = the R&#8320; you asked for &middot;
-        amber band = contact rule changed, nothing shown until the numbers are its own
+        amber band = contact rule changed, nothing shown until the numbers are its own &middot;
+        pale blue behind it all = the people still open to catching it, the whole town drawn
+        10 high &mdash; far off the top of this plot, so it floods the picture while nothing
+        is happening and drains away as a wave takes the town
         &nbsp;— x: time</span>
       <button id="rPng" title="save this plot as a .png">.png</button>
       <button id="rSq" title="save this plot as a square .png">sq</button></h3>
@@ -2350,19 +2361,73 @@ function histIndexAt(t){
   while(lo<=hi){ const m=(lo+hi)>>1;
     if(history[m][5]>=t){ ans=m; hi=m-1; } else lo=m+1; }
   return ans; }
-// The stretch the two time plots draw, and a stride that keeps the number of
-// points bounded however long the run has been. Without the stride, asking for
-// the whole of a long run would mean a hundred thousand line segments a frame.
-function histWindow(maxPts){
+// The stretch of the run the two time plots draw.
+function histWindow(){
   const n=history.length; if(n<2) return null;
   const t1=history[n-1][5], span=twinSpan();
   let i0 = (span===Infinity) ? 0 : histIndexAt(t1-span);
   if(i0>n-2) i0=n-2;
-  const step=Math.max(1,Math.ceil((n-1-i0)/(maxPts||1600)));
-  return {i0, i1:n-1, step, t0:history[i0][5], t1}; }
-function histEach(win,fn){ const {i0,i1,step}=win;
-  for(let k=i0;k<i1;k+=step) fn(k);
-  fn(i1); }
+  return {i0, i1:n-1, t0:history[i0][5], t1}; }
+// Drawing a long run by taking every n-th sample makes the picture tremble.
+// Which samples get taken depends on where the window happens to start, and
+// that moves with every step of the clock, so both the line and the scale it is
+// drawn against jump from one frame to the next. Columns fix it. Every column
+// of pixels is handed the lowest and the highest value that falls inside it: a
+// column stands for a stretch of time, not for a place in the array, so it does
+// not move as the run grows; nothing is skipped, so the scale is right and
+// steady; and over a long span you see the whole band each wave sweeps through
+// instead of one arbitrary thread through the middle of it.
+// One pass fills every series a plot needs, since the pass, not the arithmetic,
+// is what costs.
+const bandCols=R=>Math.max(16,Math.min(2600,Math.round(R.x1-R.x0)));
+function histBands(win,cols,specs){
+  const i0=win.i0, i1=win.i1, t0=win.t0, span=(win.t1-t0)||1, m=specs.length;
+  const out=[], cnt=new Uint32Array(cols);   // how many samples landed in each column
+  for(let s=0;s<m;s++){ const lo=new Float64Array(cols), hi=new Float64Array(cols);
+    lo.fill(Infinity); hi.fill(-Infinity);
+    out.push({lo,hi,cnt,cols,top:0,any:false}); }
+  for(let k=i0;k<=i1;k++){ const row=history[k], t=row[5];
+    let c=((t-t0)/span*cols)|0; if(c<0)c=0; else if(c>=cols)c=cols-1;
+    cnt[c]++;
+    for(let s=0;s<m;s++){ const sp=specs[s];
+      let v=row[sp.idx];
+      if(!isFinite(v)) continue;
+      if(sp.gated && !rstarReady(t)) continue;
+      if(sp.mul!==undefined) v*=sp.mul;
+      const o=out[s];
+      if(v<o.lo[c])o.lo[c]=v;
+      if(v>o.hi[c])o.hi[c]=v;
+      if(!o.any || v>o.top){ o.top=v; o.any=true; } } }
+  return out; }
+// the zig-zag between the lowest and the highest of each column: at one sample
+// to a column it is an ordinary line, at a thousand it is the envelope
+function bandPath(ctx,b,x0,x1,yAt){
+  const w=(x1-x0)/b.cols; let pen=false;
+  for(let c=0;c<b.cols;c++){ if(b.hi[c]<b.lo[c]){ if(b.cnt[c]) pen=false; continue; }
+    const x=x0+(c+0.5)*w;
+    if(pen) ctx.lineTo(x,yAt(b.hi[c])); else { ctx.moveTo(x,yAt(b.hi[c])); pen=true; }
+    if(b.lo[c]!==b.hi[c]) ctx.lineTo(x,yAt(b.lo[c])); } }
+// the same shape filled down to a floor, in the stretches where there is one
+function bandFill(ctx,b,x0,x1,yAt,base){
+  const w=(x1-x0)/b.cols; let run=null;
+  const flush=()=>{ if(run&&run.length){ ctx.beginPath(); ctx.moveTo(run[0][0],base);
+      for(let q=0;q<run.length;q++) ctx.lineTo(run[q][0],run[q][1]);
+      ctx.lineTo(run[run.length-1][0],base); ctx.closePath(); ctx.fill(); } run=null; };
+  for(let c=0;c<b.cols;c++){ if(b.hi[c]<b.lo[c]){ if(b.cnt[c]) flush(); continue; }
+    if(!run) run=[];
+    run.push([x0+(c+0.5)*w, yAt(b.hi[c])]); }
+  flush(); }
+// The susceptible pool, laid down before anything else and almost invisible:
+// the whole town is ten units high, so it runs clean off the top of either plot
+// while nothing is happening, and is eaten away as an epidemic takes the town.
+// In practice it fills the panel exactly when there is no epidemic to look at.
+function susBackdrop(ctx,b,R,yAt,bw){
+  if(!b||!b.any) return;
+  ctx.save(); ctx.beginPath(); ctx.rect(R.x0,R.y0,R.x1-R.x0,R.y1-R.y0); ctx.clip();
+  ctx.fillStyle = bw?'rgba(0,0,0,0.07)':'rgba(59,130,246,0.10)';
+  bandFill(ctx,b,R.x0,R.x1,yAt,R.y1);
+  ctx.restore(); }
+const SUS_MUL=()=>10/((state&&state.length)||1);
 // two buttons drive the same clock: the one in the SEIR group and the one in
 // the lower-left row. Both are named for the state they are in.
 function setRunning(on){ running=!!on;
@@ -2574,6 +2639,23 @@ function assortCoef(){
 //    𝒰  there is no hierarchical path at all.
 //  ℱ is the number reported. Pairs in different pieces of the network are left
 //  out, since neither length exists for them.
+// A second, far simpler reading of the same idea. Somebody is a local peak if
+// he has strictly more contacts than every one of his own contacts: the busiest
+// in his own circle, with nobody above him in it. Two numbers come out — how
+// many such people there are, and how few contacts the humblest of them gets
+// away with. The second is the interesting one. On a smooth network a peak has
+// to be genuinely busy; on a lumpy one a person with three friends who happen
+// to have two each is a peak as surely as the biggest hub in town.
+// Nobody with no contacts counts: he has no circle to be the busiest in.
+function degreePeaks(){
+  const N=nodes.length; if(!N||!adj||adj.length!==N) return null;
+  let count=0, lo=Infinity, hi=0;
+  for(let i=0;i<N;i++){ const k=deg[i]; if(k<1) continue;
+    const a=adj[i]; let top=true;
+    for(let p=0;p<a.length;p++) if(deg[a[p]]>=k){ top=false; break; }
+    if(top){ count++; if(k<lo) lo=k; if(k>hi) hi=k; } }
+  return {n:count, lo:count?lo:0, hi:hi, frac:N?count/N:0};
+}
 function hierarchyF(){
   const N=nodes.length; if(!N||!adj||adj.length!==N) return null;
   // Every source on a small town; on a big one a spread-out sample, which is
@@ -3729,13 +3811,13 @@ function drawSideCurve(){
   const c=$('curve'),ctx=c.getContext('2d'),P=dpr();
   const w=c.width=c.clientWidth*P,h=c.height=64*P;
   ctx.clearRect(0,0,w,h); if(!state)return;
-  const win=histWindow(600); if(!win) return;
-  const N=state.length, span=(win.i1-win.i0)||1;
-  [['#3b82f6',0],['#f59e0b',1],['#ef4444',2],['#22c55e',3]].forEach(([col,idx])=>{
-    ctx.beginPath(); ctx.strokeStyle=col; ctx.lineWidth=1.4*P; let first=true;
-    histEach(win,k=>{ const x=(k-win.i0)/span*w, y=h-(history[k][idx]/N)*h;
-      if(first){ ctx.moveTo(x,y); first=false; } else ctx.lineTo(x,y); });
-    ctx.stroke();
+  const win=histWindow(); if(!win) return;
+  const N=state.length, cols=Math.max(16,Math.min(900,Math.round(w)));
+  const B=histBands(win,cols,[{idx:0},{idx:1},{idx:2},{idx:3}]);
+  const yAt=v=>h-(v/N)*h;
+  ['#3b82f6','#f59e0b','#ef4444','#22c55e'].forEach((col,s)=>{
+    ctx.beginPath(); ctx.strokeStyle=col; ctx.lineWidth=1.4*P;
+    bandPath(ctx,B[s],0,w,yAt); ctx.stroke();
   });
 }
 // The two time plots. Same body on screen and in the saved picture, so there is
@@ -3783,22 +3865,21 @@ function drawEIOn(ctx,W,H,P,TH,opts){
   plotHead(ctx,W,P,TH,opts);
   const win=histWindow(); if(!win) return;
   const t0=win.t0, t1=win.t1;
-  let mx=1; histEach(win,k=>{ if(history[k][1]>mx)mx=history[k][1];
-                              if(history[k][2]>mx)mx=history[k][2]; });
-  mx*=1.08;
   const R=panelRect(W,H,P,true,opts);
+  const B=histBands(win,bandCols(R),[{idx:1},{idx:2},{idx:0,mul:SUS_MUL()}]);
+  const mx=Math.max(1,B[0].top,B[1].top)*1.08;
+  const yAt=v=>R.y1-(v/mx)*(R.y1-R.y0);
+  susBackdrop(ctx,B[2],R,yAt,opts.bw);
   drawAxes(ctx,P,R,t0,t1,mx,true,TH,LW);
-  const cols = opts.bw ? [['#888888',1,true],['#000000',2,false]]
-                       : [['#f59e0b',1,false],['#ef4444',2,false]];
-  cols.forEach(([col,idx,dash])=>{
-    ctx.beginPath(); ctx.strokeStyle=col; ctx.lineWidth=1.8*LW;
-    if(dash) ctx.setLineDash([6*LW,5*LW]);
-    let first=true;
-    histEach(win,k=>{ const t=history[k][5];
-      const x=R.x0+((t-t0)/((t1-t0)||1))*(R.x1-R.x0), y=R.y1-(history[k][idx]/mx)*(R.y1-R.y0);
-      if(first){ ctx.moveTo(x,y); first=false; } else ctx.lineTo(x,y); });
-    ctx.stroke(); ctx.setLineDash([]);
+  ctx.save(); ctx.beginPath(); ctx.rect(R.x0,R.y0,R.x1-R.x0,R.y1-R.y0); ctx.clip();
+  const pens = opts.bw ? [['#888888',0,true],['#000000',1,false]]
+                       : [['#f59e0b',0,false],['#ef4444',1,false]];
+  pens.forEach(pen=>{
+    ctx.beginPath(); ctx.strokeStyle=pen[0]; ctx.lineWidth=1.8*LW;
+    if(pen[2]) ctx.setLineDash([6*LW,5*LW]);
+    bandPath(ctx,B[pen[1]],R.x0,R.x1,yAt); ctx.stroke(); ctx.setLineDash([]);
   });
+  ctx.restore();
   ctx.fillStyle=TH.txt; ctx.font=(11*F*P)+'px system-ui';
   ctx.textAlign='right'; ctx.textBaseline='bottom'; ctx.fillText('time', R.x1, H-4*P);
   ctx.textAlign='left'; ctx.textBaseline='top';
@@ -3810,12 +3891,14 @@ function drawROn(ctx,W,H,P,TH,opts){
   plotHead(ctx,W,P,TH,opts);
   const win=histWindow(); if(!win) return;
   const t0=win.t0, t1=win.t1;
+  const R=panelRect(W,H,P,true,opts);
+  // 0 the thick curve, 1 the thin one, 2 the susceptible pool behind both
+  const B=histBands(win,bandCols(R),[{idx:4},{idx:6,gated:true},{idx:0,mul:SUS_MUL()}]);
   // the axis is set by the averaged curve and by R0, not by the raw one: a
   // single person who infects fifteen would otherwise squash everything else
   // into the bottom of the plot. The raw line is clipped to the frame instead,
   // so a spike simply runs off the top and comes back.
-  let mx=Math.max(2,(+G.R0)*1.05);
-  histEach(win,k=>{ if(history[k][4]>mx)mx=history[k][4]; });   // NaN never wins
+  let mx=Math.max(2,(+G.R0)*1.05,B[0].top);
   // everybody who finished inside the window, for the dots and for the scale
   const vis=[]; for(const d of recDots) if(d[0]>=t0 && rstarReady(d[0])) vis.push(d);
   // The dots are whole numbers and one of them can be 30 while the rest are 0,
@@ -3825,9 +3908,9 @@ function drawROn(ctx,W,H,P,TH,opts){
     const p95=vals[Math.min(vals.length-1,Math.floor(0.95*vals.length))];
     if(p95>mx) mx=p95; }
   mx*=1.08;
-  const R=panelRect(W,H,P,true,opts);
-  drawAxes(ctx,P,R,t0,t1,mx,true,TH,LW);
   const yAt=v=>R.y1-(v/mx)*(R.y1-R.y0);
+  susBackdrop(ctx,B[2],R,yAt,!!opts.bw);
+  drawAxes(ctx,P,R,t0,t1,mx,true,TH,LW);
   const xAt=t=>R.x0+((t-t0)/((t1-t0)||1))*(R.x1-R.x0);
   const colOne = bw?'#9a9a9a':'#5b6b95', colR0 = bw?'#000000':'#ffb454';
   const colThick = bw?'#000000':'#7fe3ff', colThin = bw?'rgba(0,0,0,0.42)':'rgba(127,227,255,0.5)';
@@ -3857,32 +3940,12 @@ function drawROn(ctx,W,H,P,TH,opts){
     ctx.textAlign='left'; ctx.textBaseline='top';
     ctx.fillText('contact rule changed', xa+4*P, R.y0+4*P);
   }
-  // the thick curve, drawn last and over everything. The pen lifts wherever the
-  // figure would belong to two contact rules at once.
-  const line=(col,lw)=>{ ctx.beginPath(); ctx.strokeStyle=col; ctx.lineWidth=lw;
-    let pen=false;
-    histEach(win,k=>{ const t=history[k][5], v=history[k][4];
-      if(!rstarReady(t) || !isFinite(v)){ pen=false; return; }
-      const x=xAt(t), y=yAt(v);
-      if(pen) ctx.lineTo(x,y); else { ctx.moveTo(x,y); pen=true; } });
-    ctx.stroke(); };
-  // the thin curve — what those people really infected — cut into the stretches
-  // where there is a figure to draw at all
-  const runs=[]; { let cur=null;
-    histEach(win,k=>{ const t=history[k][5], v=history[k][6];
-      if(!rstarReady(t) || !isFinite(v)){ cur=null; return; }
-      if(!cur){ cur=[]; runs.push(cur); }
-      cur.push([xAt(t),yAt(v)]); }); }
   ctx.save(); ctx.beginPath(); ctx.rect(R.x0,R.y0,R.x1-R.x0,R.y1-R.y0); ctx.clip();
   // Shade what is under the thin line. A filled shape is read by the eye in one
   // go where a wobbling line has to be followed, and the shape is the epidemic:
   // its area is, near enough, the people infected while the window ran.
   ctx.fillStyle = bw?'rgba(0,0,0,0.12)':'rgba(127,227,255,0.20)';
-  const base=yAt(0);
-  for(const run of runs){ if(run.length<2) continue;
-    ctx.beginPath(); ctx.moveTo(run[0][0],base);
-    for(const pt of run) ctx.lineTo(pt[0],pt[1]);
-    ctx.lineTo(run[run.length-1][0],base); ctx.closePath(); ctx.fill(); }
+  bandFill(ctx,B[1],R.x0,R.x1,yAt,yAt(0));
   // one dot per person, placed where he stopped being infectious and how many
   // he had actually given it to by then. Whole numbers, so they land in rows.
   ctx.fillStyle = bw?'rgba(0,0,0,0.40)':'rgba(127,227,255,0.55)';
@@ -3890,11 +3953,11 @@ function drawROn(ctx,W,H,P,TH,opts){
   for(let q=0;q<vis.length;q+=dstep){
     ctx.beginPath(); ctx.arc(xAt(vis[q][0]), yAt(vis[q][1]), rad, 0, 6.2832); ctx.fill(); }
   ctx.strokeStyle=colThin; ctx.lineWidth=1*LW;
-  for(const run of runs){ ctx.beginPath();
-    for(let q=0;q<run.length;q++) q?ctx.lineTo(run[q][0],run[q][1]):ctx.moveTo(run[q][0],run[q][1]);
-    ctx.stroke(); }
+  ctx.beginPath(); bandPath(ctx,B[1],R.x0,R.x1,yAt); ctx.stroke();
+  // the thick curve last and over everything, still inside the frame
+  ctx.strokeStyle=colThick; ctx.lineWidth=1.9*LW;
+  ctx.beginPath(); bandPath(ctx,B[0],R.x0,R.x1,yAt); ctx.stroke();
   ctx.restore();
-  line(colThick,1.9*LW);
   ctx.fillStyle=TH.txt; ctx.font=(11*F*P)+'px system-ui';
   ctx.textAlign='right'; ctx.textBaseline='bottom'; ctx.fillText('time', R.x1, H-4*P);
   ctx.textAlign='left'; ctx.textBaseline='top';
@@ -4529,7 +4592,7 @@ function measureNetwork(){
   for(let i=0;i<N;i++){ const k=deg[i]; if(k<1) iso++; if(k>kmax) kmax=k; }
   const ci=componentInfo();
   return {N, E:edges.length/2, iso, kmax,
-          r:assortCoef(), hier:hierarchyF(), tau:tauSpread(),
+          r:assortCoef(), hier:hierarchyF(), peaks:degreePeaks(), tau:tauSpread(),
           comp:ci.n, big:ci.big,
           surv:(G.mode==='modular'&&modBigMembers)?groupLinkSurvival():null};
 }
@@ -4574,6 +4637,22 @@ function updateNetStats(){
     (m.hier? ' Shortcuts 𝒮 = '+m.hier.S.toFixed(2)+', no such route at all 𝒰 = '+
       m.hier.U.toFixed(2)+(m.hier.sampled?' (from a sample of starting points)':'')+'.' : '')+
     ' Unlike r it reads whole routes, so it sees what r cannot.'));
+  H.push(statRow('Local peaks in degree',
+    m.peaks? m.peaks.n+' of '+m.N+' &middot; lowest k = '+m.peaks.lo : 'n/a',
+    'The same question asked the short way, and with no routes to trace. A person is a '+
+    '<b>local peak</b> when he has strictly more contacts than every single one of his own '+
+    'contacts — the busiest in his circle, nobody above him in it. The count says how '+
+    'many such people the town holds'+
+    (m.peaks? ' ('+(100*m.peaks.frac).toFixed(1)+' % of everybody, and the biggest of them '+
+       'has '+m.peaks.hi+' contacts)' : '')+
+    '; the second number says how little it can take to be one. Together they tell the three '+
+    'networks apart at a glance. On 600 people the <b>power-law</b> preset has only one or '+
+    'two peaks and the humblest of them has some 70 contacts — the hubs reach so far '+
+    'that almost everybody has a busier friend. <b>Erdős—Rényi</b> at '+
+    '⟨k⟩ = 6 has about 23 of them, and the humblest needs only 8. The '+
+    '<b>modular</b> town sits between, around 3, the humblest at about 19 against an average '+
+    'of 14 — because everybody in a cluster has much the same number of contacts, so '+
+    'topping your own circle means standing clear of it.'));
   H.push(statRow('Realised contact time \u03c4',
     '<span id="tauVal">'+tauRowText()+'</span>',
     'what the weights actually deliver, from the quietest degree to the busiest. '+
@@ -4609,9 +4688,10 @@ function buildTrajectoryCanvas(W,H){
   const N=state?state.length:1;
   const L=64,Rr=W-24,T=80,Bm=H-50, pw=Rr-L, ph=Bm-T;
   x.strokeStyle='#ccc'; x.lineWidth=1; x.strokeRect(L,T,pw,ph);
-  const win=histWindow(1200);
+  const win=histWindow();
   if(!win){ x.fillStyle='#888'; x.font='14px system-ui'; x.fillText('no data yet',L+10,T+24); return c; }
   const t0=win.t0, t1=win.t1;
+  const TB=histBands(win,Math.max(16,Math.round(pw)),[{idx:0},{idx:1},{idx:2},{idx:3}]);
   x.font='12px system-ui'; x.textAlign='right'; x.textBaseline='middle';
   for(let g=0;g<=4;g++){ const val=N*g/4, yy=Bm-(val/N)*ph;
     x.strokeStyle='#eee'; x.beginPath(); x.moveTo(L,yy); x.lineTo(Rr,yy); x.stroke();
@@ -4620,9 +4700,9 @@ function buildTrajectoryCanvas(W,H){
   for(let g=0;g<=5;g++){ const tv=t0+(t1-t0)*g/5, xx=L+pw*g/5; x.fillStyle='#555'; x.fillText(tv.toFixed(0),xx,Bm+6); }
   x.fillText('time',(L+Rr)/2,Bm+24);
   const series=[['#3b82f6',0,'S'],['#f59e0b',1,'E'],['#ef4444',2,'I'],['#22c55e',3,'R']];
-  series.forEach(([col,idx])=>{ x.strokeStyle=col; x.lineWidth=2; x.beginPath(); let first=true;
-    histEach(win,k=>{ const t=history[k][5], xx=L+((t-t0)/((t1-t0)||1))*pw, yy=Bm-(history[k][idx]/N)*ph;
-      if(first){ x.moveTo(xx,yy); first=false; } else x.lineTo(xx,yy); }); x.stroke(); });
+  const tyAt=v=>Bm-(v/N)*ph;
+  series.forEach(([col,idx])=>{ x.strokeStyle=col; x.lineWidth=2; x.beginPath();
+    bandPath(x,TB[idx],L,L+pw,tyAt); x.stroke(); });
   x.textAlign='left'; x.textBaseline='middle'; x.font='13px system-ui';
   let lx=L+12, ly=T+14; series.forEach(([col,,lab])=>{ x.fillStyle=col; x.fillRect(lx,ly-5,12,10); x.fillStyle='#222'; x.fillText(lab,lx+16,ly); lx+=44; });
   return c;
