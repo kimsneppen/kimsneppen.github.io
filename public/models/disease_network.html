@@ -150,6 +150,9 @@
   #netStats .vl{flex:0 0 auto;min-width:150px;color:var(--acc);font-weight:700;
     font-variant-numeric:tabular-nums}
   #netStats .ex{flex:1 1 240px;color:var(--mut);font-size:11px}
+  #netStats .plotrow{margin:16px 0 2px}
+  #netStats .plotrow .plotbox{margin-top:0}
+  #netStats .plotrow .plotbox canvas{height:300px}
   #toPlots{position:fixed;bottom:12px;left:calc((100% - var(--off))/2);transform:translateX(-50%);
     background:var(--panel);border:1px solid var(--line);border-radius:20px;
     padding:7px 16px;cursor:pointer;color:var(--txt);font-size:12px;z-index:5}
@@ -712,7 +715,9 @@
   k = 7 down to about 0.8 at k = 20. Erd&#337;s&ndash;R&eacute;nyi stays flat to within
   5 %. Keep that in mind when you compare the two.</p>
 
-  <h4>Rewiring: the same people, different friends</h4>
+  <details class="sub2">
+  <summary>Rewiring: the same people, different friends</summary>
+  <div class="body">
 
   <p>The warning above is easy to state and hard to feel. So here is a trick that lets
   you see it.</p>
@@ -796,7 +801,12 @@
   yourself: the figures above move a little from one draw to the next, which is the point
   of printing them rather than asserting them.</p>
 
-  <h4>A second number: hierarchy &#8497;</h4>
+  </div>
+  </details>
+
+  <details class="sub2">
+  <summary>A second number: hierarchy &#8497;, and Newman&rsquo;s r</summary>
+  <div class="body">
 
   <p>r is a little crude. It is one number squeezed out of the two ends of each link, so
   it cannot see further than a single step. Two networks can have the same r and be built
@@ -891,8 +901,10 @@
   generator built &mdash; the group-size plot at the bottom of the page is measured from
   the links that are actually there, so you can see the groups shatter and read off how
   many of their internal links are left. And the network is kept <b>in one piece</b>. The
-  power-law generator often hands over a big lump and a few crumbs, so before any steering
-  begins the crumbs are stitched on: take a link inside the lump and a link inside a crumb
+  power-law generator used to hand over a big lump and a few crumbs; it now stitches its own
+  crumbs on at birth, so <b>As generated</b> is already whole, and any rewiring starts from
+  there. Where a network does arrive in pieces, the same thing is done before any steering
+  begins: take a link inside the lump and a link inside a crumb
   and re-tie them across, which costs nobody a contact and makes the two into one. The link
   taken out of the lump must not be the only way across it, or the lump falls in two and
   nothing is gained, so after each stitch the applet checks and puts it back if it was. After
@@ -900,6 +912,9 @@
   tells you how many stitches it took. The one thing no swap can mend is somebody with no
   contacts at all &mdash; giving them one would change a degree &mdash; so those are counted
   and left alone.</p>
+
+  </div>
+  </details>
 
   <h4>The controls, one box at a time</h4>
 
@@ -1116,7 +1131,48 @@
       asked for, and it is worth knowing about.</li>
   </ul>
 
-  <p><b class="ct">What the network measures</b>, the block under those two plots, is every
+  <p><b class="ct">R* per person</b>, two plots at the foot of that block, is the other half
+  of the story. The R* curve above is <i>measured</i>: it waits for people to stop being
+  infectious and counts who they gave it to. These two are <i>worked out</i>, before any
+  simulation runs at all, from the contact times themselves.</p>
+
+  <p>The arithmetic is short enough to follow. Along the link from i to j the rate is
+  &beta;<sub>0</sub>&middot;w<sub>ij</sub>, and i stays infectious for a time of mean
+  &#10216;I duration&#10217;, so the chance he ever passes it along that link is
+  <code>T = 1 &minus; (1 + &beta;<sub>0</sub>w<sub>ij</sub>&middot;I/f)<sup>&minus;f</sup></code>
+  &mdash; the contact time multiplied by the time he has to use it, with the spread of the
+  infectious period taken properly into account. Add that over his links and you have how
+  many he infects in a town where everybody else is still well.</p>
+
+  <p>One of those links, though, goes back to whoever gave it to <i>him</i>, and that person
+  is already infected. So one link has to come off the total, and which one is not known
+  &mdash; only its odds. That is the small uncertainty, and the two plots differ in nothing
+  else. On the <b>left</b> the infector is taken to be whichever neighbour was likeliest to
+  have managed it. On the <b>right</b> he is drawn from <b>x</b>, the leading eigenvector of
+  the non-backtracking matrix of this very network: x says how often each link really
+  carries the disease once the epidemic is up and running, and its eigenvalue &lambda; is
+  the reproduction number itself. Both are scattered against k, one mark per person, with
+  the <b>mean at each k dashed</b> and the <b>median at each k dotted</b> &mdash; two
+  different things, and on a power-law network they part company, because at a given k a
+  few people sit next to hubs and most do not.</p>
+
+  <p>Two things to look at. People with one contact score exactly zero: their only link is
+  the one they caught it on. And the plain average over people need not come anywhere near
+  the R<sub>0</sub> you asked for &mdash; on a power-law network at &alpha; = 0 it can be a
+  third of it &mdash; which looks wrong and is not: R<sub>0</sub> is not an average
+  over people. The disease reaches the busy far more often than the quiet. Weight each
+  person by how often the epidemic actually lands on him &mdash; the right-hand plot&rsquo;s
+  note does exactly that &mdash; and the answer comes back as &lambda;, to the last digit.
+  That agreement is the applet checking its own arithmetic in front of you.</p>
+
+  <p>And if you change a contact rule while a simulation is running, an <b>amber band</b>
+  appears on the R* curve above and the measurement stops being drawn inside it. R* averages
+  the people who stopped being infectious in the last &#10216;I duration&#10217;, and each of
+  them was infectious for about that long before <i>that</i> &mdash; so for two infectious
+  periods after the change, any figure would be part old rule and part new. The two plots
+  here, being arithmetic rather than measurement, are redone on the spot.</p>
+
+  <p><b class="ct">What the network measures</b>, the block above them, is every
   number the applet works out about the network: how many people and links, whether it is
   all in one piece, Newman&rsquo;s degree assortativity r, the hierarchy &#8497; of Trusina
   <i>et al.</i>, the contact time &tau; that the weights actually deliver, and what the
@@ -1419,7 +1475,9 @@
     <h3>Effective reproduction R* vs time
       <span class="lg">thick: averaged over the last ⟨I duration⟩ &middot;
         thin: raw, just the people who finished this step &middot;
-        grey dashes = 1 &middot; amber dashes = the R&#8320; you asked for &nbsp;— x: time</span></h3>
+        grey dashes = 1 &middot; amber dashes = the R&#8320; you asked for &middot;
+        amber band = contact rule changed, nothing shown until the numbers are its own
+        &nbsp;— x: time</span></h3>
     <canvas id="plotR"></canvas>
   </div>
   <div class="plotrow">
@@ -1448,8 +1506,28 @@
   <div id="netStats">
     <h3>What the network measures</h3>
     <div class="plotnote" style="margin-bottom:2px">Measured on the network now in front of
-      you, every time it is built or rewired.</div>
+      you, every time it is built or rewired &mdash; and the contact time and the two R*
+      plots again whenever you change the contact rule, since those depend on it.</div>
     <div id="netStatLines"></div>
+
+    <div class="plotrow" id="rstarRow">
+      <div class="plotbox">
+        <h3>R* per person, worked out
+          <button id="rsScale1" title="a power-law network needs a logarithmic k; a Poisson one reads better straight">x: log k</button>
+          <button id="rsPng1" title="save this plot as a .png">.png</button>
+        </h3>
+        <div class="plotnote" id="rsInfo1"></div>
+        <canvas id="plotRs1"></canvas>
+      </div>
+      <div class="plotbox">
+        <h3>R* per person, as the epidemic weights it
+          <button id="rsScale2" title="a power-law network needs a logarithmic k; a Poisson one reads better straight">x: log k</button>
+          <button id="rsPng2" title="save this plot as a .png">.png</button>
+        </h3>
+        <div class="plotnote" id="rsInfo2"></div>
+        <canvas id="plotRs2"></canvas>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -1522,6 +1600,18 @@ let obShow=false;             // show all outbreak arrows (orange) instead of dy
 let obActive=false, obSusStart=0, obExposed=0, exposedFlag=null;
 let recEvents=[];
 let simTime=0, lastRstar=0, curRstar=0, rawRstar=0;
+// When the contact rule changes under a running simulation, every number the
+// applet has measured about spreading was made with the old contact times. R*
+// is the worst of them: it averages the people who stopped being infectious in
+// the last ⟨I duration⟩, and each of those was infectious for about ⟨I duration⟩
+// before that — so for two infectious periods after the change, the figure on
+// screen is part old rule and part new. It is not shown in that gap. The band
+// is drawn, the numbers are not, and they come back by themselves as soon as
+// they belong wholly to the new rule.
+let ruleChangedAt=-1;
+function rstarWait(){ return Math.max(G.Id,G.dt)+G.Id; }
+function rstarReady(t){ return ruleChangedAt<0 || t>=ruleChangedAt+rstarWait(); }
+function markRuleChanged(){ ruleChangedAt = history.length? simTime : -1; }
 const SUS=0,EXP=1,INF=2,REC=3;
 let running=false, simAccum=0, history=[];
 // two buttons drive the same clock: the one in the SEIR group and the one in
@@ -1622,6 +1712,28 @@ function buildNetwork(){
   edges=[]; erest=[]; etype=[];
   map.forEach((rest,key)=>{ const a=Math.floor(key/1e7), b=key%1e7;
     edges.push(a,b); erest.push(rest); etype.push(rest>restBig*1.5?1:0); });
+
+  // The power-law generators pair things up at random, and random pairing
+  // leaves litter: a stray pair who happened to draw each other and nobody
+  // else, a ring of four, a handful of small islands off the main lump. They
+  // are not a property of the power law, they are an accident of the shuffle,
+  // and a disease started on one of them can never leave it. So they are
+  // stitched on at birth, by the same degree-preserving swap the rewiring
+  // uses: not one person's number of contacts changes, only who those contacts
+  // are. What no swap can mend is somebody who drew a contact and then lost it
+  // to a self-pairing, because giving them one back would change a degree.
+  //
+  // Erdős–Rényi is left exactly as it comes. Its giant component and the dust
+  // around it are the textbook fact about that network, not an accident, and
+  // tidying them away would be hiding the very thing it is there to show.
+  if(isPowerLaw()){
+    rebuildEdgeState();
+    deg=new Float32Array(N);
+    for(let i=0;i<N;i++) deg[i]=adj[i].length;
+    eset=edgeSet();
+    const st=stitchComponents();
+    if(st) info+=' \u00b7 '+st+' stitch'+(st>1?'es':'')+' to join the stray pieces';
+  }
   netInfoBase=info;
   rewireMode='none'; etaVal=null; rewireNote='';
   rebuildFromEdges(false);
@@ -1662,7 +1774,8 @@ function rebuildFromEdges(keepHet){
   srcOf=new Int32Array(N).fill(-2);     // -2 never infected · -1 seeded · ≥0 the infector
   epi=new Int32Array(N); epiCount=0; hitEpi=new Int32Array(2*E).fill(-1);
   if(!keepHet||!binf||binf.length!==N) assignHeterogeneity();
-  recEvents=[]; simTime=0; lastRstar=0; curRstar=0; rawRstar=0; history=[]; setRunning(false);
+  recEvents=[]; simTime=0; lastRstar=0; curRstar=0; rawRstar=0; history=[]; ruleChangedAt=-1;
+  setRunning(false);
   buildWeights(); solveBeta0();
   $('netInfo').innerHTML=netInfoBase+` · ⟨k⟩=${meanDeg.toFixed(1)} · ⟨k(k-1)⟩/⟨k⟩=${netExcess.toFixed(1)} · E=${E|0}`+
     (rewireNote?` · <span style="color:var(--E)">${rewireNote}</span>`:'');
@@ -2231,7 +2344,7 @@ function applyBg(i){ bgIndex=((i%bgColors.length)+bgColors.length)%bgColors.leng
 function resize(){ const w=innerWidth,h=innerHeight;
   renderer.setSize(w,h); camera.aspect=w/h; camera.updateProjectionMatrix();
   updatePanFrac(); framed=false;            // re-frame: the free width changed
-  drawSideCurve(); drawEI(); drawR(); drawDeg(); drawGrp(); }
+  drawSideCurve(); drawEI(); drawR(); drawDeg(); drawGrp(); drawRstar(false); }
 function disposeMesh(m){ if(!m)return; group.remove(m); m.geometry.dispose(); m.material.dispose(); }
 
 function fitRadius(){
@@ -2720,7 +2833,8 @@ function seedTop(){
 function resetDisease(){ if(state){ state.fill(SUS); timer.fill(0); rcount.fill(0); srcOf.fill(-2); }
   obLinks=new Map(); obActive=false; obSusStart=0; obExposed=0; if(exposedFlag) exposedFlag.fill(0);
   clearDynamicLinks(); refreshAllLinks();
-  recEvents=[]; simTime=0; lastRstar=0; curRstar=0; rawRstar=0; history=[]; running=false;
+  recEvents=[]; simTime=0; lastRstar=0; curRstar=0; rawRstar=0; history=[]; ruleChangedAt=-1;
+  running=false;
   $('play').textContent='▶ Start'; $('play').classList.remove('on'); refresh(); }
 
 function simStep(dt){
@@ -2786,7 +2900,10 @@ function updateStatsText(){
   for(let k=0;k<(state?state.length:0);k++){ const v=state[k];
     if(v===SUS)s++; else if(v===EXP)e++; else if(v===INF)i++; else r++; }
   $('sS').textContent=s; $('sE').textContent=e; $('sI').textContent=i; $('sR').textContent=r;
-  $('rstarOut').innerHTML='measured R* = <b style="color:var(--txt)">'+curRstar.toFixed(2)+'</b>';
+  $('rstarOut').innerHTML = rstarReady(simTime)
+    ? 'measured R* = <b style="color:var(--txt)">'+curRstar.toFixed(2)+'</b>'
+    : '<span style="color:var(--E)">measured R*: waiting for numbers made with the new '+
+      'contact rule</span>';
   const ratio = obSusStart>0 ? obExposed/obSusStart : 0;
   $('eiInfo').innerHTML='<span class="dot" style="background:var(--E)"></span>E '+
     '<span class="dot" style="background:var(--I)"></span>I &nbsp;·&nbsp; '+
@@ -2861,16 +2978,31 @@ function drawR(){
   ctx.font=(12*P)+'px system-ui'; ctx.fillStyle='#ffb454';
   ctx.textAlign='left'; ctx.textBaseline='bottom';
   ctx.fillText('R\u2080 = '+(+G.R0).toFixed(1), R.x0+6*P, yAt(+G.R0)-3*P);
-  // the raw measurement first and thin, the smoothed one on top of it
+  // the gap after a change of contact rule, where the measurement is part old
+  // rule and part new and so is not shown at all
+  if(ruleChangedAt>=0 && ruleChangedAt<=t1){
+    const xa=xAt(Math.max(ruleChangedAt,t0)), xb=xAt(Math.min(ruleChangedAt+rstarWait(),t1));
+    ctx.fillStyle='rgba(245,158,11,0.10)';
+    ctx.fillRect(xa,R.y0,Math.max(xb-xa,1*P),R.y1-R.y0);
+    ctx.strokeStyle='rgba(245,158,11,0.65)'; ctx.lineWidth=1*P; ctx.setLineDash([3*P,3*P]);
+    ctx.beginPath(); ctx.moveTo(xa,R.y0); ctx.lineTo(xa,R.y1); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle='#f59e0b'; ctx.font=(11*P)+'px system-ui';
+    ctx.textAlign='left'; ctx.textBaseline='top';
+    ctx.fillText('contact rule changed', xa+4*P, R.y0+4*P);
+  }
+  // the raw measurement first and thin, the smoothed one on top of it. The pen
+  // lifts wherever the figure belongs to two rules at once.
+  const line=(col,lw,col2)=>{ ctx.beginPath(); ctx.strokeStyle=col; ctx.lineWidth=lw;
+    let pen=false;
+    for(let k=0;k<history.length;k++){ const t=history[k][5];
+      if(!rstarReady(t)){ pen=false; continue; }
+      const x=xAt(t), y=yAt(col2?(history[k][6]||0):history[k][4]);
+      if(pen) ctx.lineTo(x,y); else { ctx.moveTo(x,y); pen=true; } }
+    ctx.stroke(); };
   ctx.save(); ctx.beginPath(); ctx.rect(R.x0,R.y0,R.x1-R.x0,R.y1-R.y0); ctx.clip();
-  ctx.beginPath(); ctx.strokeStyle='rgba(127,227,255,0.5)'; ctx.lineWidth=1*P;
-  for(let k=0;k<history.length;k++){
-    const x=xAt(history[k][5]), y=yAt(history[k][6]||0); k?ctx.lineTo(x,y):ctx.moveTo(x,y);}
-  ctx.stroke(); ctx.restore();
-  ctx.beginPath(); ctx.strokeStyle='#7fe3ff'; ctx.lineWidth=1.9*P;
-  for(let k=0;k<history.length;k++){
-    const x=xAt(history[k][5]), y=yAt(history[k][4]); k?ctx.lineTo(x,y):ctx.moveTo(x,y);}
-  ctx.stroke();
+  line('rgba(127,227,255,0.5)',1*P,true);
+  ctx.restore();
+  line('#7fe3ff',1.9*P,false);
   ctx.fillStyle='#8b97b5'; ctx.textAlign='right'; ctx.textBaseline='bottom';
   ctx.fillText('time', R.x1, h-3*P);
 }
@@ -2898,25 +3030,33 @@ function poissonP(lam,KMAX){ const p=[]; let t=Math.exp(-lam);
   for(let k=0;k<=KMAX;k++){ p.push(t); t=t*lam/(k+1); }
   return p; }                                    // p[k] is for that k
 const INPUT_MIN=0.3;            // below a third of one, the line is invisible anyway
+// The law is handed over whole, every k it covers, and only trimmed at the last
+// moment — see inputSeries. Trimming it first and cumulating afterwards was the
+// old bug: the cumulative line then stopped where the *density* fell below a
+// third of a person, which on a tail is long before the count of people with k
+// or more has run out, and the line dived to the floor in mid-air.
 function degInputPts(){
   const N=deg.length; if(!N) return null;
   if(G.mode==='pl'){ const p=powerP(G.a,G.gamma,400), out=[];
-    for(let k=1;k<=400;k++){ const v=N*p[k-1]; if(v>=INPUT_MIN) out.push([k,v]); }
+    for(let k=1;k<=400;k++) out.push([k,N*p[k-1]]);
     return {pts:out, lab:'drawn from P(k) \u221d 1/(k+'+G.a+')^'+(+G.gamma).toFixed(1)}; }
-  if(G.mode==='er'){ const lam=+G.kdeg, KM=Math.max(14,Math.ceil(lam*4+12));
+  if(G.mode==='er'){ const lam=+G.kdeg, KM=Math.max(24,Math.ceil(lam*6+20));
     const p=poissonP(lam,KM), out=[];
-    for(let k=0;k<=KM;k++){ const v=N*p[k]; if(v>=INPUT_MIN) out.push([k,v]); }
+    for(let k=0;k<=KM;k++) out.push([k,N*p[k]]);
     return {pts:out, lab:'drawn from Poisson, \u27e8k\u27e9 = '+lam}; }
   return null;
 }
+// cumulate first, trim second — never the other way round
+function inputSeries(pts,cum){
+  return (cum?cumulate(pts):pts).filter(p=>p[1]>=INPUT_MIN); }
 function grpInputPts(){
   if(G.mode!=='modular'||!modBigMembers||!modBigMembers.length) return null;
   if(G.dist==='power'){ const M=modBigMembers.length, p=powerP(G.a,G.gamma,400), out=[];
-    for(let s=1;s<=400;s++){ const v=M*p[s-1]; if(v>=INPUT_MIN) out.push([s,v]); }
+    for(let s=1;s<=400;s++) out.push([s,M*p[s-1]]);
     return {pts:out, lab:'big groups drawn from P(s) \u221d 1/(s+'+G.a+')^'+(+G.gamma).toFixed(1)}; }
   const bc=Math.max(1,Math.round(G.N/G.B)), lam=G.N/bc;
-  const KM=Math.max(14,Math.ceil(lam*4+12)), p=poissonP(lam,KM), out=[];
-  for(let s=1;s<=KM;s++){ const v=bc*p[s]; if(v>=INPUT_MIN) out.push([s,v]); }
+  const KM=Math.max(24,Math.ceil(lam*6+20)), p=poissonP(lam,KM), out=[];
+  for(let s=1;s<=KM;s++) out.push([s,bc*p[s]]);
   return {pts:out, lab:'big groups: Poisson, B = '+lam.toFixed(1)};
 }
 function sizeHist(arr){ const m=new Map();
@@ -2940,6 +3080,7 @@ function buildHistograms(){
   // a sensible default scale for the network now in front of you
   const lg = isPowerLaw() ? 'loglog' : 'lin';
   histScale.deg=lg; histScale.grp = (G.mode==='modular'&&G.dist==='power')?'loglog':lg;
+  rsLogX = isPowerLaw();        // a power law needs a log k, Poisson reads better straight
   syncScaleBtns();
   drawDeg(); drawGrp();
 }
@@ -2998,16 +3139,21 @@ function drawXY(ctx,W,H,P,TH,series,xlab,ylab,logx,logy,note,title){
   for(const se of series){
     const pts=se.pts.filter(p=>!(logx&&p[0]<=0)&&!(logy&&p[1]<=0));
     if(!pts.length) continue;
-    if(se.bars&&!logx){ ctx.fillStyle=se.col;
+    if(se.scatter){ ctx.fillStyle=se.col;        // one mark per person, no line
+      const rr=(se.r||1.8)*P;
+      for(const p of pts){ ctx.beginPath();
+        ctx.arc(fx(p[0]),fy(p[1]),rr,0,6.2832); ctx.fill(); } }
+    else if(se.bars&&!logx){ ctx.fillStyle=se.col;
       const bw=Math.max(1.5*P,(R.x1-R.x0)/Math.max(8,pts.length)*0.8);
       for(const p of pts){ const x=fx(p[0]),y=fy(p[1]);
         ctx.fillRect(x-bw/2,y,bw,R.y1-y); } }
     else { ctx.strokeStyle=se.col; ctx.lineWidth=(se.thin?1.2:1.6)*P;
       if(se.dash) ctx.setLineDash([5*P,4*P]);
+      else if(se.dotted) ctx.setLineDash([1.6*P,3.4*P]);
       ctx.beginPath();
       pts.forEach((p,k)=>{ const x=fx(p[0]),y=fy(p[1]); k?ctx.lineTo(x,y):ctx.moveTo(x,y); });
       ctx.stroke(); ctx.setLineDash([]);
-      if(!se.dash){ ctx.fillStyle=se.col;         // dots mark measurements, not a law
+      if(!se.dash&&!se.dotted){ ctx.fillStyle=se.col;  // dots mark measurements, not a law
         for(const p of pts){ ctx.beginPath();
           ctx.arc(fx(p[0]),fy(p[1]),2.3*P,0,6.2832); ctx.fill(); } } }
   }
@@ -3027,7 +3173,7 @@ function degSeries(){
   const cum=histCum.deg, inp=degInputPts(), out=[];
   out.push({pts:cum?cumulate(pts):pts, col:'#6ea8ff', bars:!cum,
             lab:inp?'the network itself':null});
-  if(inp) out.push({pts:cum?cumulate(inp.pts):inp.pts, col:'#f0b429',
+  if(inp) out.push({pts:inputSeries(inp.pts,cum), col:'#f0b429',
                     lab:inp.lab, bars:false, dash:true, thin:true});
   return out;
 }
@@ -3071,7 +3217,8 @@ function grpSeries(){
     a.push({pts:C(sizeHist(fragmentSizes(modBigMembers))),col:'#6ea8ff',
             lab:rewireMode==='none'?'big clusters':'big, what is left',bars:false});
     const inp=grpInputPts();
-    if(inp) a.push({pts:C(inp.pts),col:'#f0b429',lab:inp.lab,bars:false,dash:true,thin:true});
+    if(inp) a.push({pts:inputSeries(inp.pts,cum),col:'#f0b429',lab:inp.lab,
+                    bars:false,dash:true,thin:true});
     return a;
   }
   if(!compSizes) return [];
@@ -3111,6 +3258,129 @@ function drawGrp(){ if(HEADLESS) return;
     (grpInputPts()?' \u00b7 dotted = the law the sizes were drawn from':'');
 }
 // ====================================================================
+//  R* FOR EVERY PERSON, WORKED OUT RATHER THAN MEASURED
+//
+//  Give one person the disease and ask how many he hands it to. Along the link
+//  to a neighbour j the rate is β₀·b_i·w_ij, and he stays infectious for a
+//  Gamma-distributed time of mean Id, so the chance he ever passes it along
+//  that link is
+//        T_ij = 1 − (1 + β₀·b_i·w_ij·Id/f)^(−f)
+//  — exactly the edgeT the model itself uses, so this is not a second model,
+//  it is the same one read forwards. Add that over his links and you have the
+//  number of people he infects in a town where everybody else is still well.
+//
+//  One of them, though, is the person who gave it to him, and that one is
+//  already infected. So one link has to be taken off the total — and which one
+//  is not known, only its odds. That is the small uncertainty. Two guesses at
+//  it are offered, side by side:
+//
+//   · worked out — the infector is whichever neighbour was most likely to have
+//     managed it, odds ∝ T_j→i. Local, needs nothing but the person and his
+//     neighbours.
+//   · as the epidemic weights it — the infector is drawn from x, the leading
+//     eigenvector of the non-backtracking matrix of this very network. x says
+//     how often each link actually carries the disease once the epidemic is
+//     growing steadily, and its eigenvalue λ IS the reproduction number. So
+//     this column is what the growing epidemic really sees, and the average of
+//     it over the people the epidemic reaches comes to λ exactly. The applet
+//     prints both and you can watch them agree.
+// ====================================================================
+let rsCache=null, rsLogX=true;
+function rstarPerNode(){
+  const N=nodes.length, E=edges.length/2;
+  if(!N||!E||!wAB||!binf||!incS) return null;
+  const Tr=new Float64Array(2*E);
+  for(let m=0;m<E;m++){
+    const a=edges[2*m], b=edges[2*m+1];
+    Tr[2*m]   = edgeT(beta0,binf[a],wAB[m]);     // a → b
+    Tr[2*m+1] = edgeT(beta0,binf[b],wBA[m]);     // b → a
+  }
+  const haveX = nbX && nbX.length===2*E;
+  const est=new Float64Array(N), eig=new Float64Array(N);
+  let cnt=0, sEst=0, sEig=0, wTot=0, wAcc=0;
+  for(let i=0;i<N;i++){
+    let out=0, sT=0, sX=0, backT=0, backX=0;
+    for(let p=incS[i];p<incS[i+1];p++){ const m=incE[p];
+      const o=(edges[2*m]===i)?2*m:2*m+1, inn=o^1;
+      const xi=haveX?nbX[inn]:0;
+      out+=Tr[o];                 // everybody he might infect
+      sT+=Tr[inn]; backT+=Tr[inn]*Tr[o];      // odds the infector was this one
+      sX+=xi;      backX+=xi*Tr[o];
+    }
+    est[i]= sT>0 ? out-backT/sT : out;
+    eig[i]= sX>0 ? out-backX/sX : est[i];
+    if(est[i]<0) est[i]=0;
+    if(eig[i]<0) eig[i]=0;
+    if(deg[i]>=1){ cnt++; sEst+=est[i]; sEig+=eig[i]; wTot+=sX; wAcc+=sX*eig[i]; }
+  }
+  return {est, eig, n:cnt,
+          meanEst: cnt?sEst/cnt:0, meanEig: cnt?sEig/cnt:0,
+          wMeanEig: wTot>0?wAcc/wTot:0, lam: R0nbHit};
+}
+// scatter, plus the mean at each k dashed and the median at each k dotted
+function rstarSeries(which){
+  const Rv=rsCache; if(!Rv) return [];
+  const vals = which===1 ? Rv.est : Rv.eig;
+  const pts=[], byK=new Map();
+  for(let i=0;i<vals.length;i++){ const k=deg[i]|0; if(k<1) continue;
+    pts.push([k,vals[i]]);
+    let a=byK.get(k); if(!a){ a=[]; byK.set(k,a); } a.push(vals[i]); }
+  if(!pts.length) return [];
+  const ks=[...byK.keys()].sort((x,y)=>x-y), mean=[], med=[];
+  for(const k of ks){
+    const a=byK.get(k).slice().sort((x,y)=>x-y);
+    let s=0; for(const v of a) s+=v;
+    mean.push([k,s/a.length]);
+    const hh=a.length>>1;
+    med.push([k, (a.length&1)? a[hh] : 0.5*(a[hh-1]+a[hh])]);
+  }
+  return [{pts, col:'rgba(110,168,255,0.40)', scatter:true, r:1.7, lab:'one person'},
+          {pts:mean, col:'#ffb454', dash:true,   thin:true, lab:'mean at each k'},
+          {pts:med,  col:'#22c071', dotted:true, thin:true, lab:'median at each k'}];
+}
+const RS_TITLE={1:'R* per person, worked out', 2:'R* per person, as the epidemic weights it'};
+function rstarYLab(which){ return which===1 ? 'R* (likeliest infector taken off)'
+                                            : 'R* (infector drawn from x)'; }
+function drawRstar(recompute){
+  if(HEADLESS) return;
+  if(recompute!==false) rsCache=rstarPerNode();
+  for(const which of [1,2]){
+    const c=$('plotRs'+which); if(!c||!c.getContext) continue;
+    const P=dpr(), w=c.width=c.clientWidth*P, h=c.height=c.clientHeight*P;
+    drawXY(c.getContext('2d'),w,h,P,TH_DARK,rstarSeries(which),
+      'k = number of contacts', rstarYLab(which), rsLogX, false, 'no network yet');
+  }
+  const R=rsCache;
+  const b=$('rsScale1'), b2=$('rsScale2');
+  if(b) b.textContent='x: '+(rsLogX?'log k':'linear k');
+  if(b2) b2.textContent='x: '+(rsLogX?'log k':'linear k');
+  if(!R){ $('rsInfo1').textContent=''; $('rsInfo2').textContent=''; return; }
+  $('rsInfo1').innerHTML='one mark per person. Plain average over everybody with a '+
+    'contact: <b>'+R.meanEst.toFixed(2)+'</b>, against the R\u2080 = '+(+G.R0).toFixed(2)+
+    ' that was asked for. The two need not agree, and on a power-law network they are miles '+
+    'apart: R\u2080 is not an average over people. The disease arrives at the busy far more '+
+    'often than at the quiet, so the busy count for much more than their share \u2014 and '+
+    'the plot beside this one does exactly that weighting.';
+  $('rsInfo2').innerHTML='the same people, with the infector drawn from the eigenvector '+
+    'instead. Plain average <b>'+R.meanEig.toFixed(2)+
+    '</b>; weighted by how often the epidemic actually lands on each person, <b>'+
+    R.wMeanEig.toFixed(3)+'</b> \u2014 against the eigenvalue itself, \u03bb = <b>'+
+    (R.lam||0).toFixed(3)+'</b>. The two agree to the last digit the power iteration can '+
+    'promise, which is the check that this is the R the epidemic really grows at.';
+}
+function buildRstarCanvas(which,W,H){
+  const c=document.createElement('canvas'); c.width=W; c.height=H;
+  drawXY(c.getContext('2d'),W,H,W/640,TH_LIGHT,rstarSeries(which),
+    'k = number of contacts', rstarYLab(which), rsLogX, false, 'nothing to show',
+    RS_TITLE[which]);
+  return c;
+}
+function exportRstar(which){
+  const c=buildRstarCanvas(which,1200,760);
+  dlURL(c.toDataURL('image/png'),'rstar_vs_degree_'+(which===1?'worked_out':'eigenvector')+'.png');
+}
+
+// ====================================================================
 //  WHAT THE NETWORK MEASURES — one block under the two histograms.
 //  A number nobody can find is a number nobody uses, so every one of them is
 //  here, named, with a line saying what it means.
@@ -3127,6 +3397,14 @@ function measureNetwork(){
 }
 function statRow(name,val,ex){ return '<div class="row"><div class="nm">'+name+
   '</div><div class="vl">'+val+'</div><div class="ex">'+ex+'</div></div>'; }
+// τ belongs to the contact rule, not to the wiring, so it is written on its own
+// and can be rewritten the moment the rule changes — see markRuleChanged.
+function tauRowText(){
+  const t=tauSpread();
+  return t? t.tlo.toFixed(2)+' at k='+t.klo+' \u2192 '+t.thi.toFixed(2)+' at k='+t.khi : 'n/a';
+}
+function updateTauRow(){ if(HEADLESS) return;
+  const e=$('tauVal'); if(e) e.innerHTML=tauRowText(); }
 function updateNetStats(){
   if(HEADLESS) return;
   const el=$('netStatLines'); if(!el) return;
@@ -3158,9 +3436,8 @@ function updateNetStats(){
     (m.hier? ' Shortcuts 𝒮 = '+m.hier.S.toFixed(2)+', no such route at all 𝒰 = '+
       m.hier.U.toFixed(2)+(m.hier.sampled?' (from a sample of starting points)':'')+'.' : '')+
     ' Unlike r it reads whole routes, so it sees what r cannot.'));
-  const t=m.tau;
   H.push(statRow('Realised contact time \u03c4',
-    t? t.tlo.toFixed(2)+' at k='+t.klo+' \u2192 '+t.thi.toFixed(2)+' at k='+t.khi : 'n/a',
+    '<span id="tauVal">'+tauRowText()+'</span>',
     'what the weights actually deliver, from the quietest degree to the busiest. '+
     'At \u03b1 = 1 the rule asks for 1 everywhere; it only comes out flat where the degrees '+
     'at the two ends of a link are uncorrelated.'));
@@ -3175,6 +3452,7 @@ function updateNetStats(){
       'of the links the generator put inside its households and workplaces. '+
       'Rewiring takes the clusters apart; this says how much of them is still standing.'));
   el.innerHTML=H.join('');
+  drawRstar();
 }
 
 // .png / sq for the two histograms: the same picture on white, big enough to keep
@@ -3204,7 +3482,8 @@ function buildTrajectoryCanvas(W,H){
   x.fillStyle='#111'; x.font='bold 20px system-ui'; x.textAlign='left'; x.textBaseline='alphabetic';
   x.fillText('Disease trajectory',24,32);
   x.font='14px system-ui'; x.fillStyle='#333';
-  x.fillText('R₀ (input) = '+(+G.R0).toFixed(2)+'    ·    measured R* = '+curRstar.toFixed(2)+
+  x.fillText('R₀ (input) = '+(+G.R0).toFixed(2)+'    ·    measured R* = '+
+    (rstarReady(simTime)?curRstar.toFixed(2):'— (contact rule just changed)')+
     '    ·    N = '+(state?state.length:0),24,54);
   const N=state?state.length:1;
   const L=64,Rr=W-24,T=80,Bm=H-50, pw=Rr-L, ph=Bm-T;
@@ -3322,16 +3601,27 @@ const NETABOUT={
           'means they are all linked to each other, and the network comes out about as ' +
           'assortative as a network can be. Lower γ, or raise the offset a, for bigger ' +
           'crowds. The group-size plot below is drawn log–log for this reason — on those ' +
-          'axes a power law is a straight line.',
+          'axes a power law is a straight line. Drawing group sizes at random also leaves the ' +
+          'odd island adrift — a tiny workplace whose people share a tiny household and ' +
+          'nothing else — so those are stitched on at birth by a swap that changes ' +
+          'nobody\u2019s number of contacts, and the network you get is in one piece.',
   er     :'The simplest network anyone ever thought of: every contact is drawn at random from '+
           'the whole town, with nobody preferred over anybody else. Almost everyone ends up '+
           'close to the average number of contacts, and hardly anyone has twice it. Nothing '+
-          'clumps and nothing correlates, which is why the formulas fit this one best.',
+          'clumps and nothing correlates, which is why the formulas fit this one best. This '+
+          'is the one network the applet leaves in whatever pieces it comes in: below '+
+          '⟨k⟩ = 1 it is all dust, above it one giant lump with dust around the edge, '+
+          'and that sudden change is the most famous thing about it. The measures block at '+
+          'the bottom counts the pieces for you.',
   pl     :'A few people have enormous numbers of contacts while most have very few, and there '+
           'is no typical number at all — zoom in or out and the pattern looks the same. '+
           'Measured sexual-contact networks look like this, and some social ones. This is '+
           'where the question about contact time bites hardest, because it decides whether '+
-          'those few busy people really are super-spreaders.'
+          'those few busy people really are super-spreaders. One housekeeping note: pairing '+
+          'the contacts up at random leaves litter — a stray pair who drew each other and '+
+          'nobody else, a little island off the main lump — and those are stitched on at '+
+          'birth by a swap that changes nobody\u2019s number of contacts, so the network '+
+          'you get is in one piece.'
 };
 // Which description fits the network actually in front of you. Once the links have
 // been swapped about, the generator's story is no longer true — on the modular
@@ -3506,6 +3796,10 @@ function updateCorner(){
 // everything that changes β₀ funnels through here
 function recomputeRate(){ if(!nodes.length) return;
   buildWeights(); solveBeta0(); updateBetaOut();
+  markRuleChanged();        // the measured R* now straddles two rules
+  updateTauRow();           // this one is arithmetic, so it is simply redone
+  drawRstar();              // and so are the two scatter plots
+  refresh();
   if(ctView){ updateMatrices(); refreshAllLinks(); } }
 function applyAutoDt(){
   if(G.het<1){ const target=0.1*G.het/Math.max(0.01,G.R0);
@@ -3607,6 +3901,10 @@ function wireUI(){
   $('degSq').onclick=()=>exportHist('deg',true);
   $('grpPng').onclick=()=>exportHist('grp',false);
   $('grpSq').onclick=()=>exportHist('grp',true);
+  $('rsScale1').onclick=()=>{ rsLogX=!rsLogX; drawRstar(false); };
+  $('rsScale2').onclick=()=>{ rsLogX=!rsLogX; drawRstar(false); };
+  $('rsPng1').onclick=()=>exportRstar(1);
+  $('rsPng2').onclick=()=>exportRstar(2);
   $('obBtn').onclick=()=>setObShow(!obShow);
   $('pA').onclick=()=>applyPreset('A');
   $('pB').onclick=()=>applyPreset('B');
@@ -3647,7 +3945,8 @@ if(!HEADLESS){
 // node.js hook, so the R0 conversion can be checked outside the browser
 if(HEADLESS) globalThis.__model={G,buildNetwork,buildWeights,solveBeta0,R0deg,R0nb,R0linear,
   simStep,resetDisease,seedRandom,edgeT,tauOfDeg,gammaSample,
-  runRewire,assortCoef,tauSpread,componentCount,rewireAttempts,
+  runRewire,assortCoef,tauSpread,componentCount,rewireAttempts,rstarPerNode,
+  componentInfo,isolatedCount,
   setMult:v=>{rewireMult=v;},
   get:()=>({nodes,adj,deg,edges,etype,state,timer,rcount,binf,srcOf,wAB,wBA,tauN,
             meanDeg,netExcess,beta0,R0max,wMean,incS,incE,EXP,INF,REC,SUS}),
