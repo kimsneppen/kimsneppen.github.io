@@ -132,7 +132,7 @@
     background:#0c1222;border:1px solid var(--line);border-radius:8px}
   .plotnote{color:var(--mut);font-size:11px;line-height:1.5;margin:0 0 5px}
   /* the two network histograms: half the width, twice the height, side by side */
-  .plotrow{display:flex;gap:18px;align-items:flex-start;margin-right:18px}
+  .plotrow{display:flex;gap:18px;align-items:stretch;margin-right:18px}
   .plotrow>.plotbox{flex:1 1 0;min-width:0;display:flex;flex-direction:column}
   /* the notes above them run to different lengths, so push both canvases down
      to the foot of the box and the two plots line up */
@@ -1156,6 +1156,24 @@
   different things, and on a power-law network they part company, because at a given k a
   few people sit next to hubs and most do not.</p>
 
+  <p>These are the plots to watch when you change a contact rule, because they are what the
+  rule <i>is</i>. Switch between &alpha; = 0 and &alpha; = 1 on a power-law network and the
+  typical person at k = 5 goes from about 0.6 to about 2.5 &mdash; a factor of four, with
+  R<sub>0</sub> pinned at 2.5 the whole time. The whole cloud lifts and flattens, and the
+  fitted exponent printed in the note goes with it, from about k<sup>1.25</sup> down to
+  about k<sup>0.95</sup>. The busy stop being worth four of the quiet.</p>
+
+  <p>They are drawn <b>log&ndash;log</b> on a power-law network for a reason worth knowing,
+  because it nearly cost this plot its usefulness. R* runs over decades wherever the degrees
+  do. On a linear axis the single busiest person sets the top of the scale at fifteen or
+  twenty, everybody else is crushed into the bottom few per cent of the picture, and a
+  fourfold change in the typical person is invisible &mdash; the plot looks identical under
+  two rules that are not remotely the same. The <b>scale</b> button cycles
+  log&ndash;log, log&ndash;lin and linear, exactly as on the two histograms. One thing a
+  logarithmic axis cannot show is zero, so the people with a single contact, who score
+  exactly 0, drop off it; the note counts them, and linear brings them back, sitting on the
+  floor where they belong.</p>
+
   <p>Two things to look at. People with one contact score exactly zero: their only link is
   the one they caught it on. And the plain average over people need not come anywhere near
   the R<sub>0</sub> you asked for &mdash; on a power-law network at &alpha; = 0 it can be a
@@ -1513,7 +1531,7 @@
     <div class="plotrow" id="rstarRow">
       <div class="plotbox">
         <h3>R* per person, worked out
-          <button id="rsScale1" title="a power-law network needs a logarithmic k; a Poisson one reads better straight">x: log k</button>
+          <button id="rsScale1" title="log–log spreads a power-law network out; linear keeps the people who score exactly 0">scale: log–log</button>
           <button id="rsPng1" title="save this plot as a .png">.png</button>
         </h3>
         <div class="plotnote" id="rsInfo1"></div>
@@ -1521,7 +1539,7 @@
       </div>
       <div class="plotbox">
         <h3>R* per person, as the epidemic weights it
-          <button id="rsScale2" title="a power-law network needs a logarithmic k; a Poisson one reads better straight">x: log k</button>
+          <button id="rsScale2" title="log–log spreads a power-law network out; linear keeps the people who score exactly 0">scale: log–log</button>
           <button id="rsPng2" title="save this plot as a .png">.png</button>
         </h3>
         <div class="plotnote" id="rsInfo2"></div>
@@ -3080,7 +3098,11 @@ function buildHistograms(){
   // a sensible default scale for the network now in front of you
   const lg = isPowerLaw() ? 'loglog' : 'lin';
   histScale.deg=lg; histScale.grp = (G.mode==='modular'&&G.dist==='power')?'loglog':lg;
-  rsLogX = isPowerLaw();        // a power law needs a log k, Poisson reads better straight
+  // R* runs over decades wherever the degrees do, and one saturated hub at the
+  // top of a linear axis flattens everybody else into the floor — which is
+  // exactly how a fourfold change of contact rule can look like no change at
+  // all. So a power-law network opens on log–log.
+  rsScale = isPowerLaw() ? 'loglog' : 'lin';
   syncScaleBtns();
   drawDeg(); drawGrp();
 }
@@ -3100,7 +3122,7 @@ function logTicks(lo,hi){ const t=[];
       if(v>=lo*0.999&&v<=hi*1.001) t.push(v); } }
   return t; }
 // one plotter for both histograms, on screen and in the exported picture
-function drawXY(ctx,W,H,P,TH,series,xlab,ylab,logx,logy,note,title){
+function drawXY(ctx,W,H,P,TH,series,xlab,ylab,logx,logy,note,title,opts){
   if(TH.bg){ ctx.fillStyle=TH.bg; ctx.fillRect(0,0,W,H); } else ctx.clearRect(0,0,W,H);
   const top = title? 34*P : 12*P;
   const R={x0:46*P, y0:top, x1:W-12*P, y1:H-28*P};
@@ -3118,6 +3140,11 @@ function drawXY(ctx,W,H,P,TH,series,xlab,ylab,logx,logy,note,title){
   if(!logx){ xmin=Math.min(0,xmin); xmax=xmax*1.05+1e-9; }
   else { xmin=Math.max(0.9,xmin*0.8); xmax*=1.25; }
   if(!logy){ ymin=0; ymax=ymax*1.1; }
+  // A histogram counts people, so nothing below 1 can be real and the axis may
+  // stop at 0.6. R* is not a count: it runs down to a hundredth, and that floor
+  // would throw away most of the plot. freeY lets the data say where the bottom
+  // is, with a four-decade guard so one tiny value cannot stretch the axis flat.
+  else if(opts&&opts.freeY){ ymin=Math.max(ymin*0.6, ymax*1e-4); ymax*=1.6; }
   else { ymin=Math.max(0.6,ymin*0.6); ymax*=1.6; }
   const fx=v=>{ const a=logx?Math.log(Math.max(v,1e-12)):v,
     lo=logx?Math.log(xmin):xmin, hi=logx?Math.log(xmax):xmax;
@@ -3141,8 +3168,11 @@ function drawXY(ctx,W,H,P,TH,series,xlab,ylab,logx,logy,note,title){
     if(!pts.length) continue;
     if(se.scatter){ ctx.fillStyle=se.col;        // one mark per person, no line
       const rr=(se.r||1.8)*P;
+      ctx.save(); ctx.beginPath();
+      ctx.rect(R.x0-rr,R.y0-rr,R.x1-R.x0+2*rr,R.y1-R.y0+2*rr); ctx.clip();
       for(const p of pts){ ctx.beginPath();
-        ctx.arc(fx(p[0]),fy(p[1]),rr,0,6.2832); ctx.fill(); } }
+        ctx.arc(fx(p[0]),fy(p[1]),rr,0,6.2832); ctx.fill(); }
+      ctx.restore(); }
     else if(se.bars&&!logx){ ctx.fillStyle=se.col;
       const bw=Math.max(1.5*P,(R.x1-R.x0)/Math.max(8,pts.length)*0.8);
       for(const p of pts){ const x=fx(p[0]),y=fy(p[1]);
@@ -3285,7 +3315,7 @@ function drawGrp(){ if(HEADLESS) return;
 //     it over the people the epidemic reaches comes to λ exactly. The applet
 //     prints both and you can watch them agree.
 // ====================================================================
-let rsCache=null, rsLogX=true;
+let rsCache=null, rsScale='loglog';
 function rstarPerNode(){
   const N=nodes.length, E=edges.length/2;
   if(!N||!E||!wAB||!binf||!incS) return null;
@@ -3309,34 +3339,66 @@ function rstarPerNode(){
     }
     est[i]= sT>0 ? out-backT/sT : out;
     eig[i]= sX>0 ? out-backX/sX : est[i];
-    if(est[i]<0) est[i]=0;
-    if(eig[i]<0) eig[i]=0;
+    // Somebody with one contact infects nobody: his only link is the one he
+    // caught it on, so out and the subtraction cancel. The cancellation leaves
+    // a crumb of the order of 1e-16, which on a logarithmic axis is not a crumb
+    // at all but a point twelve decades below the plot. Snap it to zero.
+    if(est[i]<1e-12) est[i]=0;
+    if(eig[i]<1e-12) eig[i]=0;
     if(deg[i]>=1){ cnt++; sEst+=est[i]; sEig+=eig[i]; wTot+=sX; wAcc+=sX*eig[i]; }
   }
   return {est, eig, n:cnt,
           meanEst: cnt?sEst/cnt:0, meanEig: cnt?sEig/cnt:0,
           wMeanEig: wTot>0?wAcc/wTot:0, lam: R0nbHit};
 }
-// scatter, plus the mean at each k dashed and the median at each k dotted
-function rstarSeries(which){
-  const Rv=rsCache; if(!Rv) return [];
+// scatter, plus the mean at each k dashed and the median at each k dotted, plus
+// the slope of the mean on log–log axes: R* ∝ k^slope, fitted, not asserted.
+// At α = 0 a busy person has more links AND as much time for each of them, so
+// R* climbs faster than k and the slope comes out above 1. At α = 1 the time is
+// shared out, the extra links are each worth less, and the slope falls back
+// towards 1. It does not fall to 0, because with R₀ held at 2.5 the busy
+// people's links are already nearly certain to transmit — a link that is
+// already a near-certainty cannot be made better by giving it more time, so
+// saturation props the slope up. Watch the whole cloud move instead: at a given
+// k the typical R* changes several-fold between the rules, which is what the
+// logarithmic axis is there to show.
+function rstarStats(which){
+  const Rv=rsCache; if(!Rv) return null;
   const vals = which===1 ? Rv.est : Rv.eig;
   const pts=[], byK=new Map();
   for(let i=0;i<vals.length;i++){ const k=deg[i]|0; if(k<1) continue;
     pts.push([k,vals[i]]);
     let a=byK.get(k); if(!a){ a=[]; byK.set(k,a); } a.push(vals[i]); }
-  if(!pts.length) return [];
+  if(!pts.length) return null;
   const ks=[...byK.keys()].sort((x,y)=>x-y), mean=[], med=[];
+  let zeros=0;
   for(const k of ks){
     const a=byK.get(k).slice().sort((x,y)=>x-y);
-    let s=0; for(const v of a) s+=v;
+    let s=0; for(const v of a){ s+=v; if(v<=0) zeros++; }
     mean.push([k,s/a.length]);
     const hh=a.length>>1;
     med.push([k, (a.length&1)? a[hh] : 0.5*(a[hh-1]+a[hh])]);
   }
-  return [{pts, col:'rgba(110,168,255,0.40)', scatter:true, r:1.7, lab:'one person'},
-          {pts:mean, col:'#ffb454', dash:true,   thin:true, lab:'mean at each k'},
-          {pts:med,  col:'#22c071', dotted:true, thin:true, lab:'median at each k'}];
+  // least squares on log k, log mean, each k weighted by how many people are
+  // there, so the crowded low degrees are not outvoted by one lonely hub
+  let sw=0,sx=0,sy=0,sxx=0,sxy=0, klo=1e9, khi=0, nk=0;
+  for(const [k,v] of mean){ if(k<2||v<=0) continue;
+    const w=byK.get(k).length, X=Math.log(k), Y=Math.log(v);
+    sw+=w; sx+=w*X; sy+=w*Y; sxx+=w*X*X; sxy+=w*X*Y;
+    if(k<klo) klo=k; if(k>khi) khi=k; nk++; }
+  const den=sw*sxx-sx*sx;
+  // An exponent fitted over a handful of neighbouring degrees is noise with a
+  // decimal point on it. The plain modular network puts nearly everybody on the
+  // same k, so there it is simply not quoted.
+  const wide = nk>=6 && khi>=8*klo;
+  const slope = (wide&&sw>2&&den>1e-12) ? (sw*sxy-sx*sy)/den : null;
+  return {pts, mean, med, slope, zeros, kmaxPts:ks[ks.length-1]};
+}
+function rstarSeries(which){
+  const S=rstarStats(which); if(!S) return [];
+  return [{pts:S.pts, col:'rgba(110,168,255,0.40)', scatter:true, r:1.7, lab:'one person'},
+          {pts:S.mean, col:'#ffb454', dash:true,   thin:true, lab:'mean at each k'},
+          {pts:S.med,  col:'#22c071', dotted:true, thin:true, lab:'median at each k'}];
 }
 const RS_TITLE={1:'R* per person, worked out', 2:'R* per person, as the epidemic weights it'};
 function rstarYLab(which){ return which===1 ? 'R* (likeliest infector taken off)'
@@ -3344,23 +3406,38 @@ function rstarYLab(which){ return which===1 ? 'R* (likeliest infector taken off)
 function drawRstar(recompute){
   if(HEADLESS) return;
   if(recompute!==false) rsCache=rstarPerNode();
+  const lx = rsScale==='loglog', ly = rsScale!=='lin';
+  let S1=null;
   for(const which of [1,2]){
     const c=$('plotRs'+which); if(!c||!c.getContext) continue;
     const P=dpr(), w=c.width=c.clientWidth*P, h=c.height=c.clientHeight*P;
     drawXY(c.getContext('2d'),w,h,P,TH_DARK,rstarSeries(which),
-      'k = number of contacts', rstarYLab(which), rsLogX, false, 'no network yet');
+      'k = number of contacts', rstarYLab(which), lx, ly, 'no network yet', null,
+      {freeY:true});
   }
   const R=rsCache;
   const b=$('rsScale1'), b2=$('rsScale2');
-  if(b) b.textContent='x: '+(rsLogX?'log k':'linear k');
-  if(b2) b2.textContent='x: '+(rsLogX?'log k':'linear k');
+  if(b) b.textContent='scale: '+scaleName(rsScale);
+  if(b2) b2.textContent='scale: '+scaleName(rsScale);
   if(!R){ $('rsInfo1').textContent=''; $('rsInfo2').textContent=''; return; }
+  S1=rstarStats(1);
+  const slopeTxt = (S1&&S1.slope!=null)
+    ? ' Fitted across this network, the mean climbs as k<sup>'+S1.slope.toFixed(2)+
+      '</sup>. Change the contact rule and watch the whole cloud lift or drop: at a given '+
+      'k the typical R* moves several-fold between \u03b1 = 0 and \u03b1 = 1, which is why '+
+      'these axes are logarithmic \u2014 on a linear one the single busiest person sets the '+
+      'top of the scale and crushes everybody else into the floor.'
+    : '';
+  const zeroTxt = (ly&&S1&&S1.zeros)
+    ? ' The '+S1.zeros+' people with a single contact score exactly 0 and cannot be put on '+
+      'a logarithmic axis; switch the scale to linear to see them sitting on the floor.'
+    : '';
   $('rsInfo1').innerHTML='one mark per person. Plain average over everybody with a '+
     'contact: <b>'+R.meanEst.toFixed(2)+'</b>, against the R\u2080 = '+(+G.R0).toFixed(2)+
     ' that was asked for. The two need not agree, and on a power-law network they are miles '+
     'apart: R\u2080 is not an average over people. The disease arrives at the busy far more '+
     'often than at the quiet, so the busy count for much more than their share \u2014 and '+
-    'the plot beside this one does exactly that weighting.';
+    'the plot beside this one does exactly that weighting.'+slopeTxt+zeroTxt;
   $('rsInfo2').innerHTML='the same people, with the infector drawn from the eigenvector '+
     'instead. Plain average <b>'+R.meanEig.toFixed(2)+
     '</b>; weighted by how often the epidemic actually lands on each person, <b>'+
@@ -3371,8 +3448,8 @@ function drawRstar(recompute){
 function buildRstarCanvas(which,W,H){
   const c=document.createElement('canvas'); c.width=W; c.height=H;
   drawXY(c.getContext('2d'),W,H,W/640,TH_LIGHT,rstarSeries(which),
-    'k = number of contacts', rstarYLab(which), rsLogX, false, 'nothing to show',
-    RS_TITLE[which]);
+    'k = number of contacts', rstarYLab(which), rsScale==='loglog', rsScale!=='lin',
+    'nothing to show', RS_TITLE[which]+' \u00b7 '+ruleName(), {freeY:true});
   return c;
 }
 function exportRstar(which){
@@ -3901,8 +3978,8 @@ function wireUI(){
   $('degSq').onclick=()=>exportHist('deg',true);
   $('grpPng').onclick=()=>exportHist('grp',false);
   $('grpSq').onclick=()=>exportHist('grp',true);
-  $('rsScale1').onclick=()=>{ rsLogX=!rsLogX; drawRstar(false); };
-  $('rsScale2').onclick=()=>{ rsLogX=!rsLogX; drawRstar(false); };
+  $('rsScale1').onclick=()=>{ rsScale=nextScale(rsScale); drawRstar(false); };
+  $('rsScale2').onclick=()=>{ rsScale=nextScale(rsScale); drawRstar(false); };
   $('rsPng1').onclick=()=>exportRstar(1);
   $('rsPng2').onclick=()=>exportRstar(2);
   $('obBtn').onclick=()=>setObShow(!obShow);
