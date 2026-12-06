@@ -219,6 +219,8 @@
     background:linear-gradient(90deg,#000 0 50%,#fff 50% 100%);
     backdrop-filter:none;transition:transform .18s}
   #viewbar button.halfcirc.flip{transform:rotate(180deg)}
+  /* broad and shallow: it is a switch for the three buttons above it, not a fourth one */
+  #multiBtn{width:100%;margin-top:6px;padding:3px 8px;font-size:11px;min-height:0}
   #viewbar #pauseBtn{width:27px;padding:6px 0;text-align:center}
   /* two arrowheads need a touch more room than one */
   #viewbar #pauseBtn.fastclock{width:34px;letter-spacing:-1px}
@@ -999,6 +1001,96 @@
   </div>
   </details>
 
+  <h4>One link, or several: the configuration model</h4>
+
+  <p>Under the three rewiring buttons sits a broad flat switch. It says
+  <b class="ct">1 link</b>, and pressing it says <b class="ct">Multiple links</b>. It is
+  about a question that sounds like book-keeping and is not.</p>
+
+  <p>Here is how a power-law town is built. Everybody draws a number k from the law.
+  Then he is handed k loose ends &mdash; stubs, half-links, call them what you like &mdash;
+  and all the loose ends in the town are thrown in a hat and pulled out two at a time.
+  Each pair that comes out is a link. That is the whole recipe, and it is the one the
+  paper this applet goes with uses for its contact networks: the
+  <b>configuration model</b> (Aravinda <i>et al.</i>,
+  <a href="https://arxiv.org/abs/2612.00120" target="_blank" rel="noopener"
+     style="color:var(--acc)">arXiv:2612.00120</a>).</p>
+
+  <p>Now count. On the power-law preset with 600 people, the busiest man in one draw had
+  <b>265</b> loose ends. There are only 599 other people to aim at. Throw 265 darts at
+  599 targets and you will hit some of them twice &mdash; it is the birthday problem
+  again, and it is not a rare accident but the ordinary outcome. His 265 ends landed on
+  <b>170</b> different people.</p>
+
+  <p>So what do you do with the repeat? Until now the applet threw it away: one link
+  between two people, and the second quietly dropped. Look at what that costs. The man
+  asked for 265 and was left with 170. Ninety-five ends &mdash; more than a third of the
+  contact time the degree law had given him &mdash; vanished before the disease ever
+  started, and he was no longer the person the law had drawn.</p>
+
+  <p><b class="ct">Multiple links</b> keeps them. The pair that drew each other twice gets
+  two links, and the degree sequence that comes out of the hat is exactly the one that
+  went in.</p>
+
+  <p>Two links between two people do not mean two acquaintances. They mean one
+  acquaintance seen twice as often, and that is how the applet treats them: the contact
+  time of the links is added and the pair carries the sum. The disease then faces one
+  person with double the hazard, not two people with one each.</p>
+
+  <p>That distinction is the whole subject of this applet, so it is worth saying slowly.
+  A link only ever delivers the disease once, so the chance T of passing it along bends
+  over as the contact time w grows &mdash; T = 1 &minus; (1 + &beta;<sub>0</sub>bw&tau;/f)
+  <sup>&minus;f</sup>. Two separate links of weight w give 2&middot;T(w) chances at two
+  people. One pair joined by two links gives T(2w), which is less than 2&middot;T(w) and
+  is one person. Adding the weights is the honest thing, and everything that counts people
+  &mdash; R*, exposure, the eigenvalue &lambda; &mdash; now counts that pair once.</p>
+
+  <p>What it does to the numbers. The power-law town draws its degrees afresh every time,
+  so take the middle of a dozen draws of 600 people. Links: <b>1348 &rarr; 1524</b>, of
+  which about <b>170</b> lie on top of another. &langle;k&rangle;: 4.49 &rarr; 5.08. The
+  busiest man: 151 &rarr; 241. And the number of <i>different</i> people an average person
+  sees: 4.49 &rarr; 4.50 &mdash; which is to say, unchanged.</p>
+
+  <p>Read those two lines together, because they are the point. Nobody has gained an
+  acquaintance. The hubs have simply been given back the hours that were being thrown
+  away.</p>
+
+  <p>The degree plot then draws two curves rather than one: <b>links</b>, which is k and
+  is what every formula on this page means by k, and <b>different people</b>, which is
+  smaller and bends away from it at the top. On a one-link town they are the same curve,
+  which is why you only see the second one when the switch is on.</p>
+
+  <p><b>The swapping is allowed to make repeats too</b>, and that is worth watching,
+  because it is where the configuration model shows its teeth. Press <b>Assortative</b>
+  on the multi-link power-law town. The swap rule wants busy people wired to busy people;
+  nothing in it says a pair may only be used once; and so the hubs pile their links onto
+  one another. About <b>600</b> of the 1520 links end up doubled, the worst pair is
+  joined by a <b>hundred links or more</b>, and the busiest man &mdash; who still has
+  every one of his 240 ends &mdash; is left seeing <b>three or four</b> different
+  people.</p>
+
+  <p>His degree has not changed by one, and his world has shrunk to a handful. Which is
+  worth knowing in itself &mdash; but the switch also settles an old puzzle about
+  assortativity, and that is the better reason to press it.</p>
+
+  <p>Try the same sweep with <b class="ct">1 link</b>. Twelve draws of the power-law town,
+  the full ×10 sweep on each: r ended between <b>−0.12 and +0.33</b>, middle
+  value <b>−0.04</b>. The rule pushes as hard as it can for a whole sweep and the
+  network will not budge. Now the same twelve draws with <b class="ct">Multiple links</b>:
+  r ends between <b>+0.31 and +0.97</b>, middle value <b>+0.88</b>.</p>
+
+  <p>The reason is counting, not physics. A man with 240 ends wants them all on other busy
+  people. There are perhaps ten people in the town busier than fifty, and with one link to
+  a pair he can use each of them exactly once. Ten of his 240 ends can be happy; the other
+  230 have to go somewhere quiet, and they drag r straight back down. A scale-free town
+  simply has no room to be assortative. That floor is often read as a fact about networks
+  with hubs, and half of it is a fact about the one-link rule: let him give one other hub
+  a hundred links and the floor is gone.</p>
+
+  <p>One thing is still refused: a loose end tied to another of your own. The textbook
+  configuration model allows those too, but a person meeting himself is not a contact and
+  would carry nothing.</p>
+
   <h4>A warning about the modular network</h4>
 
   <p>The <b>modular</b> town &mdash; everybody in one small household and one larger
@@ -1478,9 +1570,13 @@
   colour is still the state, and a gold halo marks whoever started this outbreak. The
   right arm is the interesting part: it points straight at the person who infected him.
   Follow the arms back and you can trace the chain of infection. After immunity wanes
-  and he is infected again, the arm swings round to the new culprit. Press it a third time
-  for <b>big humans</b>, the same people drawn half again as tall, which is what you want
-  on a small screen or when you are tracing one arm in a crowd.</p>
+  and he is infected again, the arm swings round to the new culprit.</p>
+
+  <p>Beside it, <b class="ct">size ×1</b> walks through half size, as they come, and
+  double. It is an instruction to the draughtsman and nothing else &mdash; no number in
+  the model knows about it. Half size is for a crowded town where the balls have grown
+  into one another; double is for a small screen, or for following one arm through the
+  crowd.</p>
 
   <p>Underneath those two sits a row of three small ones. The <b>circle</b>, half black and
   half white, swaps the background of the picture &mdash; the half on the left is the one
@@ -1923,7 +2019,10 @@
 
 <div id="viewbar">
   <button id="ctBtn" title="switch between equal link thickness and thickness = contact time w (node size = total contact time τ)">≡ equal weight</button>
-  <button id="menBtn" title="plain spheres, little humans, or the same humans half again as tall; a human's right arm points at whoever infected him">● Nodes</button>
+  <div class="vbrow">
+    <button id="menBtn" title="plain spheres or little humans; a human's right arm points at whoever infected him">● Nodes</button>
+    <button id="sizeBtn" title="how big they are drawn: half size, as they come, or double — nothing in the model changes">size ×1</button>
+  </div>
   <div class="vbrow">
     <button id="bgBtn" class="halfcirc" aria-label="background of the view"
       title="background of the view: the half on the left is the one you have"></button>
@@ -2044,6 +2143,8 @@
       <button id="rwAssort">Assortative</button>
       <button id="rwEta">Random η<span class="bsub">(disassortative)</span></button>
     </div>
+    <button id="multiBtn" title="whether two people may be joined by more than one link">1 link</button>
+    <div class="sub" id="multiNote" style="margin-top:3px;font-size:10px"></div>
     <details class="nb"><summary>How the swapping works, and the papers behind it
       <span class="sm">· click to read</span></summary>
     <div class="nbbody">
@@ -2427,12 +2528,11 @@ let rstarSeen=false;
 // is what happened. Early on they are close; later the actual one falls away
 // as the town fills up and the counterfactual one does not.
 function potentialR(i){
-  if(!wAB||!binf||!incS) return 0;
+  if(!cW||!binf||!cS) return 0;
   const src=srcOf[i]; let s=0;
-  for(let p=incS[i];p<incS[i+1];p++){ const m=incE[p];
-    const a=edges[2*m], b=edges[2*m+1], other=(a===i)?b:a;
-    if(other===src) continue;                 // the one who infected him
-    s+=edgeT(beta0, binf[i], (a===i)?wAB[m]:wBA[m]); }
+  for(let p=cS[i];p<cS[i+1];p++){
+    if(cJ[p]===src) continue;                 // the one who infected him
+    s+=edgeT(beta0, binf[i], cW[p]); }        // one chance per person, not per link
   return s;
 }
 let cumRsum=0, cumRn=0;        // actual
@@ -2619,7 +2719,12 @@ function setRunning(on){ running=!!on;
   updateClockBtn(); }
 let REST=8, nodeR=1, linkR=0.2;
 let ctView=false;        // contact-time view: node size = τ, link thickness = w
-let menMode=0;           // 0 plain spheres · 1 little people · 2 the same, half again as tall
+let menMode=0;           // 0 plain spheres · 1 little people
+// How big they are drawn, and nothing else: no number in the model sees this.
+// Half size for a crowded town where the balls have grown into one another,
+// double for a small screen or for following one arm through the crowd.
+const NSIZE=[1,0.5,2], NSIZE_LAB=['\u00d71','\u00d7\u00bd','\u00d72'];
+let nsIdx=0, nodeSizeF=1;
 let cooling=1, settled=false, framed=false;
 const XSTRETCH=1.3;
 const bgColors=[0x000000,0xffffff], bgNames=['Black','White']; let bgIndex=0;
@@ -2633,9 +2738,12 @@ function makePowerSampler(a,gamma){
   for(let k=1;k<=KMAX;k++){ s+=1/Math.pow(k+a,gamma); cdf.push(s); }
   return ()=>{ const r=Math.random()*s; for(let k=0;k<KMAX;k++) if(r<=cdf[k]) return k+1; return KMAX; };
 }
+// returns 1 if a link was made, 0 if it was dropped
 function addEdge(i,j,map,rest){
-  if(i===j) return; const a=Math.min(i,j),b=Math.max(i,j),key=a*1e7+b;
-  if(!map.has(key)) map.set(key,rest);
+  if(i===j) return 0; const a=Math.min(i,j),b=Math.max(i,j),key=a*1e7+b;
+  if(!map.has(key)){ map.set(key,rest); return 1; }
+  if(multiExtra){ multiExtra.push(a,b,rest); return 1; }   // a second link, kept
+  return 0;
 }
 function linkGroup(members,map,rest){
   const m=members.length; if(m<2) return;
@@ -2663,12 +2771,13 @@ function buildNetwork(){
               fx:0,fy:0,fz:0};
   }
   const map=new Map(); let info='';
+  multiExtra = multiLinks ? [] : null;
 
   modSmallMembers=null; modBigMembers=null;
   if(G.mode==='er'){
     const targetEdges=Math.round(G.kdeg*N/2);
-    let tries=0,max=targetEdges*30;
-    while(map.size<targetEdges && tries++<max) addEdge(rint(N),rint(N),map,restBig);
+    let tries=0,max=targetEdges*30,got=0;
+    while(got<targetEdges && tries++<max) got+=addEdge(rint(N),rint(N),map,restBig);
     info=`Erdős–Rényi · target ⟨k⟩=${G.kdeg}`;
   }else if(G.mode==='pl'){
     const samp=makePowerSampler(G.a,G.gamma);
@@ -2706,6 +2815,14 @@ function buildNetwork(){
   edges=[]; erest=[]; etype=[];
   map.forEach((rest,key)=>{ const a=Math.floor(key/1e7), b=key%1e7;
     edges.push(a,b); erest.push(rest); etype.push(rest>restBig*1.5?1:0); });
+  if(multiExtra){
+    const nx=multiExtra.length/3;
+    for(let q=0;q<multiExtra.length;q+=3){
+      edges.push(multiExtra[q],multiExtra[q+1]); erest.push(multiExtra[q+2]);
+      etype.push(multiExtra[q+2]>restBig*1.5?1:0); }
+    multiExtra=null;
+    if(nx) info+=' · '+nx+' second link'+(nx>1?'s':'')+' kept';
+  }
 
   // The power-law generators pair things up at random, and random pairing
   // leaves litter: a stray pair who happened to draw each other and nobody
@@ -2754,7 +2871,7 @@ function rebuildFromEdges(keepHet){
     s1+=k; s2+=k*(k-1); sInv+= k>0?1/k:0; }
   meanDeg=s1/N||1; netExcess=(s2/N)/meanDeg||1; netInvK=sInv/N||1;
 
-  buildIncidence(); buildClasses();
+  buildIncidence(); buildContacts(); buildClasses();
   edgeIndexMap=new Map();
   for(let m=0;m<E;m++) edgeIndexMap.set(edges[2*m]*1e7+edges[2*m+1], m);
   linkSrc=new Int32Array(E).fill(-1);
@@ -2788,6 +2905,19 @@ let edges0=null;                 // the wiring the generator made
 let rewireMode='none';           // 'none' | 'assort' | 'eta'
 let etaVal=null;                 // one random number per node, for the η recipe
 let rewireMult=10;               // attempts = mult · E · ln E, E = number of links
+// May two people be joined by more than one link?
+//
+// Off, which is how it has always been: at most one. The generators drop a
+// repeat where it falls and the swapping refuses any that would make one.
+//
+// On: the configuration model proper. Every person is given his k stub ends,
+// the ends are paired off at random, and where two of them happen to join the
+// same pair of people that pair simply has two links. Nothing is thrown away,
+// so the degree sequence that comes out is exactly the one that was drawn —
+// and the two links are two helpings of contact time between those two people,
+// which is what the model does with them.
+let multiLinks=false;
+let multiExtra=null;             // the repeats, which a map keyed by pairs cannot hold
 // A sweep that is enough for 600 people is not enough for 3000. Each swap moves
 // two links out of E, so the work needed to carry the whole network from one
 // kind of wiring to another grows faster than E does: a bigger town needs more
@@ -3002,18 +3132,23 @@ function stitchComponents(maxMerges){
   }
   return swaps;
 }
+// How many links join each pair. A plain set would do while no pair could have
+// two, but with repeats allowed, taking one away must not forget the other.
 let eset=null;
-function edgeSet(){ const E=edges.length/2, S=new Set();
-  for(let m=0;m<E;m++) S.add(keyOf(edges[2*m],edges[2*m+1]));
+function edgeSet(){ const E=edges.length/2, S=new Map();
+  for(let m=0;m<E;m++){ const k=keyOf(edges[2*m],edges[2*m+1]);
+    S.set(k,(S.get(k)||0)+1); }
   return S; }
+function esAdd(k){ eset.set(k,(eset.get(k)||0)+1); }
+function esDel(k){ const v=(eset.get(k)||0)-1; if(v>0) eset.set(k,v); else eset.delete(k); }
 function swapEdges(m,p,a,b,c,d){      // (a-b),(c-d)  ->  (a-c),(b-d)
   edges[2*m]=Math.min(a,c); edges[2*m+1]=Math.max(a,c);
   edges[2*p]=Math.min(b,d); edges[2*p+1]=Math.max(b,d);
   const rm=(x,y)=>{ const A=adj[x], i=A.indexOf(y); if(i>=0){ A[i]=A[A.length-1]; A.pop(); } };
   rm(a,b); rm(b,a); rm(c,d); rm(d,c);
   adj[a].push(c); adj[c].push(a); adj[b].push(d); adj[d].push(b);
-  eset.delete(keyOf(a,b)); eset.delete(keyOf(c,d));
-  eset.add(keyOf(a,c)); eset.add(keyOf(b,d));
+  esDel(keyOf(a,b)); esDel(keyOf(c,d));
+  esAdd(keyOf(a,c)); esAdd(keyOf(b,d));
 }
 // one block of attempts; returns how many were taken
 function rewireChunk(mode,count){
@@ -3028,7 +3163,8 @@ function rewireChunk(mode,count){
     let c=edges[2*p], d=edges[2*p+1];
     if(Math.random()<0.5){ const q=c; c=d; d=q; }              // both re-pairings
     if(a===c||a===d||b===c||b===d) continue;                   // no self-loops
-    if(eset.has(keyOf(a,c))||eset.has(keyOf(b,d))) continue;   // no double edges
+    if(!multiLinks &&
+       (eset.has(keyOf(a,c))||eset.has(keyOf(b,d)))) continue;   // no double edges
     if(!(cost(a,c)+cost(b,d) < cost(a,b)+cost(c,d))) continue; // must lower the sum
     swapEdges(m,p,a,b,c,d);
     if(!reachable(a,b)){ swapEdges(m,p,a,c,b,d); continue; }   // would split it: undo
@@ -3131,6 +3267,37 @@ function buildIncidence(){
   const cur=Int32Array.from(incS);
   for(let m=0;m<E;m++){ incE[cur[edges[2*m]]++]=m; incE[cur[edges[2*m+1]]++]=m; }
 }
+// cS[i] .. cS[i+1] are i's contacts · cJ the person · cM one of the links to
+// him (for the drawing) · cNl how many links there are · cW the contact time
+// they carry between them, i -> j · cTwin the slot that carries j -> i ·
+// cOfD takes a directed edge to the slot it belongs to.
+let cS=null, cJ=null, cM=null, cNl=null, cTwin=null, cW=null, cOfD=null, cTot=0;
+let ctMark=null, ctSlot=null, ctStamp=0;
+function buildContacts(){
+  const N=nodes.length, E=edges.length/2;
+  cS=new Int32Array(N+1);
+  cJ=new Int32Array(2*E); cM=new Int32Array(2*E); cNl=new Int32Array(2*E);
+  cTwin=new Int32Array(2*E); cW=new Float64Array(2*E); cOfD=new Int32Array(2*E);
+  if(!ctMark||ctMark.length!==N){ ctMark=new Int32Array(N); ctSlot=new Int32Array(N); ctStamp=0; }
+  let s=0;
+  for(let i=0;i<N;i++){
+    cS[i]=s; ctStamp++;
+    // in the order the links come, so that a town without parallel links keeps
+    // the very order it had before this list existed
+    for(let p=incS[i];p<incS[i+1];p++){
+      const m=incE[p], a=edges[2*m], out=(a===i)?2*m:2*m+1, j=(a===i)?edges[2*m+1]:a;
+      if(ctMark[j]===ctStamp){ const sl=ctSlot[j]; cNl[sl]++; cOfD[out]=sl; }
+      else { ctMark[j]=ctStamp; ctSlot[j]=s; cJ[s]=j; cM[s]=m; cNl[s]=1; cOfD[out]=s; s++; }
+    }
+  }
+  cS[N]=s; cTot=s;
+  for(let d=0;d<2*E;d++) cTwin[cOfD[d]]=cOfD[d^1];
+}
+// how many links are lying on top of another one
+function doubleLinks(){ let x=0;
+  for(let p=0;p<cTot;p++) x+=cNl[p]-1;
+  return x/2; }                      // each pair is counted from both ends
+function distinctDeg(i){ return cS? cS[i+1]-cS[i] : 0; }
 function reheat(){ cooling=1; settled=false; framed=false; }
 
 // ====================================================================
@@ -3176,6 +3343,9 @@ function buildWeights(){
   tauMean=1; wScale=sc;
   let sw=0; for(let m=0;m<E;m++) sw+=0.5*(wAB[m]+wBA[m]);
   wMean = E>0 ? sw/E : 0;
+  // and the contacts carry what their links carry, added up
+  if(cOfD){ cW.fill(0);
+    for(let m=0;m<E;m++){ cW[cOfD[2*m]]+=wAB[m]; cW[cOfD[2*m+1]]+=wBA[m]; } }
 }
 // chance that one infectious node ever passes the disease along an edge of
 // weight w.  The infectious period is Gamma(shape f, mean Id), so with a
@@ -3224,11 +3394,10 @@ function R0deg(b0){
   const D=nCls;
   if(!cTs||cTs.length!==D*D){ cTs=new Float64Array(D*D); cTn=new Float64Array(D*D); cX=new Float64Array(D); }
   cTs.fill(0); cTn.fill(0);
-  for(let m=0;m<E;m++){
-    const a=edges[2*m], b=edges[2*m+1], ca=clsOf[a], cb=clsOf[b];
-    cTs[cb*D+ca]+=edgeT(b0,binf[a],wAB[m]); cTn[cb*D+ca]++;   // a (class ca) → b (class cb)
-    cTs[ca*D+cb]+=edgeT(b0,binf[b],wBA[m]); cTn[ca*D+cb]++;   // b → a
-  }
+  const NN=nodes.length;
+  for(let i=0;i<NN;i++){ const ci=clsOf[i];
+    for(let p=cS[i];p<cS[i+1];p++){ const cj=clsOf[cJ[p]];
+      cTs[cj*D+ci]+=edgeT(b0,binf[i],cW[p]); cTn[cj*D+ci]++; } }   // i (class ci) → cJ[p]
   for(let q=0;q<D*D;q++) if(cTn[q]>0) cTs[q]/=cTn[q];
   cX.fill(1); let lam=0;
   for(let it=0;it<300;it++){
@@ -3256,32 +3425,27 @@ function R0deg(b0){
 // the exact T above, so no small-β approximation is made anywhere.
 let nbX=null, nbY=null, nbS=null;
 function R0nb(b0){
-  const N=nodes.length, E=edges.length/2; if(!E||!N) return 0;
-  if(!nbX||nbX.length!==2*E){ nbX=new Float64Array(2*E); nbY=new Float64Array(2*E); nbS=new Float64Array(N); }
-  const T=new Float64Array(2*E);
-  for(let m=0;m<E;m++){
-    const a=edges[2*m], b=edges[2*m+1];
-    T[2*m]   = edgeT(b0,binf[a],wAB[m]);   // a → b
-    T[2*m+1] = edgeT(b0,binf[b],wBA[m]);   // b → a
-  }
-  let any=false; for(let d=0;d<2*E;d++) if(nbX[d]>0){any=true;break;}
-  if(!any) for(let d=0;d<2*E;d++) nbX[d]=1;
+  const N=nodes.length, D=cTot; if(!D||!N) return 0;
+  if(!nbX||nbX.length!==D){ nbX=new Float64Array(D); nbY=new Float64Array(D); nbS=new Float64Array(N); }
+  const T=new Float64Array(D);
+  for(let i=0;i<N;i++)
+    for(let p=cS[i];p<cS[i+1];p++) T[p]=edgeT(b0,binf[i],cW[p]);   // i → cJ[p]
+  let any=false; for(let d=0;d<D;d++) if(nbX[d]>0){any=true;break;}
+  if(!any) for(let d=0;d<D;d++) nbX[d]=1;
   let lam=0;
   for(let it=0;it<150;it++){
     nbS.fill(0);
     for(let i=0;i<N;i++){ let s=0;
-      for(let p=incS[i];p<incS[i+1];p++){ const m=incE[p];
-        s += (edges[2*m]===i)? nbX[2*m+1] : nbX[2*m]; }     // in-edges of i
+      for(let p=cS[i];p<cS[i+1];p++) s+=nbX[cTwin[p]];      // what comes in to i
       nbS[i]=s; }
     let sum=0;
     for(let i=0;i<N;i++){ const S=nbS[i];
-      for(let p=incS[i];p<incS[i+1];p++){ const m=incE[p];
-        const out=(edges[2*m]===i)?2*m:2*m+1, inn=out^1;
-        const v=T[out]*(S-nbX[inn]); nbY[out]=v>0?v:0; sum+=nbY[out]; } }
-    let tot=0; for(let d=0;d<2*E;d++) tot+=nbX[d];
+      for(let p=cS[i];p<cS[i+1];p++){
+        const v=T[p]*(S-nbX[cTwin[p]]); nbY[p]=v>0?v:0; sum+=nbY[p]; } }
+    let tot=0; for(let d=0;d<D;d++) tot+=nbX[d];
     const nl = tot>0 ? sum/tot : 0;
     if(sum<=0){ lam=0; break; }
-    const inv=1/sum; for(let d=0;d<2*E;d++) nbX[d]=nbY[d]*inv;
+    const inv=1/sum; for(let d=0;d<D;d++) nbX[d]=nbY[d]*inv;
     if(it>6 && Math.abs(nl-lam)<1e-4*Math.max(1e-9,nl)){ lam=nl; break; }
     lam=nl;
   }
@@ -3434,8 +3598,8 @@ function fitRadius(){
   const idx=Math.min(N-1, Math.floor(N*0.98));
   return Math.sqrt(arr[idx]);
 }
-function maxNodeR(){ if(!ctView||!tauN) return nodeR;
-  let s=1; for(let i=0;i<tauN.length;i++){ const v=nodeScaleOf(i); if(v>s) s=v; }
+function maxNodeR(){ if(!ctView||!tauN) return nodeR*nodeSizeF;
+  let s=nodeSizeF; for(let i=0;i<tauN.length;i++){ const v=nodeScaleOf(i); if(v>s) s=v; }
   return nodeR*s; }
 // width the control panel takes out of the window (0 when it slides over the view)
 function panelOffset(){
@@ -3574,9 +3738,9 @@ function rebuildScene(){
 
 // ---- contact-time view: node size ∝ τ_k , link thickness ∝ w_kj ----
 function nodeScaleOf(i){
-  if(!ctView||!tauN) return 1;
+  if(!ctView||!tauN) return nodeSizeF;
   const t=tauN[i]/(tauMean||1);
-  return Math.max(0.3,Math.min(3,t));          // proportional, clamped so it stays visible
+  return nodeSizeF*Math.max(0.3,Math.min(3,t)); // proportional, clamped so it stays visible
 }
 function ctLinkScale(m){
   if(!ctView||!wAB||!wMean) return 1;
@@ -3714,7 +3878,7 @@ function syncColors(){
 // ====================================================================
 function colorOf(i){ if(vacc&&vacc[i]) return colV;
   const v=state[i]; return v===INF?colI : v===EXP?colE : v===REC?colR : colS; }
-function manScale(i){ return nodeR*nodeScaleOf(i)*1.7*(menMode===2?1.5:1); }
+function manScale(i){ return nodeR*nodeScaleOf(i)*1.7; }
 /* the horizontal direction this person faces: towards whoever infected him */
 function manFacing(i,out){
   const src=srcOf?srcOf[i]:-2, n=nodes[i];
@@ -3791,7 +3955,7 @@ function applyMenMode(){
   if(balls) balls.visible=!menMode;
   for(const m of [menTorso,menHead,menLegs,menArms,menHalo]) if(m) m.visible=!!menMode;
   const b=$('menBtn'); b.classList.toggle('on',!!menMode);
-  b.textContent = ['● Nodes','☻ Humans','☻ Big humans'][menMode] || '● Nodes';
+  b.textContent = menMode ? '☻ Humans' : '● Nodes';
   if(menMode) updateMen();
 }
 
@@ -4007,19 +4171,20 @@ function resetDisease(redrawVac){ if(state){ state.fill(SUS); timer.fill(0); rco
 function simStep(dt){
   const N=state.length;
   const newE=[];
-  // every edge is drawn on its own:  p = 1 − exp(−β₀·b_i·w_(i→j)·dt).
-  // w carries the whole degree–time relation, so one loop serves every model.
+  // every contact is drawn on its own:  p = 1 − exp(−β₀·b_i·w_(i→j)·dt),
+  // where w is the whole time i spends with j — down one link or down several,
+  // the hazard adds up and the draw is the same. w carries the whole
+  // degree–time relation, so one loop serves every model.
   for(let i=0;i<N;i++){
     if(state[i]!==INF) continue;
     const bi=beta0*binf[i]*dt, mySrc=srcOf[i];
-    for(let p=incS[i];p<incS[i+1];p++){
-      const m=incE[p], a=edges[2*m], b=edges[2*m+1];
-      const j=(a===i)?b:a, d=(a===i)?2*m:2*m+1, w=(a===i)?wAB[m]:wBA[m];
+    for(let p=cS[i];p<cS[i+1];p++){
+      const j=cJ[p], w=cW[p];
       if(w<=0) continue;
       if(Math.random() < -Math.expm1(-bi*w)){
         // R* counts people, not contacts: once per neighbour, infector left out
-        if(j!==mySrc && hitEpi[d]!==epi[i]){ hitEpi[d]=epi[i]; rcount[i]++; }
-        if(state[j]===SUS) newE.push({j,src:i,m});
+        if(j!==mySrc && hitEpi[p]!==epi[i]){ hitEpi[p]=epi[i]; rcount[i]++; }
+        if(state[j]===SUS) newE.push({j,src:i,m:cM[p]});
       }
     }
   }
@@ -4256,7 +4421,7 @@ function drawR(){ if(HEADLESS) return;
 
 // ---------- degree and group-size histograms ----------
 // built once per network, redrawn on resize; nothing here touches the model.
-let degCounts=null, compSizes=null;
+let degCounts=null, compSizes=null, distCounts=null;
 // 'loglog' (a power law is a straight line) · 'loglin' (an exponential is)
 // · 'lin' (a bump is easiest to see)
 let histScale={deg:'loglog', grp:'loglog'};
@@ -4323,6 +4488,14 @@ function buildHistograms(){
   for(let i=0;i<N;i++) if(deg[i]>kmax) kmax=deg[i];
   degCounts=new Float64Array((kmax|0)+1);
   for(let i=0;i<N;i++) degCounts[deg[i]|0]++;
+  // With repeats allowed, k is the number of links a person has and that is
+  // what every formula here means by k. How many different people he actually
+  // sees is a second and smaller number, and worth seeing beside the first.
+  distCounts=null;
+  if(multiLinks&&cS){ let dmax=1;
+    for(let i=0;i<N;i++){ const d=distinctDeg(i); if(d>dmax) dmax=d; }
+    distCounts=new Float64Array(dmax+1);
+    for(let i=0;i<N;i++) distCounts[distinctDeg(i)]++; }
   compSizes=componentSizes();
   // a sensible default scale for the network now in front of you
   const lg = isPowerLaw() ? 'loglog' : 'lin';
@@ -4389,7 +4562,11 @@ function drawXY(ctx,W,H,P,TH,series,xlab,ylab,logx,logy,note,title,opts){
   const padL=8*P;
   const titleH = title? 20*F*P : 0;
   const subH   = opts.sub? 15*F*P : 0;
-  const R={x0:36*F*P, y0:8*P+titleH+subH+6*P, x1:W-9*F*P, y1:H-27*F*P};
+  // A label written along the axis has to stand outside the frame, and the tick
+  // numbers are already out there. So the left margin grows by the height of one
+  // line of type, and the label goes in the strip that opens up.
+  const ylOut=!!opts.ylabOut;
+  const R={x0:(ylOut?51:36)*F*P, y0:8*P+titleH+subH+6*P, x1:W-9*F*P, y1:H-27*F*P};
   if(title){ ctx.fillStyle=TH.ink; ctx.font='bold '+(13*F*P)+'px system-ui';
     ctx.textAlign='left'; ctx.textBaseline='top'; ctx.fillText(title,padL,8*P); }
   if(opts.sub) drawCaption(ctx,opts.sub,padL,8*P+titleH,W-2*padL,P,TH);
@@ -4471,7 +4648,11 @@ function drawXY(ctx,W,H,P,TH,series,xlab,ylab,logx,logy,note,title,opts){
   ctx.strokeRect(R.x0,R.y0,R.x1-R.x0,R.y1-R.y0);
   ctx.fillStyle=TH.txt; ctx.font=(11*F*P)+'px system-ui';
   ctx.textAlign='right'; ctx.textBaseline='bottom'; ctx.fillText(xlab,R.x1,H-4*P);
-  ctx.textAlign='left'; ctx.textBaseline='top'; ctx.fillText(ylab,R.x0+6*P,R.y0+5*P);
+  if(ylOut){        // reading upwards, centred on the stretch of axis it names
+    ctx.save(); ctx.translate(4*P,(R.y0+R.y1)/2); ctx.rotate(-Math.PI/2);
+    ctx.textAlign='center'; ctx.textBaseline='top'; ctx.fillText(ylab,0,0); ctx.restore(); }
+  else { ctx.textAlign='left'; ctx.textBaseline='top';
+         ctx.fillText(ylab,R.x0+6*P,R.y0+5*P); }
   const named=series.filter(se=>se.lab);
   if(named.length>1){ ctx.textAlign='right'; ctx.textBaseline='top';
     let si=-1;
@@ -4481,10 +4662,14 @@ function drawXY(ctx,W,H,P,TH,series,xlab,ylab,logx,logy,note,title,opts){
 }
 function degSeries(){
   if(!degCounts) return [];
-  const pts=[]; for(let k=0;k<degCounts.length;k++) if(degCounts[k]>0) pts.push([k,degCounts[k]]);
+  const mk=a=>{ const p=[]; for(let k=0;k<a.length;k++) if(a[k]>0) p.push([k,a[k]]); return p; };
+  const pts=mk(degCounts);
   const cum=histCum.deg, inp=degInputPts(), out=[];
+  const twin = distCounts ? mk(distCounts) : null;
   out.push({pts:cum?cumulate(pts):pts, col:'#6ea8ff', bars:!cum,
-            lab:inp?'the network itself':null});
+            lab:twin?'links':(inp?'the network itself':null)});
+  if(twin) out.push({pts:cum?cumulate(twin):twin, col:'#22c071', thin:true, dash:true,
+                     lab:'different people'});
   if(inp) out.push({pts:inputSeries(inp.pts,cum), col:'#f0b429',
                     lab:inp.lab, bars:false, dash:true, thin:true});
   return out;
@@ -4600,26 +4785,23 @@ function drawGrp(){ if(HEADLESS) return;
 //     prints both and you can watch them agree.
 // ====================================================================
 function rstarPerNode(){
-  const N=nodes.length, E=edges.length/2;
-  if(!N||!E||!wAB||!binf||!incS) return null;
-  const Tr=new Float64Array(2*E);
-  for(let m=0;m<E;m++){
-    const a=edges[2*m], b=edges[2*m+1];
-    Tr[2*m]   = edgeT(beta0,binf[a],wAB[m]);     // a → b
-    Tr[2*m+1] = edgeT(beta0,binf[b],wBA[m]);     // b → a
-  }
-  const haveX = nbX && nbX.length===2*E;
+  const N=nodes.length;
+  if(!N||!cTot||!cW||!binf||!cS) return null;
+  const Tr=new Float64Array(cTot);
+  for(let i=0;i<N;i++)
+    for(let p=cS[i];p<cS[i+1];p++) Tr[p]=edgeT(beta0,binf[i],cW[p]);   // i → cJ[p]
+  const haveX = nbX && nbX.length===cTot;
   const est=new Float64Array(N), eig=new Float64Array(N);
   const tau=new Float64Array(N), exp=new Float64Array(N);
   let cnt=0, sEst=0, sEig=0, wTot=0, wAcc=0;
   for(let i=0;i<N;i++){
     let out=0, sT=0, sX=0, backT=0, backX=0;
-    for(let p=incS[i];p<incS[i+1];p++){ const m=incE[p];
-      const o=(edges[2*m]===i)?2*m:2*m+1, inn=o^1;
+    for(let p=cS[i];p<cS[i+1];p++){
+      const inn=cTwin[p];
       const xi=haveX?nbX[inn]:0;
-      out+=Tr[o];                 // everybody he might infect
-      sT+=Tr[inn]; backT+=Tr[inn]*Tr[o];      // odds the infector was this one
-      sX+=xi;      backX+=xi*Tr[o];
+      out+=Tr[p];                 // everybody he might infect
+      sT+=Tr[inn]; backT+=Tr[inn]*Tr[p];      // odds the infector was this one
+      sX+=xi;      backX+=xi*Tr[p];
     }
     est[i]= sT>0 ? out-backT/sT : out;
     eig[i]= sX>0 ? out-backX/sX : est[i];
@@ -4660,10 +4842,10 @@ const RS_PLOTS=[
    ylab:'R*'},
   {id:3,key:'tau',file:'contact_time_per_person',
    title:'Contact time per person',
-   ylab:'\u03c4  (\u27e8\u03c4\u27e9 = 1)'},
+   ylab:'Contact time \u03c4  (\u27e8\u03c4\u27e9 = 1)'},
   {id:4,key:'exp',file:'exposure_per_person',
    title:'Exposure per person',
-   ylab:'infections caught'}
+   ylab:'Exposure per person'}
 ];
 const rsSpec=id=>RS_PLOTS.find(s=>s.id===id);
 function rsLogX(){ return rsScale==='loglog'; }
@@ -4774,7 +4956,7 @@ function drawRstar(recompute){
     const P=dpr(), w=c.width=c.clientWidth*P, hh=c.height=c.clientHeight*P;
     drawXY(c.getContext('2d'),w,hh,P,screenTH(),scatterSeries(S),
       'k = number of contacts', spec.ylab, lx, ly, 'no network yet', null,
-      screenOpts(Object.assign({sub:sub}, rsAxisOpts(S))));
+      screenOpts(Object.assign({sub:sub, ylabOut:true}, rsAxisOpts(S))));
   }
   const b=$('rsScale'); if(b) b.textContent='scale: '+rsScaleName(rsScale);
   const bb=$('rsBeyondBtn'); if(bb) bb.textContent='beyond the axis: '+(rsBeyond?'piled in':'off');
@@ -4835,9 +5017,9 @@ function buildPlotCanvas(kind,W,H){
   const spec=RS_PLOTS.find(s=>s.key===kind);
   if(spec){
     const S=scatterStats(spec.key);
-    drawXY(ctx,W,H,P,TH_LIGHT,scatterSeries(S),'k = number of contacts',spec.title,
+    drawXY(ctx,W,H,P,TH_LIGHT,scatterSeries(S),'k = number of contacts',spec.ylab,
       rsLogX(),rsLogY(),'nothing to show',null,
-      printOpts(Object.assign({sub:plotCaption()}, rsAxisOpts(S))));
+      printOpts(Object.assign({sub:plotCaption(), ylabOut:true}, rsAxisOpts(S))));
     return c;
   }
   if(kind==='ei'){ drawEIOn(ctx,W,H,P,TH_LIGHT,
@@ -4899,6 +5081,13 @@ function updateNetStats(){
     (m.iso?', and '+m.iso+' '+(m.iso===1?'has':'have')+' none at all':'')+
     '. For spreading the number that counts is \u27e8k(k\u22121)\u27e9/\u27e8k\u27e9 = '+
     netExcess.toFixed(1)+', the contacts of the person you meet.'));
+  const dbl=doubleLinks();
+  if(dbl>0) H.push(statRow('Links lying on another',
+    (dbl|0)+' of '+(m.E|0),
+    'pairs joined by more than one link, so the town has '+(m.E-dbl|0)+
+    ' different acquaintances in it rather than '+(m.E|0)+
+    '. k still counts links — that is the number the contact rule is a rule about — '+
+    'and the two links between a pair carry their contact time between them.'));
   const linked=m.comp-m.iso;
   H.push(statRow('All in one piece?',
     linked===1 ? 'yes' : linked+' pieces',
@@ -5150,6 +5339,22 @@ function updatePanels(){
 }
 function regen(){ setRunning(false); syncRewireAuto();
   buildNetwork(); updateBetaOut(); }
+// Turning repeats on or off changes what the generator does, not merely what
+// the swapping is allowed to do, so the town is built again.
+function setMulti(on){ multiLinks=!!on; syncMultiBtn(); regen(); }
+function syncMultiBtn(){
+  if(HEADLESS) return;
+  const b=$('multiBtn'); if(!b) return;
+  b.textContent = multiLinks ? 'Multiple links' : '1 link';
+  b.classList.toggle('on',multiLinks);
+  const s=$('multiNote');
+  if(s) s.innerHTML = multiLinks
+    ? 'the <b>configuration model</b>: stub ends are paired as they fall and a pair '+
+      'that draws each other twice keeps both links, which simply means twice the '+
+      'contact time between those two. Swaps may make repeats too.'
+    : 'at most one link between any two people. A repeat is dropped as the network is '+
+      'built, and a swap that would make one is refused.';
+}
 function setMode(m){ G.mode=m; updatePanels(); regen(); }
 function setDist(d){ G.dist=d;
   $('dUniform').classList.toggle('on',d==='uniform'); $('dPower').classList.toggle('on',d==='power');
@@ -5167,7 +5372,12 @@ function setCtView(on){ ctView=on;
     ? 'link thickness = w · node size = τ'
     : 'drag = orbit · scroll or two fingers = zoom · click a node = infect';
   updateMatrices(); refreshAllLinks(); }
-function setMenMode(m){ menMode=((m%3)+3)%3; applyMenMode(); updateMatrices(); }
+function setMenMode(m){ menMode=((m%2)+2)%2; applyMenMode(); updateMatrices(); }
+function setNodeSize(i){
+  nsIdx=((i%NSIZE.length)+NSIZE.length)%NSIZE.length; nodeSizeF=NSIZE[nsIdx];
+  const b=$('sizeBtn');
+  b.textContent='size '+NSIZE_LAB[nsIdx]; b.classList.toggle('on',nsIdx!==0);
+  updateMatrices(); }
 function setAbout(on){ $('about').classList.toggle('hidden',!on);
   $('aboutBtn').textContent = on?'What’s it about? ▴':'What’s it about? ▾';
   $('aboutBtn').classList.toggle('on',on);
@@ -5368,6 +5578,7 @@ function wireUI(){
   addEventListener('keydown',e=>{ if(e.key==='Escape') setAbout(false); });
   $('ctBtn').onclick=()=>setCtView(!ctView);
   $('menBtn').onclick=()=>setMenMode(menMode+1);
+  $('sizeBtn').onclick=()=>setNodeSize(nsIdx+1);
   $('menuBtn').onclick=()=>$('panel').classList.toggle('open');
   $('view').addEventListener('pointerdown',()=>$('panel').classList.remove('open'));
   $('partBtn').onclick=()=>setPartition(!G.partition);
@@ -5407,6 +5618,7 @@ function wireUI(){
   $('viewReset').onclick=()=>{ setViewZoom(1); setViewDist(1); setRotSpeed(0.02);
     setLight(40,45); camTheta=0.6; camPhi=1.05; };
   setViewZoom(1); setViewDist(1); setLight(G.lightAz,G.lightEl); setRotSpeed(G.rotSpeed);
+  $('multiBtn').onclick=()=>setMulti(!multiLinks);
   $('rwNone').onclick=()=>runRewire('none');
   $('rwAssort').onclick=()=>runRewire('assort');
   $('rwEta').onclick=()=>runRewire('eta');
@@ -5468,7 +5680,7 @@ function wireUI(){
   $('calibBtn').onclick=()=>{ G.calib = G.calib==='nb'?'deg':'nb';
     updateCalibBtn(); recomputeRate(); };
   $('seedModeBtn').onclick=()=>{ seedBusiest=!seedBusiest; updateSeedBtn(); };
-  updateCalibBtn(); updateSeedBtn();
+  updateCalibBtn(); updateSeedBtn(); syncMultiBtn();
   $('seed').onclick=()=>seedRandom(1);
   $('reset').onclick=()=>resetDisease();
   updateImpVisibility(); updatePanels();
@@ -5499,8 +5711,10 @@ if(HEADLESS) globalThis.__model={G,buildNetwork,buildWeights,solveBeta0,R0deg,R0
   runRewire,assortCoef,tauSpread,componentCount,rewireAttempts,rstarPerNode,
   componentInfo,isolatedCount,
   setMult:v=>{rewireMult=v;}, autoMult,
+  setMulti:v=>{multiLinks=!!v;}, doubleLinks, distinctDeg,
   get:()=>({nodes,adj,deg,edges,etype,state,timer,rcount,acount,binf,srcOf,wAB,wBA,tauN,vacc,
-            meanDeg,netExcess,beta0,R0max,wMean,incS,incE,EXP,INF,REC,SUS}),
+            meanDeg,netExcess,beta0,R0max,wMean,incS,incE,
+            cS,cJ,cNl,cW,cTwin,cTot,EXP,INF,REC,SUS}),
   setG:o=>Object.assign(G,o)};
 </script>
 </body>
