@@ -17,7 +17,9 @@
   html{height:100%}
   body{margin:0;min-height:100%;background:var(--bg);color:var(--txt);
     font:13px/1.4 system-ui,Segoe UI,Roboto,sans-serif;overflow-x:hidden;overflow-y:auto}
-  #view{display:block;width:100vw;height:100vh}
+  /* touch-action:none so a two-finger pinch reaches us as pointer events
+     instead of being eaten by the browser's own page zoom */
+  #view{display:block;width:100vw;height:100vh;touch-action:none}
   #panel{position:fixed;top:0;right:0;height:100%;width:var(--pw);z-index:4;
     background:var(--panel);backdrop-filter:blur(8px);
     border-left:1px solid var(--line);overflow-y:auto;padding:14px 16px 40px}
@@ -46,9 +48,20 @@
   #stats div{border:1px solid var(--line);border-radius:6px;padding:6px 1px}
   #stats .n{font-size:15px;font-weight:700}
   #stats .k{font-size:9px;color:var(--mut);text-transform:uppercase}
-  #netAbout{margin:10px 0 4px;padding:8px 10px;border-radius:6px;
-    background:#141c32;border-left:3px solid var(--acc);
-    font-size:12px;line-height:1.6;color:var(--txt)}
+  /* the per-network description, folded away until you want it */
+  #panel details.nb{margin:10px 0 6px;border:1px solid var(--line);border-radius:6px;
+    background:#141c32;border-left:3px solid var(--acc)}
+  #panel details.nb>summary{cursor:pointer;list-style:none;padding:7px 10px;
+    font-size:11.5px;color:var(--acc);font-weight:600}
+  #panel details.nb>summary::-webkit-details-marker{display:none}
+  #panel details.nb>summary::after{content:' \25be'}
+  #panel details.nb[open]>summary::after{content:' \25b4'}
+  #panel details.nb>summary:hover{color:var(--txt)}
+  #panel details.nb>summary .sm{color:var(--mut);font-weight:400;font-size:10px}
+  #panel details.nb[open]>summary .sm{display:none}
+  #netAbout{margin:0;padding:0 10px 9px;font-size:12px;line-height:1.6;color:var(--txt)}
+  #panel details.nb .nbbody{padding:0 10px 8px}
+  #panel details.nb .nbbody .sub:first-child{margin-top:0}
   .legend{display:flex;gap:12px;font-size:11px;color:var(--mut);margin-top:6px;flex-wrap:wrap}
   .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:middle}
   .bar{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:4px;vertical-align:middle}
@@ -57,6 +70,20 @@
   #topleft button{flex:none;min-width:0;padding:7px 13px;font-size:15px;font-weight:600;
     background:var(--panel);backdrop-filter:blur(6px)}
   #info{color:var(--mut);font-size:11px;margin-top:6px;pointer-events:none}
+  /* ---- upper right of the view: how the picture is shown ---- */
+  #viewctl{position:fixed;top:10px;right:calc(var(--off) + 10px);z-index:6;text-align:right}
+  #viewctl>button{flex:none;min-width:0;padding:7px 12px;font-size:12px;font-weight:600;
+    background:var(--panel);backdrop-filter:blur(6px)}
+  #viewcard{margin-top:6px;width:268px;text-align:left;
+    background:var(--panel);backdrop-filter:blur(10px);
+    border:1px solid var(--line);border-radius:10px;padding:10px 12px 12px;
+    box-shadow:0 12px 36px rgba(0,0,0,.5);max-height:calc(100vh - 70px);overflow-y:auto}
+  #viewcard.hidden{display:none}
+  #viewcard label{margin:8px 0 2px;font-size:11px}
+  #viewcard label:first-child{margin-top:0}
+  #viewcard .note{color:var(--mut);font-size:10.5px;line-height:1.5;margin:7px 0 2px}
+  #viewcard h4{margin:12px 0 0;font-size:10px;text-transform:uppercase;letter-spacing:.5px;
+    color:var(--acc);font-weight:600}
   #about{position:fixed;top:56px;left:12px;z-index:7;
     width:min(540px,calc(100vw - 24px));max-height:calc(100vh - 66px);overflow-y:auto;
     background:var(--panel);backdrop-filter:blur(10px);
@@ -103,6 +130,26 @@
   .plotbox h3 button{flex:none;min-width:0;padding:3px 9px;font-size:11px;margin-left:auto}
   .plotbox canvas{width:100%;height:170px;display:block;
     background:#0c1222;border:1px solid var(--line);border-radius:8px}
+  .plotnote{color:var(--mut);font-size:11px;line-height:1.5;margin:0 0 5px}
+  /* the two network histograms: half the width, twice the height, side by side */
+  .plotrow{display:flex;gap:18px;align-items:flex-start;margin-right:18px}
+  .plotrow>.plotbox{flex:1 1 0;min-width:0;display:flex;flex-direction:column}
+  /* the notes above them run to different lengths, so push both canvases down
+     to the foot of the box and the two plots line up */
+  .plotrow .plotbox canvas{margin-top:auto}
+  .plotrow .plotbox canvas{height:340px}
+  .plotrow .plotbox h3 button{padding:3px 7px;font-size:10.5px}
+  /* every number the applet measures on the network, under those two plots */
+  #netStats{margin:18px 18px 0 0;border:1px solid var(--line);border-radius:8px;
+    padding:10px 14px 12px;background:#0c1222}
+  #netStats h3{font-size:12px;color:var(--acc);margin:0 0 2px;text-transform:uppercase;
+    letter-spacing:.5px;font-weight:600}
+  #netStats .row{display:flex;gap:10px;padding:6px 0;border-top:1px solid #16203a;
+    font-size:12px;line-height:1.55;align-items:baseline;flex-wrap:wrap}
+  #netStats .nm{flex:0 0 184px;color:var(--txt);font-weight:600}
+  #netStats .vl{flex:0 0 auto;min-width:150px;color:var(--acc);font-weight:700;
+    font-variant-numeric:tabular-nums}
+  #netStats .ex{flex:1 1 240px;color:var(--mut);font-size:11px}
   #toPlots{position:fixed;bottom:12px;left:calc((100% - var(--off))/2);transform:translateX(-50%);
     background:var(--panel);border:1px solid var(--line);border-radius:20px;
     padding:7px 16px;cursor:pointer;color:var(--txt);font-size:12px;z-index:5}
@@ -124,12 +171,13 @@
   /* the id selectors above out-rank button.on, so say it again for the lit state */
   #viewbar button.on,#topleft button.on{background:var(--acc);color:#06122c;border-color:var(--acc)}
   body.scrolled #viewbar,body.scrolled #corner,body.scrolled #topleft,
-  body.scrolled #about,body.scrolled #menuBtn{display:none}
+  body.scrolled #about,body.scrolled #menuBtn,body.scrolled #viewctl{display:none}
   /* ---- the panel narrows as the window does, before it slides away ---- */
   @media (max-width:1180px){ :root{--pw:300px} }
   @media (max-width:1000px){ :root{--pw:272px;--gap:12px}
     #about{width:min(460px,calc(100vw - 24px))}
     .plotbox canvas{height:150px}
+    .plotrow .plotbox canvas{height:300px}
     #corner{max-width:min(360px,46vw)} }
   /* on a mid-width window the plots pill reaches the corner read-out: lift it */
   @media (min-width:821px) and (max-width:1100px){ #corner{bottom:52px} }
@@ -146,10 +194,17 @@
     #about{top:50px;left:8px;right:8px;width:auto;max-height:calc(100vh - 62px);
       padding:0 12px 16px}
     #plots{margin-right:0;padding:6px 10px 70px}
+    /* half width would leave 160 px a plot: stack them instead, still tall */
+    .plotrow{flex-direction:column;margin-right:0;gap:0}
+    .plotrow .plotbox canvas{height:300px}
+    #netStats{margin-right:0}
+    #viewctl{top:8px;right:52px}
+    #viewcard{width:min(80vw,268px)}
     #toPlots{left:50%}
     #info{display:none}
     /* while the controls are open over the view, the overlays would sit on top of them */
-    body:has(#panel.open) #corner,body:has(#panel.open) #viewbar{display:none}
+    body:has(#panel.open) #corner,body:has(#panel.open) #viewbar,
+    body:has(#panel.open) #viewctl{display:none}
     /* five buttons wrap to two rows on a phone, so the read-out sits above them */
     #corner{font-size:9px;left:8px;right:8px;bottom:124px;max-width:none}
     .plotbox canvas{height:150px}
@@ -162,7 +217,35 @@
 
 <div id="topleft">
   <button id="aboutBtn" title="what this applet shows, and what every control does">What’s it about? ▾</button>
-  <div id="info">drag = orbit · scroll = zoom · click a node = infect</div>
+  <div id="info">drag = orbit · scroll or two fingers = zoom · click a node = infect</div>
+</div>
+
+<div id="viewctl">
+  <button id="viewBtn" title="how the picture is shown: size, distance, spin and light">⚙ view ▾</button>
+  <div id="viewcard" class="hidden">
+    <h4 style="margin-top:0">The camera</h4>
+    <label>Size on screen <span class="val" id="vzoom" style="float:right"></span></label>
+    <input type="range" id="zoomR" min="0.25" max="3" step="0.05" value="1">
+    <label>Distance to the town <span class="val" id="vdist" style="float:right"></span></label>
+    <input type="range" id="distR" min="0.3" max="4" step="0.05" value="1">
+    <div class="note">Size is how much of the window the town fills. Distance then moves the
+      camera <i>without</i> changing that size: standing close makes the near side loom over
+      the far one, standing back flattens the picture out. Two fingers on the picture, or the
+      scroll wheel, work the size slider.</div>
+    <h4>Spin</h4>
+    <label>Rotation speed <span class="val" id="vrot2" style="float:right"></span></label>
+    <input type="range" id="rot2" min="0" max="100" step="1" value="4">
+    <h4>Light and shadow</h4>
+    <label>Direction <span class="val" id="vlaz" style="float:right"></span></label>
+    <input type="range" id="lazR" min="0" max="355" step="5" value="40">
+    <label>Height above the ground <span class="val" id="vlel" style="float:right"></span></label>
+    <input type="range" id="lelR" min="4" max="88" step="1" value="45">
+    <div class="note">Low light throws long shadows across the town and shows its shape;
+      light from straight above washes them out.</div>
+    <div class="btns" style="margin-top:9px">
+      <button id="viewReset">Back to the start</button>
+    </div>
+  </div>
 </div>
 
 <div id="about" class="hidden">
@@ -171,7 +254,9 @@
     <button id="aboutClose" title="close">&#10005; close</button>
   </div>
 
-  <p class="q">drag = orbit &middot; scroll = zoom &middot; click a node = infect that person</p>
+  <p class="q">drag = orbit &middot; scroll wheel, or two fingers, = zoom &middot;
+  click a node = infect that person &middot; &#9881; view, upper right, for size, distance,
+  spin and light</p>
 
   <p style="margin:10px 0 16px;padding-left:8px;border-left:2px solid var(--acc)">
   The paper behind this applet:<br>
@@ -205,7 +290,10 @@
   <p>The network is drawn in 3D and slowly turns. The positions carry no meaning by
   themselves &mdash; the layout just pushes connected people together and everybody
   else apart, so that groups of friends end up as visible lumps. Drag to spin it,
-  scroll to zoom, and click any dot to infect that person on the spot.</p>
+  scroll (or pinch with two fingers) to zoom, and click any dot to infect that person on
+  the spot. The <b>&#9881; view</b> button in the upper corner opens four more: how big the
+  town is drawn, how far away the camera stands, how fast it all turns, and where the light
+  comes from.</p>
 
   <p>When somebody passes the disease along a link, that link lights up red for a
   moment, then fades to orange. So the red threads you see are the disease actually
@@ -802,9 +890,16 @@
   <p>Two things to watch out for. The swapping <b>destroys the clusters</b> the modular
   generator built &mdash; the group-size plot at the bottom of the page is measured from
   the links that are actually there, so you can see the groups shatter and read off how
-  many of their internal links are left. And a swap is only taken if it leaves the network
-  in no more pieces than it was already in; the power-law generator sometimes leaves a few
-  stragglers behind, and those stay stranded.</p>
+  many of their internal links are left. And the network is kept <b>in one piece</b>. The
+  power-law generator often hands over a big lump and a few crumbs, so before any steering
+  begins the crumbs are stitched on: take a link inside the lump and a link inside a crumb
+  and re-tie them across, which costs nobody a contact and makes the two into one. The link
+  taken out of the lump must not be the only way across it, or the lump falls in two and
+  nothing is gained, so after each stitch the applet checks and puts it back if it was. After
+  that, every swap that would break the network apart is undone on the spot. The read-out
+  tells you how many stitches it took. The one thing no swap can mend is somebody with no
+  contacts at all &mdash; giving them one would change a degree &mdash; so those are counted
+  and left alone.</p>
 
   <h4>The controls, one box at a time</h4>
 
@@ -822,10 +917,26 @@
   and the one the mathematics describes best. <b>Power Law</b>: a few people with very
   many contacts and a long tail of people with few. <b>Nodes N</b> sets how many people
   (100 to 5000; above about 2000 the drawing slows down).
-  <b>Rotation</b> is the spin speed, nothing more.
+  <b>Rotation</b> is the spin speed, nothing more &mdash; the same slider sits in the
+  &#9881; view card as well.
   <b>Hub repulsion</b> pushes the well-connected people apart so you can see them; it
   changes the picture only, never the disease. <b>BG</b> cycles the background colour,
   for screenshots.</p>
+
+  <p><b class="ct">&#9881; view</b> (upper right of the picture). Four things about the
+  drawing, none of them about the disease.
+  <b>Size on screen</b> is how much of the window the town fills; the scroll wheel and a
+  two-finger pinch work the same slider.
+  <b>Distance to the town</b> is the one worth playing with. It walks the camera in or out
+  and opens or closes the lens by exactly as much, so the town stays the same size while the
+  perspective changes underneath it. Stand close and the near side looms over the far one;
+  stand well back and the picture flattens out until it is nearly a plan. Photographers call
+  it a dolly zoom, and it is the honest way to see that two pictures of the same size can be
+  two quite different views.
+  <b>Rotation speed</b> is the spin, zero for a still picture.
+  <b>Direction</b> and <b>height</b> swing the lamp round the town and up and down: a low
+  lamp rakes long shadows across the picture and shows its shape, a high one washes them
+  flat.</p>
 
   <p><b class="ct">Modular Network.</b> <b>S</b> is the average size of a small cluster
   (your household, say) and <b>B</b> the average size of a big one (your workplace).
@@ -963,10 +1074,54 @@
 
   <h4>The plots below</h4>
 
-  <p>Scroll down, or use the pill at the bottom. <b>Exposed &amp; Infectious vs time</b>
-  is the epidemic curve &mdash; the thing on the news. <b>Outbreak arrows</b> marks each
-  fresh introduction. <b>R* vs time</b> is the measured reproduction number with a dashed
-  line at 1: every time the curve crosses that line, the epidemic turns around.</p>
+  <p>Scroll down, or use the pill at the bottom. There are four of them and a block of
+  numbers.</p>
+
+  <p><b class="ct">Exposed &amp; Infectious vs time</b> is the epidemic curve &mdash; the
+  thing on the news. <b>Outbreak arrows</b> marks each fresh introduction.</p>
+
+  <p><b class="ct">R* vs time</b> carries three lines and they are worth telling apart.
+  The <b>thick</b> one is the reproduction number as measured: every time somebody stops
+  being infectious the applet counts how many people he gave it to, and averages that over
+  everybody who finished within the last &#10216;I duration&#10217;. The <b>thin</b> line of
+  the same colour is the same count with the averaging taken off &mdash; only the people who
+  finished in that one step. It jumps about wildly, and that is the honest picture: at any
+  moment only a handful of people are finishing, so the number really is that uncertain.
+  The height of the plot is set by the thick line, so a thin spike will sometimes run clean
+  off the top and come back.
+  The grey dashes sit at <b>1</b>, the line the epidemic turns around on. The amber dashes
+  sit at the <b>R<sub>0</sub> you asked for</b>. Watch the gap between amber and thick open
+  up: that gap is the epidemic running out of people to infect.</p>
+
+  <p><b class="ct">Degree distribution</b> and <b class="ct">Group sizes</b> sit side by
+  side, tall, because the tail is the interesting part and a tall plot shows more of it.
+  Each has three buttons of its own.</p>
+
+  <ul>
+    <li><b>scale</b> cycles log&ndash;log, log&ndash;lin, linear. On log&ndash;log a power
+      law is a straight line. On log&ndash;lin an <i>exponential</i> is a straight line.
+      That is how you tell the two apart, and it is worth doing: flip an Erd&#337;s&ndash;R&eacute;nyi
+      degree plot to log&ndash;lin and watch the tail go straight.</li>
+    <li><b>cumulative</b> counts everybody with <i>k contacts or more</i> instead of
+      exactly k. Each point then has all the people above it behind it, so the tail stops
+      being a scatter of ones and twos and becomes a smooth line you can actually read a
+      slope off. The price is that neighbouring points are no longer independent.</li>
+    <li>the <b>dotted line</b>, where there is one, is the law the generator drew from
+      &mdash; not a fit, not a measurement. For the power-law network it is
+      P(k) &prop; 1/(k+a)<sup>&gamma;</sup>, the very formula the sliders set; for
+      Erd&#337;s&ndash;R&eacute;nyi it is the Poisson distribution with the &#10216;k&#10217;
+      you asked for. The modular generator draws no degrees at all &mdash; they fall out of
+      who is in which group &mdash; so that plot has no dotted line, and says so. Where the
+      dots and the bars part company, that is the generator failing to deliver what it was
+      asked for, and it is worth knowing about.</li>
+  </ul>
+
+  <p><b class="ct">What the network measures</b>, the block under those two plots, is every
+  number the applet works out about the network: how many people and links, whether it is
+  all in one piece, Newman&rsquo;s degree assortativity r, the hierarchy &#8497; of Trusina
+  <i>et al.</i>, the contact time &tau; that the weights actually deliver, and what the
+  rewiring did. Each one has a line beside it saying what it means. It is recomputed every
+  time the network is built or rewired.</p>
 
   <h4>Three things worth trying</h4>
 
@@ -1007,6 +1162,10 @@
        style="color:var(--acc)">arXiv:2612.00120</a> (2026)
   </div>
 
+  <div class="btns" style="margin:0 0 12px">
+    <button id="pauseTop" class="go" title="start and stop the clock — the same switch as ▶ Start further down">▶ Start</button>
+  </div>
+
   <div class="grp">
     <h2>Preset</h2>
     <div class="btns">
@@ -1023,12 +1182,15 @@
       <button id="mER">Erdős–R</button>
       <button id="mPL">Power Law</button>
     </div>
-    <div id="netAbout"></div>
+    <details class="nb" id="netAboutBox">
+      <summary>What this network is <span class="sm">· click to read</span></summary>
+      <div id="netAbout"></div>
+    </details>
     <label>Nodes N <span class="val" id="vN" style="float:right"></span></label>
     <input type="range" id="N" min="100" max="5000" step="100" value="600">
     <div class="twocol" style="margin-top:6px">
       <div><label style="margin-top:0">Rotation <span class="val" id="vrot" style="float:right"></span></label>
-        <input type="range" id="rot" min="0" max="100" step="1" value="8"></div>
+        <input type="range" id="rot" min="0" max="100" step="1" value="4"></div>
       <div><label style="margin-top:0">Hub repulsion <span class="val" id="vrepk" style="float:right"></span></label>
         <input type="range" id="repk" min="0" max="50" step="0.5" value="0"></div>
     </div>
@@ -1093,16 +1255,21 @@
 
   <div class="grp">
     <h2>Rewiring · assortativity</h2>
-    <div class="sub" style="margin:0 0 7px;font-size:10px">
-      Double-edge swapping: take two links a–b and c–d and re-tie them as a–c and b–d.
-      Nobody gains or loses a contact, so <b>every degree stays exactly as it was</b> and the
-      degree histogram does not move — only who is wired to whom. A swap is taken when it
-      lowers the sum below, and only if the network is left in no more pieces than before.
-    </div>
     <div class="btns">
       <button id="rwNone" class="on">As generated</button>
       <button id="rwAssort">Assortative</button>
       <button id="rwEta">Random η<span class="bsub">(disassortative)</span></button>
+    </div>
+    <details class="nb"><summary>How the swapping works, and the papers behind it
+      <span class="sm">· click to read</span></summary>
+    <div class="nbbody">
+    <div class="sub" style="margin:7px 0 0;font-size:10px">
+      Double-edge swapping: take two links a–b and c–d and re-tie them as a–c and b–d.
+      Nobody gains or loses a contact, so <b>every degree stays exactly as it was</b> and the
+      degree histogram does not move — only who is wired to whom. A swap is taken when it
+      lowers the sum below, and only if the network is left in one piece: any piece the
+      generator left loose is stitched on first, by that same degree-preserving swap, and
+      after that no swap that would break the network apart is allowed to stand.
     </div>
     <div class="sub" style="margin:7px 0 0;font-size:10px">
       assortative: minimise Σ|k(i) − k(j)| over linked pairs ·
@@ -1136,6 +1303,7 @@
       The sweep is counted in <b>links</b>: 10 · E · ln E attempts, E the number of
       links in the network, so the three generators get very different sweeps.
     </div>
+    </div></details>
     <label>Sweep length <span class="val" id="vrwm" style="float:right"></span></label>
     <input type="range" id="rwm" min="1" max="40" step="1" value="10">
     <div class="sub" id="rwTries" style="font-size:10px;margin-top:2px"></div>
@@ -1249,26 +1417,39 @@
   </div>
   <div class="plotbox">
     <h3>Effective reproduction R* vs time
-      <span class="lg">measured · avg over last ⟨I duration⟩ · dashed = 1 &nbsp;— x: time</span></h3>
+      <span class="lg">thick: averaged over the last ⟨I duration⟩ &middot;
+        thin: raw, just the people who finished this step &middot;
+        grey dashes = 1 &middot; amber dashes = the R&#8320; you asked for &nbsp;— x: time</span></h3>
     <canvas id="plotR"></canvas>
   </div>
-  <div class="plotbox">
-    <h3>Degree distribution
-      <span class="lg" id="degInfo"></span>
-      <button id="degScale" title="log–log shows a power law as a straight line; linear shows a bump better">scale: log–log</button>
-      <button id="degPng" title="save this plot as a .png">.png</button>
-      <button id="degSq" title="save this plot as a square .png">sq</button>
-    </h3>
-    <canvas id="plotDeg"></canvas>
+  <div class="plotrow">
+    <div class="plotbox">
+      <h3>Degree distribution
+        <button id="degScale" title="log–log makes a power law a straight line · log–lin makes an exponential one · linear shows a bump best">scale: log–log</button>
+        <button id="degCum" title="count everybody with k contacts or more, instead of exactly k">cumulative: off</button>
+        <button id="degPng" title="save this plot as a .png">.png</button>
+        <button id="degSq" title="save this plot as a square .png">sq</button>
+      </h3>
+      <div class="plotnote" id="degInfo"></div>
+      <canvas id="plotDeg"></canvas>
+    </div>
+    <div class="plotbox">
+      <h3>Group sizes
+        <button id="grpScale" title="log–log makes a power law a straight line · log–lin makes an exponential one · linear shows a bump best">scale: log–log</button>
+        <button id="grpCum" title="count every group of s members or more, instead of exactly s">cumulative: off</button>
+        <button id="grpPng" title="save this plot as a .png">.png</button>
+        <button id="grpSq" title="save this plot as a square .png">sq</button>
+      </h3>
+      <div class="plotnote" id="grpInfo"></div>
+      <canvas id="plotGrp"></canvas>
+    </div>
   </div>
-  <div class="plotbox">
-    <h3>Group sizes
-      <span class="lg" id="grpInfo"></span>
-      <button id="grpScale" title="log–log shows a power law as a straight line; linear shows a bump better">scale: log–log</button>
-      <button id="grpPng" title="save this plot as a .png">.png</button>
-      <button id="grpSq" title="save this plot as a square .png">sq</button>
-    </h3>
-    <canvas id="plotGrp"></canvas>
+
+  <div id="netStats">
+    <h3>What the network measures</h3>
+    <div class="plotnote" style="margin-bottom:2px">Measured on the network now in front of
+      you, every time it is built or rewired.</div>
+    <div id="netStatLines"></div>
   </div>
 </div>
 
@@ -1318,7 +1499,7 @@ function snapDtIndex(t){ t=Math.max(dtValues[0],Math.min(dtValues[dtValues.lengt
 
 // ---------- state ----------
 let G={N:600,mode:'modular',S:2,B:12,dist:'uniform',a:2,gamma:2.5,kdeg:6,
-       rotSpeed:0.08, repK:0,
+       rotSpeed:0.04, repK:0, lightAz:40, lightEl:45,
        rule:'alpha', alpha:1, partition:false, home:0.5, dt:0.2048, speed:60,
        R0:2.5, het:10, Ed:3, Id:5, f:4, Rd:100, Rinf:false, kR:4, importMult:1};
 let nodes=[], adj=[], adjHome=[], adjBig=[], deg=[], edges=[], erest=[], etype=[];
@@ -1340,7 +1521,7 @@ let obLinks=new Map();        // m -> src, all infections during current outbrea
 let obShow=false;             // show all outbreak arrows (orange) instead of dynamic
 let obActive=false, obSusStart=0, obExposed=0, exposedFlag=null;
 let recEvents=[];
-let simTime=0, lastRstar=0, curRstar=0;
+let simTime=0, lastRstar=0, curRstar=0, rawRstar=0;
 const SUS=0,EXP=1,INF=2,REC=3;
 let running=false, simAccum=0, history=[];
 // two buttons drive the same clock: the one in the SEIR group and the one in
@@ -1348,6 +1529,8 @@ let running=false, simAccum=0, history=[];
 function setRunning(on){ running=!!on;
   $('play').textContent = running?'⏸ Pause':'▶ Start';
   $('play').classList.toggle('on',running);
+  $('pauseTop').textContent = running?'⏸ Pause':'▶ Start';
+  $('pauseTop').classList.toggle('on',running);
   $('pauseBtn').textContent = running?'▶ running':'⏸ paused';
   $('pauseBtn').classList.toggle('on',running); }
 let REST=8, nodeR=1, linkR=0.2;
@@ -1479,11 +1662,11 @@ function rebuildFromEdges(keepHet){
   srcOf=new Int32Array(N).fill(-2);     // -2 never infected · -1 seeded · ≥0 the infector
   epi=new Int32Array(N); epiCount=0; hitEpi=new Int32Array(2*E).fill(-1);
   if(!keepHet||!binf||binf.length!==N) assignHeterogeneity();
-  recEvents=[]; simTime=0; lastRstar=0; curRstar=0; history=[]; setRunning(false);
+  recEvents=[]; simTime=0; lastRstar=0; curRstar=0; rawRstar=0; history=[]; setRunning(false);
   buildWeights(); solveBeta0();
   $('netInfo').innerHTML=netInfoBase+` · ⟨k⟩=${meanDeg.toFixed(1)} · ⟨k(k-1)⟩/⟨k⟩=${netExcess.toFixed(1)} · E=${E|0}`+
     (rewireNote?` · <span style="color:var(--E)">${rewireNote}</span>`:'');
-  buildHistograms(); updateRwTries();
+  buildHistograms(); updateRwTries(); updateNetStats();
   rebuildScene(); reheat(); refresh(); updateBetaOut();
 }
 
@@ -1620,6 +1803,62 @@ function componentCount(){
       for(let q=0;q<A.length;q++){ const u=A[q]; if(!seen[u]){ seen[u]=1; st.push(u); } } } }
   return c;
 }
+function isolatedCount(){ let c=0;
+  for(let i=0;i<deg.length;i++) if(deg[i]<1) c++; return c; }
+// every piece, its size, and which piece each person is in
+function componentInfo(){
+  const N=adj.length, comp=new Int32Array(N).fill(-1); let nc=0; const size=[]; const st=[];
+  for(let i=0;i<N;i++){ if(comp[i]>=0) continue; let c=0; st.length=0; st.push(i); comp[i]=nc;
+    while(st.length){ const v=st.pop(), A=adj[v]; c++;
+      for(let q=0;q<A.length;q++){ const u=A[q]; if(comp[u]<0){ comp[u]=nc; st.push(u); } } }
+    size.push(c); nc++; }
+  let big=0; for(const s of size) if(s>big) big=s;
+  return {comp, n:nc, size, big};
+}
+// Join every piece that has a link in it into one, without moving a single
+// degree. Take a link a–b inside the big piece and a link c–d inside a loose
+// one and re-tie them as a–c and b–d: both pairs keep their count of contacts,
+// and c and d are now hanging on the big piece. The vertex sets are disjoint,
+// so neither re-tie can be a self-loop or a repeat of a link already there.
+//
+// One trap, and it is easy to fall into: the swap takes a–b out as well as
+// c–d. If a–b was the only way across the big piece, the piece falls in two —
+// one half holding a and c, the other b and d — and nothing has been gained.
+// So the swap is made and then a is asked whether it can still reach b. If it
+// cannot, the swap is put back and the next link is tried. Most links are not
+// the only way across anything, so the first try almost always stands.
+//
+// Somebody with no links at all cannot be joined this way — that would be a
+// contact they do not have — so those are left alone and counted instead.
+function stitchComponents(maxMerges){
+  let swaps=0;
+  for(let it=0; it<(maxMerges||600); it++){
+    const ci=componentInfo();
+    if(ci.n<2) break;
+    const E=edges.length/2, rep2=new Int32Array(ci.n).fill(-1);
+    for(let m=0;m<E;m++){ const c=ci.comp[edges[2*m]]; if(rep2[c]<0) rep2[c]=m; }
+    let main=-1;
+    for(let c=0;c<ci.n;c++) if(rep2[c]>=0 && (main<0||ci.size[c]>ci.size[main])) main=c;
+    if(main<0) break;
+    let other=-1;
+    for(let c=0;c<ci.n;c++) if(c!==main && rep2[c]>=0){ other=c; break; }
+    if(other<0) break;                       // only people without a link are left
+    const p=rep2[other];
+    let done=false, tried=0;
+    const off=rint(E);                       // start somewhere else every time
+    for(let q=0;q<E && !done && tried<400;q++){
+      const m=(q+off)%E;
+      if(ci.comp[edges[2*m]]!==main) continue;
+      tried++;
+      const a=edges[2*m], b=edges[2*m+1], c=edges[2*p], d=edges[2*p+1];
+      swapEdges(m,p,a,b,c,d);
+      if(reachable(a,b)){ swaps++; done=true; }   // the big piece held together
+      else swapEdges(m,p,a,c,b,d);                // put it back, try the next link
+    }
+    if(!done) break;      // every link in the big piece is the only way across it
+  }
+  return swaps;
+}
 let eset=null;
 function edgeSet(){ const E=edges.length/2, S=new Set();
   for(let m=0;m<E;m++) S.add(keyOf(edges[2*m],edges[2*m+1]));
@@ -1670,19 +1909,29 @@ function runRewire(mode,onDone){
   // are the same network seen two ways
   if(rewireMode!=='none'&&edges0){ edges=edges0.slice(); rewireMode='none'; rewireNote='';
     rebuildFromEdges(true); }
-  const before={r:assortCoef(), tau:tauSpread(), comp:componentCount(), hier:hierarchyF()};
-  if(mode==='none'){ reportRewire(before,0,0); onDone&&onDone(); return; }
+  if(mode==='none'){
+    reportRewire({r:assortCoef(), tau:tauSpread(), comp:componentCount(), hier:hierarchyF()},
+                 0,0,0);
+    onDone&&onDone(); return; }
   if(mode==='eta'){ etaVal=new Float64Array(nodes.length);
     for(let i=0;i<etaVal.length;i++) etaVal[i]=Math.random(); }
   rebuildEdgeState();
   eset=edgeSet();
+  // Put the network in one piece before anything is steered. The power-law
+  // generator usually hands over a giant piece and a few crumbs; rewiring
+  // welds them together, so a before-and-after comparison would be changing
+  // two things at once. Stitching is itself a degree-preserving swap, and once
+  // it is done the guard inside rewireChunk refuses any swap that would break
+  // the network apart again — so it stays in one piece to the end.
+  const stitched=stitchComponents();
+  const before={r:assortCoef(), tau:tauSpread(), comp:componentCount(), hier:hierarchyF()};
   const total=rewireAttempts(); let done=0, taken=0;
   const now=()=>(typeof performance!=='undefined'?performance.now():Date.now());
   const t0=now();
   const finish=()=>{ rewireMode=mode;
     rewireNote=rewireLabel(mode)+' · '+taken+' swaps';
     rebuildFromEdges(true);
-    reportRewire(before,taken,now()-t0); rewireBusy=false; onDone&&onDone(); };
+    reportRewire(before,taken,now()-t0,stitched); rewireBusy=false; onDone&&onDone(); };
   if(HEADLESS){ taken=rewireChunk(mode,total); finish(); return; }
   rewireBusy=true;
   // a block is whatever fits in about 20 ms, so a big network stays responsive
@@ -1702,7 +1951,7 @@ function runRewire(mode,onDone){
   };
   setTimeout(step,0);
 }
-function reportRewire(before,taken,ms){
+function reportRewire(before,taken,ms,stitched){
   if(HEADLESS) return;
   const after={r:assortCoef(), tau:tauSpread(), comp:componentCount(), hier:hierarchyF()};
   const t=x=>x? x.tlo.toFixed(2)+' at k='+x.klo+' → '+x.thi.toFixed(2)+' at k='+x.khi : 'n/a';
@@ -1714,8 +1963,17 @@ function reportRewire(before,taken,ms){
     (after.hier? ' &nbsp;<span style="opacity:.7">(shortcuts 𝒮 '+after.hier.S.toFixed(2)+
       ', none 𝒰 '+after.hier.U.toFixed(2)+(after.hier.sampled?', sampled':'')+')</span>':'')+'<br>'+
     'realised τ: '+t(before.tau)+' &nbsp;→&nbsp; '+t(after.tau)+'<br>'+
-    'pieces: '+before.comp+' → <b>'+after.comp+'</b>'+
-    (after.comp===1?' (connected)':' (it already came in pieces; no swap added one)');
+    (stitched? '<span style="color:var(--R)">joined up first: '+stitched+
+       ' degree-preserving swap'+(stitched>1?'s':'')+
+       ' put every piece that has a link into one, so both columns above are '+
+       'measured on a connected network</span><br>' : '')+
+    (()=>{ const iso=isolatedCount(), bl=before.comp-iso, al=after.comp-iso;
+      return 'pieces: '+bl+' → <b>'+al+'</b>'+(al===1?' (connected, and it stays that way: '+
+        'a swap that would break it is undone)':'')+
+        (iso? ' &nbsp;<span style="opacity:.7">('+iso+' '+(iso===1?'person has':'people have')+
+          ' no contacts at all; no swap can give them one without changing a degree)</span>':''); })()+
+    '<br><span style="opacity:.7">every measure on this network, in full, is under the two '+
+    'plots at the bottom of the page</span>';
   const on = rewireMode==='none'?'rwNone':rewireMode==='assort'?'rwAssort':'rwEta';
   ['rwNone','rwAssort','rwEta'].forEach(id=>$(id).classList.toggle('on',id===on));
   updateNetAbout();          // the generator's story may no longer be true
@@ -1921,6 +2179,11 @@ let renderer,scene,camera,group,balls,links,raycaster,mouse,keyLight,clipPlane;
 let linkMode=HEADLESS?'none':'cyl';
 const CYL_CAP=60000;
 let camTheta=0.6,camPhi=1.05,camDist=60;
+// baseDist is the distance that just frames the town at the plain field of
+// view FOV0. The two view sliders work from it: viewZoom is how much of the
+// window the town fills, viewDist how far back the camera stands.
+const FOV0=58;
+let baseDist=60, viewZoom=1, viewDist=1;
 let dummy=null;
 let colS=null,colE=null,colI=null,colR=null;
 let bigLink=null,smallLink=null,colInfLink=null,colOrange=null;
@@ -2000,21 +2263,61 @@ function panelOffset(){
 function usableAspect(){ const off=panelOffset();
   return Math.max(120,innerWidth-off)/innerHeight; }
 // how far back the camera must sit for the network to fill a frame of this shape
-function fitDist(aspect){ const R=(fitRadius()||REST)+maxNodeR()*1.5;
-  const tv=Math.tan(camera.fov*Math.PI/360), th=tv*aspect;
+// Reckoned at FOV0, not at the field of view in force: the fitted distance has
+// to stay put while the view sliders open and close the lens, or the two would
+// chase each other round every frame.
+function fitDist(aspect,fovDeg){ const R=(fitRadius()||REST)+maxNodeR()*1.5;
+  const tv=Math.tan((fovDeg||FOV0)*Math.PI/360), th=tv*aspect;
   // the group is stretched by XSTRETCH in x, so a narrow (phone) window has to
   // pull back further or the network runs off the sides
   return Math.max(R/tv, R*XSTRETCH/th); }
-function fitCamera(){ camDist=fitDist(usableAspect()); updatePanFrac(); }
+function fitCamera(){ baseDist=fitDist(usableAspect()); applyView(); updatePanFrac(); }
+// How big the town looks and how far away it is are different things, and the
+// card in the upper right gives each its own slider. The share of the window
+// the town fills is R/(D·tan(fov/2)); hold that at viewZoom while D moves, and
+// the lens has to open or close to match. That is all this does. Standing close
+// with a wide lens makes the near side loom over the far one; standing far back
+// with a narrow one flattens the picture until it is nearly a plan.
+function applyView(){
+  if(!camera) return;
+  camDist=Math.max(0.5, baseDist*viewDist);
+  const t=Math.tan(FOV0*Math.PI/360)/Math.max(0.05, viewDist*viewZoom);
+  const fov=Math.max(3,Math.min(115, 2*Math.atan(t)*180/Math.PI));
+  if(Math.abs(camera.fov-fov)>1e-9){ camera.fov=fov; camera.updateProjectionMatrix(); }
+}
+function setViewZoom(v){ viewZoom=Math.max(0.25,Math.min(3,v));
+  $('zoomR').value=viewZoom.toFixed(2);
+  $('vzoom').textContent='\u00d7'+viewZoom.toFixed(2); applyView(); }
+function setViewDist(v){ viewDist=Math.max(0.3,Math.min(4,v));
+  $('distR').value=viewDist.toFixed(2);
+  $('vdist').textContent='\u00d7'+viewDist.toFixed(2); applyView(); }
+function setRotSpeed(v){ G.rotSpeed=Math.max(0,v);
+  $('rot').value=Math.round(G.rotSpeed*100); $('vrot').textContent=G.rotSpeed.toFixed(2);
+  $('rot2').value=Math.round(G.rotSpeed*100); $('vrot2').textContent=G.rotSpeed.toFixed(2); }
+function setLight(az,el){
+  if(az!=null){ G.lightAz=az; $('lazR').value=az; $('vlaz').textContent=Math.round(az)+'\u00b0'; }
+  if(el!=null){ G.lightEl=el; $('lelR').value=el; $('vlel').textContent=Math.round(el)+'\u00b0'; }
+  applyLight();
+}
 // the canvas fills the window but the panel covers its right edge, so the
 // picture is shifted left by half the panel to sit in the middle of what is seen
 let panFrac=0;
 function updatePanFrac(){ if(HEADLESS) return;
   const off=panelOffset(); panFrac = off>0 ? -off/(2*innerWidth) : 0; }
-function updateLighting(R){
-  keyLight.position.set(R,R*1.3,R*0.8);
-  const sc=keyLight.shadow.camera;
-  sc.left=-R*1.6; sc.right=R*1.6; sc.top=R*1.3; sc.bottom=-R*1.3; sc.near=1; sc.far=R*6;
+// The key light is aimed by two angles, so the shadows can be swung about:
+// azimuth round the compass, height above the horizon. The shadow camera is a
+// box round the whole town, big enough that a low light still has room for the
+// long shadows it throws.
+let lightR=50;
+function updateLighting(R){ if(R>0) lightR=R; applyLight(); }
+function applyLight(){
+  if(!keyLight) return;
+  const R=lightR, D=R*1.9;
+  const az=G.lightAz*Math.PI/180, el=G.lightEl*Math.PI/180;
+  keyLight.position.set(D*Math.cos(el)*Math.cos(az), D*Math.sin(el),
+                        D*Math.cos(el)*Math.sin(az));
+  const sc=keyLight.shadow.camera, B=R*XSTRETCH*1.5;
+  sc.left=-B; sc.right=B; sc.top=B; sc.bottom=-B; sc.near=1; sc.far=D+R*3;
   sc.updateProjectionMatrix();
 }
 
@@ -2345,16 +2648,38 @@ function layoutStep(){
 }
 
 // ---------- camera + interaction ----------
+// One finger (or the mouse held down) turns the town; two fingers pinch it
+// bigger and smaller. Every pointer that went down on the picture is kept in
+// ptr, so the moment a second one arrives the orbit stops and the distance
+// between the two fingers takes over.
 function setupControls(cv){
-  let drag=false,px=0,py=0;
-  cv.addEventListener('pointerdown',e=>{drag=true;px=e.clientX;py=e.clientY;cv.dragMoved=false;});
-  addEventListener('pointerup',()=>drag=false);
+  const ptr=new Map();
+  let px=0,py=0,pinch=0;
+  const twoDist=()=>{ const v=[...ptr.values()];
+    return Math.hypot(v[0].x-v[1].x, v[0].y-v[1].y); };
+  cv.addEventListener('pointerdown',e=>{
+    ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    px=e.clientX; py=e.clientY; cv.dragMoved=false;
+    if(ptr.size===2) pinch=twoDist();
+  });
+  const up=e=>{ ptr.delete(e.pointerId); if(ptr.size<2) pinch=0;
+    if(ptr.size===1){ const v=ptr.values().next().value; px=v.x; py=v.y; } };
+  addEventListener('pointerup',up); addEventListener('pointercancel',up);
   addEventListener('pointermove',e=>{
-    if(!drag)return; if(Math.abs(e.clientX-px)+Math.abs(e.clientY-py)>3) cv.dragMoved=true;
+    if(!ptr.has(e.pointerId)) return;
+    ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(ptr.size>=2){                      // two fingers: pinch, and never a click
+      cv.dragMoved=true;
+      const d=twoDist();
+      if(pinch>6 && d>6) setViewZoom(viewZoom*d/pinch);
+      pinch=d; return;
+    }
+    if(Math.abs(e.clientX-px)+Math.abs(e.clientY-py)>3) cv.dragMoved=true;
     camTheta-=(e.clientX-px)*0.005; camPhi-=(e.clientY-py)*0.005;
     camPhi=Math.max(0.12,Math.min(Math.PI-0.12,camPhi)); px=e.clientX;py=e.clientY;
   });
-  cv.addEventListener('wheel',e=>{e.preventDefault(); camDist*=(1+Math.sign(e.deltaY)*0.08);},{passive:false});
+  cv.addEventListener('wheel',e=>{e.preventDefault();
+    setViewZoom(viewZoom*(1-Math.sign(e.deltaY)*0.08));},{passive:false});
   cv.addEventListener('click',e=>{ if(cv.dragMoved)return; onClickInfect(e); });
 }
 function onClickInfect(e){
@@ -2395,7 +2720,7 @@ function seedTop(){
 function resetDisease(){ if(state){ state.fill(SUS); timer.fill(0); rcount.fill(0); srcOf.fill(-2); }
   obLinks=new Map(); obActive=false; obSusStart=0; obExposed=0; if(exposedFlag) exposedFlag.fill(0);
   clearDynamicLinks(); refreshAllLinks();
-  recEvents=[]; simTime=0; lastRstar=0; curRstar=0; history=[]; running=false;
+  recEvents=[]; simTime=0; lastRstar=0; curRstar=0; rawRstar=0; history=[]; running=false;
   $('play').textContent='▶ Start'; $('play').classList.remove('on'); refresh(); }
 
 function simStep(dt){
@@ -2442,7 +2767,13 @@ function simStep(dt){
   while(recEvents.length && recEvents[0].t < simTime-win) recEvents.shift();
   if(recEvents.length){ let sum=0; for(const ev of recEvents) sum+=ev.c; curRstar=sum/recEvents.length; lastRstar=curRstar; }
   else curRstar=lastRstar;
-  history.push([s,e,iC,r,curRstar,simTime]); if(history.length>2400) history.shift();
+  // the same measurement with the smoothing taken off: only the people who
+  // stopped being infectious in this one step. It jumps about, which is the
+  // honest picture of how few that usually is.
+  { let rn=0,rs=0; const tcut=simTime-dt-1e-9;
+    for(let q=recEvents.length-1;q>=0;q--){ if(recEvents[q].t<tcut) break; rn++; rs+=recEvents[q].c; }
+    if(rn) rawRstar=rs/rn; }
+  history.push([s,e,iC,r,curRstar,simTime,rawRstar]); if(history.length>2400) history.shift();
 
   if(running && e===0 && iC===0 && G.Rinf) setRunning(false);
 }
@@ -2508,25 +2839,86 @@ function drawR(){
   const w=c.width=c.clientWidth*P,h=c.height=c.clientHeight*P; ctx.clearRect(0,0,w,h);
   if(history.length<2) return;
   const t0=history[0][5], t1=history[history.length-1][5];
-  let mx=2; for(let k=0;k<history.length;k++){ if(history[k][4]>mx)mx=history[k][4]; }
+  // the axis is set by the averaged curve and by R0, not by the raw one: a
+  // single person who infects fifteen would otherwise squash everything else
+  // into the bottom of the plot. The raw line is clipped to the frame instead,
+  // so a spike simply runs off the top and comes back.
+  let mx=Math.max(2,(+G.R0)*1.05);
+  for(let k=0;k<history.length;k++) if(history[k][4]>mx)mx=history[k][4];
   mx*=1.08;
   const R=panelRect(w,h,P,true);
   drawAxes(ctx,P,R,t0,t1,mx,true);
-  const yo=R.y1-(1/mx)*(R.y1-R.y0);
+  const yAt=v=>R.y1-(v/mx)*(R.y1-R.y0);
+  const xAt=t=>R.x0+((t-t0)/((t1-t0)||1))*(R.x1-R.x0);
+  // the line at 1 — above it the disease grows, below it dies away
   ctx.strokeStyle='#5b6b95'; ctx.setLineDash([4*P,4*P]); ctx.lineWidth=1*P;
-  ctx.beginPath(); ctx.moveTo(R.x0,yo); ctx.lineTo(R.x1,yo); ctx.stroke(); ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(R.x0,yAt(1)); ctx.lineTo(R.x1,yAt(1)); ctx.stroke();
+  // and the R0 that was asked for, which the first generation should sit near
+  // and every later one should fall below as the susceptibles run out
+  ctx.strokeStyle='#ffb454'; ctx.lineWidth=1.2*P;
+  ctx.beginPath(); ctx.moveTo(R.x0,yAt(+G.R0)); ctx.lineTo(R.x1,yAt(+G.R0)); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.font=(12*P)+'px system-ui'; ctx.fillStyle='#ffb454';
+  ctx.textAlign='left'; ctx.textBaseline='bottom';
+  ctx.fillText('R\u2080 = '+(+G.R0).toFixed(1), R.x0+6*P, yAt(+G.R0)-3*P);
+  // the raw measurement first and thin, the smoothed one on top of it
+  ctx.save(); ctx.beginPath(); ctx.rect(R.x0,R.y0,R.x1-R.x0,R.y1-R.y0); ctx.clip();
+  ctx.beginPath(); ctx.strokeStyle='rgba(127,227,255,0.5)'; ctx.lineWidth=1*P;
+  for(let k=0;k<history.length;k++){
+    const x=xAt(history[k][5]), y=yAt(history[k][6]||0); k?ctx.lineTo(x,y):ctx.moveTo(x,y);}
+  ctx.stroke(); ctx.restore();
   ctx.beginPath(); ctx.strokeStyle='#7fe3ff'; ctx.lineWidth=1.9*P;
-  for(let k=0;k<history.length;k++){ const t=history[k][5];
-    const x=R.x0+((t-t0)/((t1-t0)||1))*(R.x1-R.x0), y=R.y1-(history[k][4]/mx)*(R.y1-R.y0);
-    k?ctx.lineTo(x,y):ctx.moveTo(x,y);} ctx.stroke();
-  ctx.fillStyle='#8b97b5'; ctx.font=(12*P)+'px system-ui'; ctx.textAlign='right'; ctx.textBaseline='bottom';
+  for(let k=0;k<history.length;k++){
+    const x=xAt(history[k][5]), y=yAt(history[k][4]); k?ctx.lineTo(x,y):ctx.moveTo(x,y);}
+  ctx.stroke();
+  ctx.fillStyle='#8b97b5'; ctx.textAlign='right'; ctx.textBaseline='bottom';
   ctx.fillText('time', R.x1, h-3*P);
 }
 
 // ---------- degree and group-size histograms ----------
 // built once per network, redrawn on resize; nothing here touches the model.
 let degCounts=null, compSizes=null;
-let histScale={deg:'log', grp:'log'};
+// 'loglog' (a power law is a straight line) · 'loglin' (an exponential is)
+// · 'lin' (a bump is easiest to see)
+let histScale={deg:'loglog', grp:'loglog'};
+let histCum={deg:false, grp:false};
+const scaleName=s=>s==='loglog'?'log\u2013log':s==='loglin'?'log\u2013lin':'linear';
+const nextScale=s=>s==='loglog'?'loglin':s==='loglin'?'lin':'loglog';
+// (x, how many) -> (x, how many at x or more)
+function cumulate(pts){ const out=[]; let s=0;
+  for(let i=pts.length-1;i>=0;i--){ s+=pts[i][1]; out.push([pts[i][0],s]); }
+  return out.reverse(); }
+// The law the generator drew from, where it drew from one at all. The modular
+// generator draws no degrees — they fall out of who is in which group — so the
+// degree plot gets no dotted line there, and says so.
+function powerP(a,gamma,KMAX){ const p=[]; let s=0;
+  for(let k=1;k<=KMAX;k++){ const v=1/Math.pow(k+a,gamma); p.push(v); s+=v; }
+  return p.map(v=>v/s); }                        // p[i] is for k = i+1
+function poissonP(lam,KMAX){ const p=[]; let t=Math.exp(-lam);
+  for(let k=0;k<=KMAX;k++){ p.push(t); t=t*lam/(k+1); }
+  return p; }                                    // p[k] is for that k
+const INPUT_MIN=0.3;            // below a third of one, the line is invisible anyway
+function degInputPts(){
+  const N=deg.length; if(!N) return null;
+  if(G.mode==='pl'){ const p=powerP(G.a,G.gamma,400), out=[];
+    for(let k=1;k<=400;k++){ const v=N*p[k-1]; if(v>=INPUT_MIN) out.push([k,v]); }
+    return {pts:out, lab:'drawn from P(k) \u221d 1/(k+'+G.a+')^'+(+G.gamma).toFixed(1)}; }
+  if(G.mode==='er'){ const lam=+G.kdeg, KM=Math.max(14,Math.ceil(lam*4+12));
+    const p=poissonP(lam,KM), out=[];
+    for(let k=0;k<=KM;k++){ const v=N*p[k]; if(v>=INPUT_MIN) out.push([k,v]); }
+    return {pts:out, lab:'drawn from Poisson, \u27e8k\u27e9 = '+lam}; }
+  return null;
+}
+function grpInputPts(){
+  if(G.mode!=='modular'||!modBigMembers||!modBigMembers.length) return null;
+  if(G.dist==='power'){ const M=modBigMembers.length, p=powerP(G.a,G.gamma,400), out=[];
+    for(let s=1;s<=400;s++){ const v=M*p[s-1]; if(v>=INPUT_MIN) out.push([s,v]); }
+    return {pts:out, lab:'big groups drawn from P(s) \u221d 1/(s+'+G.a+')^'+(+G.gamma).toFixed(1)}; }
+  const bc=Math.max(1,Math.round(G.N/G.B)), lam=G.N/bc;
+  const KM=Math.max(14,Math.ceil(lam*4+12)), p=poissonP(lam,KM), out=[];
+  for(let s=1;s<=KM;s++){ const v=bc*p[s]; if(v>=INPUT_MIN) out.push([s,v]); }
+  return {pts:out, lab:'big groups: Poisson, B = '+lam.toFixed(1)};
+}
 function sizeHist(arr){ const m=new Map();
   for(const v of arr) m.set(v,(m.get(v)||0)+1);
   return [...m.entries()].sort((a,b)=>a[0]-b[0]); }
@@ -2546,14 +2938,18 @@ function buildHistograms(){
   for(let i=0;i<N;i++) degCounts[deg[i]|0]++;
   compSizes=componentSizes();
   // a sensible default scale for the network now in front of you
-  const lg = isPowerLaw() ? 'log' : 'lin';
-  histScale.deg=lg; histScale.grp = (G.mode==='modular'&&G.dist==='power')?'log':lg;
+  const lg = isPowerLaw() ? 'loglog' : 'lin';
+  histScale.deg=lg; histScale.grp = (G.mode==='modular'&&G.dist==='power')?'loglog':lg;
   syncScaleBtns();
   drawDeg(); drawGrp();
 }
 function syncScaleBtns(){
-  $('degScale').textContent='scale: '+(histScale.deg==='log'?'log\u2013log':'linear');
-  $('grpScale').textContent='scale: '+(histScale.grp==='log'?'log\u2013log':'linear');
+  $('degScale').textContent='scale: '+scaleName(histScale.deg);
+  $('grpScale').textContent='scale: '+scaleName(histScale.grp);
+  $('degCum').textContent='cumulative: '+(histCum.deg?'on':'off');
+  $('grpCum').textContent='cumulative: '+(histCum.grp?'on':'off');
+  $('degCum').classList.toggle('on',histCum.deg);
+  $('grpCum').classList.toggle('on',histCum.grp);
 }
 const TH_DARK ={bg:null,      frame:'#2a3550',grid:'#16203a',txt:'#8b97b5',ink:'#dfe6f5'};
 const TH_LIGHT={bg:'#ffffff', frame:'#999999',grid:'#eeeeee',txt:'#555555',ink:'#111111'};
@@ -2606,11 +3002,14 @@ function drawXY(ctx,W,H,P,TH,series,xlab,ylab,logx,logy,note,title){
       const bw=Math.max(1.5*P,(R.x1-R.x0)/Math.max(8,pts.length)*0.8);
       for(const p of pts){ const x=fx(p[0]),y=fy(p[1]);
         ctx.fillRect(x-bw/2,y,bw,R.y1-y); } }
-    else { ctx.strokeStyle=se.col; ctx.lineWidth=1.6*P; ctx.beginPath();
+    else { ctx.strokeStyle=se.col; ctx.lineWidth=(se.thin?1.2:1.6)*P;
+      if(se.dash) ctx.setLineDash([5*P,4*P]);
+      ctx.beginPath();
       pts.forEach((p,k)=>{ const x=fx(p[0]),y=fy(p[1]); k?ctx.lineTo(x,y):ctx.moveTo(x,y); });
-      ctx.stroke(); ctx.fillStyle=se.col;
-      for(const p of pts){ ctx.beginPath();
-        ctx.arc(fx(p[0]),fy(p[1]),2.3*P,0,6.2832); ctx.fill(); } }
+      ctx.stroke(); ctx.setLineDash([]);
+      if(!se.dash){ ctx.fillStyle=se.col;         // dots mark measurements, not a law
+        for(const p of pts){ ctx.beginPath();
+          ctx.arc(fx(p[0]),fy(p[1]),2.3*P,0,6.2832); ctx.fill(); } } }
   }
   ctx.strokeStyle=TH.frame; ctx.lineWidth=1*P;
   ctx.strokeRect(R.x0,R.y0,R.x1-R.x0,R.y1-R.y0);
@@ -2625,7 +3024,12 @@ function drawXY(ctx,W,H,P,TH,series,xlab,ylab,logx,logy,note,title){
 function degSeries(){
   if(!degCounts) return [];
   const pts=[]; for(let k=0;k<degCounts.length;k++) if(degCounts[k]>0) pts.push([k,degCounts[k]]);
-  return [{pts,col:'#6ea8ff',bars:true}];
+  const cum=histCum.deg, inp=degInputPts(), out=[];
+  out.push({pts:cum?cumulate(pts):pts, col:'#6ea8ff', bars:!cum,
+            lab:inp?'the network itself':null});
+  if(inp) out.push({pts:cum?cumulate(inp.pts):inp.pts, col:'#f0b429',
+                    lab:inp.lab, bars:false, dash:true, thin:true});
+  return out;
 }
 // A cluster only still exists if its members are still linked to one another.
 // After rewiring most of them are in pieces, so measure, do not recite.
@@ -2655,20 +3059,23 @@ function groupLinkSurvival(){
   return want? got/want : null;
 }
 function grpSeries(){
+  const cum=histCum.grp, C=p=>cum?cumulate(p):p;
   if(G.mode==='modular'&&modBigMembers){
     const a=[];
     if(rewireMode!=='none')
-      a.push({pts:sizeHist(modBigMembers.map(m=>m.length)),col:'#5b6b95',
+      a.push({pts:C(sizeHist(modBigMembers.map(m=>m.length))),col:'#5b6b95',
               lab:'big, as generated',bars:false});
     if(modSmallMembers&&modSmallMembers.length)
-      a.push({pts:sizeHist(fragmentSizes(modSmallMembers)),col:'#22c071',
+      a.push({pts:C(sizeHist(fragmentSizes(modSmallMembers))),col:'#22c071',
               lab:'small clusters',bars:false});
-    a.push({pts:sizeHist(fragmentSizes(modBigMembers)),col:'#6ea8ff',
+    a.push({pts:C(sizeHist(fragmentSizes(modBigMembers))),col:'#6ea8ff',
             lab:rewireMode==='none'?'big clusters':'big, what is left',bars:false});
+    const inp=grpInputPts();
+    if(inp) a.push({pts:C(inp.pts),col:'#f0b429',lab:inp.lab,bars:false,dash:true,thin:true});
     return a;
   }
   if(!compSizes) return [];
-  return [{pts:sizeHist(compSizes),col:'#6ea8ff',bars:false}];
+  return [{pts:C(sizeHist(compSizes)),col:'#6ea8ff',bars:false}];
 }
 function grpNote(){
   if(G.mode!=='modular')
@@ -2678,33 +3085,108 @@ function grpNote(){
     (rewireMode!=='none'&&sv!=null
       ? ' \u00b7 rewired: '+(100*sv).toFixed(0)+' % of the links inside the original groups are left'
       : ''); }
+function scaleHint(s){ return s==='loglog' ? 'straight line = power law'
+  : s==='loglin' ? 'straight line = exponential' : 'linear'; }
 function drawDeg(){ if(HEADLESS) return;
   const c=$('plotDeg'); if(!c||!c.getContext) return;
   const P=dpr(), w=c.width=c.clientWidth*P, h=c.height=c.clientHeight*P;
-  const lg=histScale.deg==='log';
-  drawXY(c.getContext('2d'),w,h,P,TH_DARK,degSeries(),'k = number of contacts','people',lg,lg,
-    'no network yet');
-  if(degCounts){ let kmax=0; for(let k=0;k<degCounts.length;k++) if(degCounts[k]>0) kmax=k;
+  const s=histScale.deg, lx=s==='loglog', ly=s!=='lin', cum=histCum.deg;
+  drawXY(c.getContext('2d'),w,h,P,TH_DARK,degSeries(),'k = number of contacts',
+    cum?'people with k or more':'people',lx,ly,'no network yet');
+  if(degCounts){ let kmax=0, iso=0;
+    for(let k=0;k<degCounts.length;k++) if(degCounts[k]>0) kmax=k;
+    iso=degCounts[0]|0;
     $('degInfo').textContent='\u27e8k\u27e9 = '+meanDeg.toFixed(1)+' \u00b7 largest '+kmax+
-      ' \u00b7 '+(lg?'straight line = power law':'linear'); }
+      (iso?' \u00b7 '+iso+' with none at all':'')+' \u00b7 '+scaleHint(s)+
+      (degInputPts()?' \u00b7 dotted = the law the degrees were drawn from'
+                    :' \u00b7 no dotted line: this generator draws no degrees, they fall out of the groups'); }
 }
 function drawGrp(){ if(HEADLESS) return;
   const c=$('plotGrp'); if(!c||!c.getContext) return;
   const P=dpr(), w=c.width=c.clientWidth*P, h=c.height=c.clientHeight*P;
-  const lg=histScale.grp==='log';
-  drawXY(c.getContext('2d'),w,h,P,TH_DARK,grpSeries(),'members in the group','groups',lg,lg,
-    'no network yet');
-  $('grpInfo').textContent=grpNote();
+  const s=histScale.grp, lx=s==='loglog', ly=s!=='lin', cum=histCum.grp;
+  drawXY(c.getContext('2d'),w,h,P,TH_DARK,grpSeries(),'members in the group',
+    cum?'groups that big or bigger':'groups',lx,ly,'no network yet');
+  $('grpInfo').textContent=grpNote()+' \u00b7 '+scaleHint(s)+
+    (grpInputPts()?' \u00b7 dotted = the law the sizes were drawn from':'');
 }
+// ====================================================================
+//  WHAT THE NETWORK MEASURES — one block under the two histograms.
+//  A number nobody can find is a number nobody uses, so every one of them is
+//  here, named, with a line saying what it means.
+// ====================================================================
+function measureNetwork(){
+  if(HEADLESS||!adj||!adj.length) return null;
+  const N=adj.length; let iso=0, kmax=0;
+  for(let i=0;i<N;i++){ const k=deg[i]; if(k<1) iso++; if(k>kmax) kmax=k; }
+  const ci=componentInfo();
+  return {N, E:edges.length/2, iso, kmax,
+          r:assortCoef(), hier:hierarchyF(), tau:tauSpread(),
+          comp:ci.n, big:ci.big,
+          surv:(G.mode==='modular'&&modBigMembers)?groupLinkSurvival():null};
+}
+function statRow(name,val,ex){ return '<div class="row"><div class="nm">'+name+
+  '</div><div class="vl">'+val+'</div><div class="ex">'+ex+'</div></div>'; }
+function updateNetStats(){
+  if(HEADLESS) return;
+  const el=$('netStatLines'); if(!el) return;
+  const m=measureNetwork();
+  if(!m){ el.innerHTML='no network yet'; return; }
+  const H=[];
+  H.push(statRow('People and links', m.N+' &middot; '+(m.E|0),
+    '\u27e8k\u27e9 = '+meanDeg.toFixed(1)+' contacts each, the busiest has '+m.kmax+
+    (m.iso?', and '+m.iso+' '+(m.iso===1?'has':'have')+' none at all':'')+
+    '. For spreading the number that counts is \u27e8k(k\u22121)\u27e9/\u27e8k\u27e9 = '+
+    netExcess.toFixed(1)+', the contacts of the person you meet.'));
+  const linked=m.comp-m.iso;
+  H.push(statRow('All in one piece?',
+    linked===1 ? 'yes' : linked+' pieces',
+    linked===1 ? 'every two people who have contacts are joined by some chain of them'
+      : 'the largest holds '+m.big+' of the '+m.N+'; a disease starting outside it can never reach in'));
+  H.push(statRow('Degree assortativity r',
+    (m.r>=0?'+':'')+m.r.toFixed(3),
+    'Newman, <a href="https://doi.org/10.1103/PhysRevLett.89.208701" target="_blank" '+
+    'rel="noopener" style="color:var(--acc)">PRL <b>89</b>, 208701 (2002)</a>. '+
+    'Do busy people sit beside busy people? +1 yes, 0 no pattern at all, \u22121 the opposite. '+
+    'It reads one link at a time.'));
+  H.push(statRow('Hierarchy \u2131',
+    m.hier? m.hier.F.toFixed(3) : 'n/a',
+    'Trusina <i>et al.</i>, <a href="https://doi.org/10.1103/PhysRevLett.92.178702" '+
+    'target="_blank" rel="noopener" style="color:var(--acc)">PRL <b>92</b>, 178702 (2004)</a>. '+
+    'The share of pairs whose shortest route climbs in degree and then descends \u2014 up a '+
+    'chain of command and down the other branch.'+
+    (m.hier? ' Shortcuts 𝒮 = '+m.hier.S.toFixed(2)+', no such route at all 𝒰 = '+
+      m.hier.U.toFixed(2)+(m.hier.sampled?' (from a sample of starting points)':'')+'.' : '')+
+    ' Unlike r it reads whole routes, so it sees what r cannot.'));
+  const t=m.tau;
+  H.push(statRow('Realised contact time \u03c4',
+    t? t.tlo.toFixed(2)+' at k='+t.klo+' \u2192 '+t.thi.toFixed(2)+' at k='+t.khi : 'n/a',
+    'what the weights actually deliver, from the quietest degree to the busiest. '+
+    'At \u03b1 = 1 the rule asks for 1 everywhere; it only comes out flat where the degrees '+
+    'at the two ends of a link are uncorrelated.'));
+  H.push(statRow('Wiring',
+    rewireMode==='none' ? 'as generated'
+      : (rewireMode==='assort'?'assortative':'random \u03b7'),
+    rewireMode==='none'
+      ? 'exactly what the generator built'
+      : 'double-edge swaps: who is wired to whom has moved, every single degree has not'));
+  if(m.surv!=null)
+    H.push(statRow('Group links left', (100*m.surv).toFixed(0)+' %',
+      'of the links the generator put inside its households and workplaces. '+
+      'Rewiring takes the clusters apart; this says how much of them is still standing.'));
+  el.innerHTML=H.join('');
+}
+
 // .png / sq for the two histograms: the same picture on white, big enough to keep
 function buildHistCanvas(kind,W,H){
   const c=document.createElement('canvas'); c.width=W; c.height=H;
-  const lg = histScale[kind]==='log';
+  const s=histScale[kind], lx=s==='loglog', ly=s!=='lin', cum=histCum[kind];
   drawXY(c.getContext('2d'),W,H,W/640,TH_LIGHT,
     kind==='deg'?degSeries():grpSeries(),
     kind==='deg'?'k = number of contacts':'members in the group',
-    kind==='deg'?'people':'groups', lg,lg,'nothing to show',
-    kind==='deg'?'Degree distribution':'Group sizes');
+    kind==='deg'?(cum?'people with k or more':'people')
+                :(cum?'groups that big or bigger':'groups'), lx,ly,'nothing to show',
+    (kind==='deg'?'Degree distribution':'Group sizes')+(cum?' (cumulative)':''));
   return c;
 }
 function exportHist(kind,square){
@@ -2749,13 +3231,14 @@ function exportNetwork(){ dlURL(networkDataURL(),'network.png'); }
 // whatever zoom the user has set, rendered once, and then put back.
 function exportSquare(S){
   S=S||1200;
-  const zoom = camDist/(fitDist(usableAspect())||1);   // the user's own zoom
   const oldDist=camDist, oldAspect=camera.aspect, oldPR=renderer.getPixelRatio();
   const cv=renderer.domElement, cssW=cv.style.width, cssH=cv.style.height;
   renderer.setPixelRatio(1);
   renderer.setSize(S,S,false);
   camera.aspect=1; camera.updateProjectionMatrix();
-  camDist=fitDist(1)*zoom;
+  // the zoom now sits in the field of view, so frame the square at the lens in
+  // force and then back off by the zoom, which fills the frame the same way
+  camDist=fitDist(1,camera.fov)/Math.max(0.05,viewZoom);
   placeCamera(0);                                      // centred: nothing covers it
   renderer.render(scene,camera);
   const url=cv.toDataURL('image/png');
@@ -2906,7 +3389,7 @@ function setCtView(on){ ctView=on;
   framed=false;                                   // let the camera re-fit: τ changes the sizes
   $('info').textContent = on
     ? 'link thickness = w · node size = τ'
-    : 'drag = orbit · scroll = zoom · click a node = infect';
+    : 'drag = orbit · scroll or two fingers = zoom · click a node = infect';
   updateMatrices(); refreshAllLinks(); }
 function setMenMode(on){ menMode=on; applyMenMode(); updateMatrices(); }
 function setAbout(on){ $('about').classList.toggle('hidden',!on);
@@ -3050,7 +3533,7 @@ function applyPreset(p){
 function wireUI(){
   $('dt').max=dtValues.length-1; $('het').max=hetValues.length-1;
   bindSlider('N','vN',v=>v,v=>G.N=parseInt(v));
-  bindSlider('rot','vrot',v=>(v/100).toFixed(2),v=>G.rotSpeed=v/100);
+  bindSlider('rot','vrot',v=>(v/100).toFixed(2),v=>setRotSpeed(v/100));
   bindSlider('repk','vrepk',v=>(+v).toFixed(1),v=>{G.repK=v; reheat();});
   bindSlider('S','vS',v=>v,v=>{G.S=parseInt(v); updateBetaOut();});
   bindSlider('B','vB',v=>v,v=>{G.B=parseInt(v); updateBetaOut();});
@@ -3099,14 +3582,27 @@ function wireUI(){
   $('bg').onclick=()=>applyBg(bgIndex+1);
   $('bgBtn').onclick=()=>applyBg(bgIndex+1);
   bindSlider('rwm','vrwm',v=>'×'+v,v=>{ rewireMult=parseInt(v); updateRwTries(); });
+  // the view card in the upper right
+  const vc=$('viewcard');
+  $('viewBtn').onclick=()=>vc.classList.toggle('hidden');
+  $('zoomR').addEventListener('input',e=>setViewZoom(parseFloat(e.target.value)));
+  $('distR').addEventListener('input',e=>setViewDist(parseFloat(e.target.value)));
+  $('rot2').addEventListener('input',e=>setRotSpeed(parseFloat(e.target.value)/100));
+  $('lazR').addEventListener('input',e=>setLight(parseFloat(e.target.value),null));
+  $('lelR').addEventListener('input',e=>setLight(null,parseFloat(e.target.value)));
+  $('viewReset').onclick=()=>{ setViewZoom(1); setViewDist(1); setRotSpeed(0.04);
+    setLight(40,45); camTheta=0.6; camPhi=1.05; };
+  setViewZoom(1); setViewDist(1); setLight(G.lightAz,G.lightEl);
   $('rwNone').onclick=()=>runRewire('none');
   $('rwAssort').onclick=()=>runRewire('assort');
   $('rwEta').onclick=()=>runRewire('eta');
   $('sqBtn').onclick=()=>exportSquare();
-  $('degScale').onclick=()=>{ histScale.deg=histScale.deg==='log'?'lin':'log';
+  $('degScale').onclick=()=>{ histScale.deg=nextScale(histScale.deg);
     syncScaleBtns(); drawDeg(); };
-  $('grpScale').onclick=()=>{ histScale.grp=histScale.grp==='log'?'lin':'log';
+  $('grpScale').onclick=()=>{ histScale.grp=nextScale(histScale.grp);
     syncScaleBtns(); drawGrp(); };
+  $('degCum').onclick=()=>{ histCum.deg=!histCum.deg; syncScaleBtns(); drawDeg(); };
+  $('grpCum').onclick=()=>{ histCum.grp=!histCum.grp; syncScaleBtns(); drawGrp(); };
   $('degPng').onclick=()=>exportHist('deg',false);
   $('degSq').onclick=()=>exportHist('deg',true);
   $('grpPng').onclick=()=>exportHist('grp',false);
@@ -3125,6 +3621,7 @@ function wireUI(){
       if(!any) seedTop(); } };
   $('play').onclick=toggleRun;
   $('pauseBtn').onclick=toggleRun;
+  $('pauseTop').onclick=toggleRun;
   $('seed').onclick=()=>seedRandom(1);
   $('reset').onclick=()=>resetDisease();
   updateImpVisibility(); updatePanels();
