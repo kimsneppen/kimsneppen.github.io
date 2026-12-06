@@ -36,6 +36,8 @@
   button.on{background:var(--acc);color:#06122c;border-color:var(--acc);font-weight:600}
   button.go{background:#1d3a26;border-color:#2f6b43}
   button.go:hover{border-color:var(--R)}
+  button .bsub{display:block;font-size:9px;font-weight:400;opacity:.72;margin-top:1px;
+    letter-spacing:0}
   .hidden{display:none}
   .twocol{display:flex;gap:10px}
   .twocol>div{flex:1}
@@ -524,7 +526,13 @@
   <b>scale-free</b> network &mdash; one where a few people have enormously many contacts
   &mdash; there is <i>no</i> threshold. However feeble the disease, it spreads, because
   the hubs catch it and hand it to everybody. That is why &ldquo;super-spreaders&rdquo;
-  became famous.</p>
+  became famous. The result is Pastor-Satorras and Vespignani,
+  &ldquo;Epidemic spreading in scale-free networks&rdquo;,
+  <a href="https://doi.org/10.1103/PhysRevLett.86.3200" target="_blank" rel="noopener"
+     style="color:var(--acc)">Phys. Rev. Lett. <b>86</b>, 3200 (2001)</a>, and it is
+  reference [1] of the paper this applet belongs to &mdash; which is no accident, because
+  the paper is an argument with it. Not that the mathematics is wrong. It is not. The
+  question is whether its one quiet assumption, coming next, is true of real people.</p>
 
   <p>But look at what that calculation quietly assumes: that a hub with 100 contacts
   has 100 times the contact time of somebody with one. In other words
@@ -651,18 +659,125 @@
   <p>Might. That is a guess, not a theorem, so the applet measures it rather than claiming
   it. Beside the buttons it prints Newman&rsquo;s degree assortativity r, before and after:
   +1 means like sits with like, &minus;1 means opposites attract, 0 means no pattern at
-  all.</p>
+  all. It is simply the ordinary correlation coefficient you would compute between the two
+  degrees at the ends of a link, taken over every link in the town, and it is defined in
+  Newman, &ldquo;Assortative mixing in networks&rdquo;,
+  <a href="https://doi.org/10.1103/PhysRevLett.89.208701" target="_blank" rel="noopener"
+     style="color:var(--acc)">Phys. Rev. Lett. <b>89</b>, 208701 (2002)</a>.</p>
+
+  <p>The swap itself is not new either. Taking two links, cutting them and re-tying them
+  the other way about, so that nobody gains or loses a contact, is the randomisation of
+  Maslov and Sneppen, &ldquo;Specificity and stability in topology of protein
+  networks&rdquo;,
+  <a href="https://doi.org/10.1126/science.1065103" target="_blank" rel="noopener"
+     style="color:var(--acc)">Science <b>296</b>, 910 (2002)</a>. They needed a fair
+  comparison: is some pattern in a real network actually interesting, or is it merely
+  what any network with those degrees would look like? To answer that you need a random
+  network with <i>exactly</i> the degrees of the real one, and swapping is how you get it.
+  Every scale-free network in this applet that has been rewired is a Maslov&ndash;Sneppen
+  randomisation; the two buttons here only add a preference on top of it, instead of
+  accepting every swap.</p>
+
+  <p>Steering a network this way &mdash; holding every degree fixed and swapping link ends
+  until the degree correlations come out where you want them &mdash; is not something
+  invented for this applet. It is the method of Axelsen, Bernhardsson, Rosvall, Sneppen and
+  Trusina, &ldquo;Degree landscapes in scale-free networks&rdquo;,
+  <a href="https://doi.org/10.1103/PhysRevE.74.036119" target="_blank" rel="noopener"
+     style="color:var(--acc)">Phys. Rev. E <b>74</b>, 036119 (2006)</a>, which asks what a
+  scale-free network can be made to look like once its degrees are fixed. And there really
+  are limits &mdash; which is why the assortative button, so effective on the other two
+  networks, can hardly move the power-law one, as the numbers below show.</p>
 
   <p>Here is what actually happens, on 600 people. On the <b>modular</b> network the
-  &eta; recipe takes r from <b>+0.76 to &minus;0.02</b> &mdash; that is, it wipes the
+  &eta; recipe takes r from about <b>+0.7 to &minus;0.02</b> &mdash; that is, it wipes the
   built-in assortativity out and leaves essentially nothing, rather than turning it round.
   On <b>Erd&#337;s&ndash;R&eacute;nyi</b>, which starts at r = 0 anyway, it does nothing
-  worth the name (&minus;0.02 to +0.02). Only on a <b>power-law</b> network does it go
-  properly negative, <b>&minus;0.07 to &minus;0.26</b> &mdash; and that is the one case
-  with hubs for the argument above to bite on, so the guess was right exactly where the
-  reasoning said it should be, and nowhere else. The assortative button is far blunter and
-  far stronger: +0.98 on the modular network, +0.97 on the ER one, +0.42 on the power-law
-  one, where the hubs simply run out of other hubs to sit beside.</p>
+  worth the name (&minus;0.01 to &minus;0.06). Only on a <b>power-law</b> network does it
+  go properly negative, from about <b>&minus;0.15 to &minus;0.3</b> &mdash; and that is the
+  one case with hubs for the argument above to bite on, so the guess was right exactly
+  where the reasoning said it should be, and nowhere else.</p>
+
+  <p>The assortative button is far blunter and, on two of the three, far stronger: it
+  drives r to <b>+0.97</b> on the modular network and <b>+0.97</b> on the ER one. On the
+  power-law network it can barely drag r up to zero at all &mdash; from about &minus;0.2
+  to somewhere between &minus;0.1 and +0.1, depending on the draw. That is not the sweep
+  giving up. A power-law town has a handful of enormous people and a crowd of tiny ones,
+  and a hub cannot be wired to more hubs than the town contains, so most of its hundred-odd
+  links have nowhere to go but down to the small fry. The network is disassortative because
+  of its own shape, and no amount of swapping can argue with that. Run the numbers for
+  yourself: the figures above move a little from one draw to the next, which is the point
+  of printing them rather than asserting them.</p>
+
+  <h4>A second number: hierarchy &#8497;</h4>
+
+  <p>r is a little crude. It is one number squeezed out of the two ends of each link, so
+  it cannot see further than a single step. Two networks can have the same r and be built
+  quite differently. So the applet prints a second number beside it.</p>
+
+  <p>Think of a large company. You want to get a message to somebody three departments
+  away whom you have never met. You hand it to your boss. She hands it to hers. Up it
+  goes, until it reaches somebody senior enough to know both sides &mdash; and then it
+  comes back down the other branch to its destination. Up, then down. Never down and then
+  up again, because that would mean going back out to the shop floor to find your way.</p>
+
+  <p>Now read a person&rsquo;s number of contacts as their rank in such a company, and call
+  a route through the network <b>hierarchical</b> if it has that shape: every step of the
+  first half to somebody at least as well connected, every step of the second half to
+  somebody no better connected. Either half is allowed to be empty.</p>
+
+  <p>For every pair of people there are now two lengths worth knowing: the length of the
+  shortest route, and the length of the shortest <i>hierarchical</i> route. Three things
+  can happen:</p>
+
+  <ul>
+    <li>They are equal &mdash; the quickest way really is up-then-down. These pairs are
+      counted in <b>&#8497;</b>.</li>
+    <li>A hierarchical route exists but is longer &mdash; somebody knows somebody, and the
+      shortcut cuts the chain of command. That fraction is <b>&#119826;</b>.</li>
+    <li>There is no up-then-down route at all. That is <b>&#119828;</b>.</li>
+  </ul>
+
+  <p>&#8497; is the one reported, and it is the hierarchy measure of Trusina, Maslov,
+  Minnhagen and Sneppen, &ldquo;Hierarchy measures in complex networks&rdquo;,
+  <a href="https://doi.org/10.1103/PhysRevLett.92.178702" target="_blank" rel="noopener"
+     style="color:var(--acc)">Phys. Rev. Lett. <b>92</b>, 178702 (2004)</a>. On a town of
+  600 it costs a few hundredths of a second, so you get it for nothing every time you
+  press one of the three buttons.</p>
+
+  <p>Watch what it does. As generated, &#8497; is about <b>0.67</b> on the modular
+  network, <b>0.64</b> on Erd&#337;s&ndash;R&eacute;nyi and <b>0.87</b> on the power-law
+  one &mdash; the last is high because a network with real hubs is a chain of command
+  almost by construction: whatever you want to reach, the way there is up through a hub
+  and down again.</p>
+
+  <p>Press <b>Assortative</b> and all three jump to between <b>0.95 and 1.00</b>. That is
+  almost obvious once you see it: if like sits with like, the degree can only drift slowly
+  as you walk, so very nearly any route is already up-then-down. Press <b>Random &eta;</b>
+  and they fall &mdash; to about <b>0.30</b> on the modular network and <b>0.18</b> on the
+  Erd&#337;s&ndash;R&eacute;nyi one. The reason is in the &#119828; figure printed beside
+  it, which climbs to roughly 0.25 and 0.70: for most pairs there is now no chain of
+  command at all. The degrees rise and fall along every route like a saw. (On the
+  power-law network the &eta; result jumps about a great deal from one network to the
+  next, anywhere from 0.4 to 0.9 &mdash; press Reset a few times and watch it. Its hubs
+  are few enough that where they land matters.)</p>
+
+  <p>Here is the part worth stopping at, and Erd&#337;s&ndash;R&eacute;nyi makes it
+  cleanest. Before the &eta; sweep, r is about &minus;0.01. After it, r is about
+  &minus;0.06. Zero, and then zero again. If r were all you had you would conclude that
+  nothing whatever had happened. But &#8497; has gone from <b>0.64 to 0.18</b>, and seven
+  pairs in ten no longer have any hierarchical route between them at all. The network has
+  been turned inside out and r cannot see it, because r reads one link at a time, while
+  &#8497; reads whole routes across the town. That is exactly why the second number is
+  worth having, and it is the argument the hierarchy paper makes: a network has structure
+  beyond its degrees, and beyond the correlation between the degrees of neighbours.</p>
+
+  <p class="q">One honest note. On a town of more than 400 people the applet works &#8497;
+  out from a spread-out sample of starting points rather than from every one of them, and
+  says &ldquo;sampled&rdquo; when it does. The figure moves in the third decimal place
+  between samples, which is far finer than anything you will be reading it for. The paper
+  itself reports, for instance, that the real yeast protein network has &#8497; = 0.33
+  while its randomised counterpart has 0.88 &mdash; a network whose hubs sit around the
+  edge rather than at the centre.</p>
 
   <p>Now watch the line underneath, the realised &tau;. At &alpha; = 1 every single person
   is supposed to end up with &tau; = 1. On the modular network they do not: it runs from
@@ -987,13 +1102,30 @@
     <div class="btns">
       <button id="rwNone" class="on">As generated</button>
       <button id="rwAssort">Assortative</button>
-      <button id="rwEta">Random η</button>
+      <button id="rwEta">Random η<span class="bsub">(disassortative)</span></button>
     </div>
     <div class="sub" style="margin:7px 0 0;font-size:10px">
       assortative: minimise Σ|k(i) − k(j)| over linked pairs ·
       random η: give everyone a number η ∈ [0,1], drawn fresh, and minimise
       Σ|η(i) − η(j)|. The second is Kim's recipe; whether it makes the
       <i>degrees</i> disassortative is measured below, not assumed.
+    </div>
+    <div class="sub" style="margin:7px 0 0;font-size:10px;line-height:1.55">
+      The swap that holds every degree fixed is the randomisation of Maslov &amp; Sneppen,
+      <a href="https://doi.org/10.1126/science.1065103" target="_blank" rel="noopener"
+         style="color:var(--acc)">Science <b>296</b>, 910 (2002)</a>.
+      Steering degree correlations by double-edge swaps follows Axelsen <i>et al.</i>,
+      “Degree landscapes in scale-free networks”,
+      <a href="https://doi.org/10.1103/PhysRevE.74.036119" target="_blank" rel="noopener"
+         style="color:var(--acc)">Phys. Rev. E <b>74</b>, 036119 (2006)</a>.
+      The r reported below is Newman's degree assortativity coefficient,
+      <a href="https://doi.org/10.1103/PhysRevLett.89.208701" target="_blank" rel="noopener"
+         style="color:var(--acc)">Phys. Rev. Lett. <b>89</b>, 208701 (2002)</a>, and the
+      hierarchy ℱ beside it is that of Trusina <i>et al.</i>,
+      <a href="https://doi.org/10.1103/PhysRevLett.92.178702" target="_blank" rel="noopener"
+         style="color:var(--acc)">Phys. Rev. Lett. <b>92</b>, 178702 (2004)</a>: the share
+      of pairs whose shortest route climbs in degree and then descends, as a message goes
+      up a chain of command and down again.
     </div>
     <div class="sub" style="margin:7px 0 0;font-size:10px;
          border-left:2px solid var(--E);padding-left:6px">
@@ -1326,7 +1458,10 @@ function rebuildFromEdges(keepHet){
     if(etype[m]){ adjHome[a].push(b); adjHome[b].push(a); }
     else { adjBig[a].push(b); adjBig[b].push(a); } }
   deg=new Float32Array(N); let s1=0,s2=0,sInv=0;
-  for(let i=0;i<N;i++){ const k=adj[i].length; deg[i]=k||1;
+  // deg is the plain number of contacts, zero included.  An isolated person is a
+  // real person; the few places that divide by k skip them rather than pretending
+  // they have one contact, so Σ deg = 2E exactly and the histogram is honest.
+  for(let i=0;i<N;i++){ const k=adj[i].length; deg[i]=k;
     s1+=k; s2+=k*(k-1); sInv+= k>0?1/k:0; }
   meanDeg=s1/N||1; netExcess=(s2/N)/meanDeg||1; netInvK=sInv/N||1;
 
@@ -1373,6 +1508,81 @@ function assortCoef(){
   const a=sjk/E, b=(ssum/E)*(ssum/E), c=ssq/E;
   return (c-b)!==0 ? (a-b)/(c-b) : 0;
 }
+
+// ------------------------------------------------------------------
+//  The hierarchy measure ℱ of Trusina, Maslov, Minnhagen and Sneppen,
+//  Phys. Rev. Lett. 92, 178702 (2004).
+//
+//  Read a person's degree as their rank. A path is *hierarchical* when it first
+//  climbs — every step to somebody at least as well connected — and then
+//  descends — every step to somebody no better connected. Either half may be
+//  empty. It is the route a request takes through a chain of command: up to the
+//  first common boss, then down to whoever is meant to act on it.
+//
+//  For every pair the applet works out two lengths: the shortest path, and the
+//  shortest *hierarchical* path. Three things can happen, and they are the
+//  paper's ℱ, 𝒮 and 𝒰:
+//    ℱ  the two are equal — the shortest path is itself hierarchical;
+//    𝒮  the hierarchical one is longer — a shortcut cuts the chain of command;
+//    𝒰  there is no hierarchical path at all.
+//  ℱ is the number reported. Pairs in different pieces of the network are left
+//  out, since neither length exists for them.
+function hierarchyF(){
+  const N=nodes.length; if(!N||!adj||adj.length!==N) return null;
+  // Every source on a small town; on a big one a spread-out sample, which is
+  // an estimate and is marked as one.
+  const MAXSRC=400;
+  const stride=Math.max(1,Math.ceil(N/MAXSRC));
+  const d=new Int32Array(N);            // plain shortest path
+  const hd=new Int32Array(2*N);         // (node, phase) — 0 climbing, 1 descending
+  const q=new Int32Array(N);
+  // a deque for the 0–1 BFS: switching from climbing to descending costs nothing
+  const CAP=8*(N+edges.length)+64;
+  const dq=new Int32Array(CAP);
+  let F=0,S=0,U=0,pairs=0,used=0;
+  for(let s=0;s<N;s+=stride){
+    used++;
+    // --- plain BFS ---
+    d.fill(-1); d[s]=0; let qh=0,qt=0; q[qt++]=s;
+    while(qh<qt){ const v=q[qh++], a=adj[v];
+      for(let p=0;p<a.length;p++){ const w=a[p];
+        if(d[w]<0){ d[w]=d[v]+1; q[qt++]=w; } } }
+    // --- shortest hierarchical path, as a 0–1 BFS over (node, phase) ---
+    hd.fill(-1);
+    let head=CAP>>1, tail=CAP>>1;
+    hd[2*s]=0; dq[tail++]=2*s;
+    while(head<tail){
+      const st=dq[head++], v=st>>1, ph=st&1, dv=hd[st];
+      if(ph===0){
+        // stop climbing here and start down: the same node, no step taken
+        const sw=2*v+1;
+        if(hd[sw]<0){ hd[sw]=dv; if(head>0) dq[--head]=sw; else dq[tail++]=sw; }
+        const a=adj[v];
+        for(let p=0;p<a.length;p++){ const w=a[p];
+          if(deg[w]>=deg[v] && hd[2*w]<0){ hd[2*w]=dv+1;
+            if(tail<CAP) dq[tail++]=2*w; } }
+      }else{
+        const a=adj[v];
+        for(let p=0;p<a.length;p++){ const w=a[p];
+          if(deg[w]<=deg[v] && hd[2*w+1]<0){ hd[2*w+1]=dv+1;
+            if(tail<CAP) dq[tail++]=2*w+1; } }
+      }
+    }
+    for(let j=0;j<N;j++){
+      if(j===s||d[j]<0) continue;       // itself, or a different piece
+      pairs++;
+      const a=hd[2*j], b=hd[2*j+1];
+      let hj=-1;
+      if(a>=0) hj=a;
+      if(b>=0&&(hj<0||b<hj)) hj=b;
+      if(hj<0) U++; else if(hj===d[j]) F++; else S++;
+    }
+  }
+  if(!pairs) return null;
+  return {F:F/pairs, S:S/pairs, U:U/pairs, pairs, sources:used,
+          sampled:stride>1};
+}
+
 // The realised total contact time at the smallest and at the largest degree.
 // w_kj hands a node the τ_k that was asked for only where neighbour degrees are
 // uncorrelated, so this pair is a direct read-out of that caveat.
@@ -1380,6 +1590,7 @@ function tauSpread(){
   if(!tauN||!deg) return null;
   const by=new Map();
   for(let i=0;i<tauN.length;i++){ const k=deg[i]|0;
+    if(k<1) continue;                       // no links, no contact time to report
     const e=by.get(k)||[0,0]; e[0]+=tauN[i]; e[1]++; by.set(k,e); }
   const ks=[...by.keys()].filter(k=>by.get(k)[1]>=3).sort((x,y)=>x-y);
   if(ks.length<2) return null;
@@ -1459,7 +1670,7 @@ function runRewire(mode,onDone){
   // are the same network seen two ways
   if(rewireMode!=='none'&&edges0){ edges=edges0.slice(); rewireMode='none'; rewireNote='';
     rebuildFromEdges(true); }
-  const before={r:assortCoef(), tau:tauSpread(), comp:componentCount()};
+  const before={r:assortCoef(), tau:tauSpread(), comp:componentCount(), hier:hierarchyF()};
   if(mode==='none'){ reportRewire(before,0,0); onDone&&onDone(); return; }
   if(mode==='eta'){ etaVal=new Float64Array(nodes.length);
     for(let i=0;i<etaVal.length;i++) etaVal[i]=Math.random(); }
@@ -1493,16 +1704,21 @@ function runRewire(mode,onDone){
 }
 function reportRewire(before,taken,ms){
   if(HEADLESS) return;
-  const after={r:assortCoef(), tau:tauSpread(), comp:componentCount()};
+  const after={r:assortCoef(), tau:tauSpread(), comp:componentCount(), hier:hierarchyF()};
   const t=x=>x? x.tlo.toFixed(2)+' at k='+x.klo+' → '+x.thi.toFixed(2)+' at k='+x.khi : 'n/a';
+  const hf=x=>x? x.F.toFixed(3) : 'n/a';
   $('rwOut').innerHTML=
     'degree assortativity r: <b>'+before.r.toFixed(3)+'</b> → <b>'+after.r.toFixed(3)+'</b>'+
     (taken?' &nbsp;('+taken+' swaps of '+rewireAttempts()+' tries, '+Math.round(ms)+' ms)':'')+'<br>'+
+    'hierarchy ℱ: <b>'+hf(before.hier)+'</b> → <b>'+hf(after.hier)+'</b>'+
+    (after.hier? ' &nbsp;<span style="opacity:.7">(shortcuts 𝒮 '+after.hier.S.toFixed(2)+
+      ', none 𝒰 '+after.hier.U.toFixed(2)+(after.hier.sampled?', sampled':'')+')</span>':'')+'<br>'+
     'realised τ: '+t(before.tau)+' &nbsp;→&nbsp; '+t(after.tau)+'<br>'+
     'pieces: '+before.comp+' → <b>'+after.comp+'</b>'+
     (after.comp===1?' (connected)':' (it already came in pieces; no swap added one)');
   const on = rewireMode==='none'?'rwNone':rewireMode==='assort'?'rwAssort':'rwEta';
   ['rwNone','rwAssort','rwEta'].forEach(id=>$(id).classList.toggle('on',id===on));
+  updateNetAbout();          // the generator's story may no longer be true
 }
 
 // incident edges of every node, as a flat CSR list
@@ -1570,16 +1786,24 @@ function edgeT(b0,b,w){ const x=b0*b*w*G.Id/G.f; return x<=0?0:1-Math.pow(1+x,-G
 let clsOf=null, clsK=null, clsP=null, clsNu=null, nCls=0;
 function buildClasses(){
   const N=nodes.length; if(!N) return;
-  let kmin=1e9,kmax=1; for(let i=0;i<N;i++){ const k=deg[i]; if(k<kmin)kmin=k; if(k>kmax)kmax=k; }
-  const span=Math.log(kmax/kmin)||1, NB=64;
+  // k = 0 has no place on a logarithmic axis, so isolated people get a class of
+  // their own.  Its mean degree is 0, hence ν = 0, and no edge ever points at it,
+  // so it enters the next-generation matrix as a row and column of zeros — which
+  // is exactly right: somebody with no contacts infects nobody and catches nothing.
+  let kmin=1e9,kmax=1;
+  for(let i=0;i<N;i++){ const k=deg[i]; if(k>=1&&k<kmin)kmin=k; if(k>kmax)kmax=k; }
+  if(kmin>kmax) kmin=1;
+  const span=Math.log(kmax/kmin)||1, NB=64, ZERO=NB+1;
   clsOf=new Int32Array(N);
-  const cnt=new Float64Array(NB+1), ksum=new Float64Array(NB+1);
+  const cnt=new Float64Array(NB+2), ksum=new Float64Array(NB+2);
   for(let i=0;i<N;i++){
-    let c=Math.floor(Math.log(deg[i]/kmin)/span*NB); if(c<0)c=0; if(c>NB)c=NB;
+    let c;
+    if(deg[i]<1) c=ZERO;
+    else { c=Math.floor(Math.log(deg[i]/kmin)/span*NB); if(c<0)c=0; if(c>NB)c=NB; }
     clsOf[i]=c; cnt[c]++; ksum[c]+=deg[i];
   }
-  const map=new Int32Array(NB+1).fill(-1); const K=[],P=[];
-  for(let c=0;c<=NB;c++) if(cnt[c]>0){ map[c]=K.length; K.push(ksum[c]/cnt[c]); P.push(cnt[c]/N); }
+  const map=new Int32Array(NB+2).fill(-1); const K=[],P=[];
+  for(let c=0;c<=ZERO;c++) if(cnt[c]>0){ map[c]=K.length; K.push(ksum[c]/cnt[c]); P.push(cnt[c]/N); }
   for(let i=0;i<N;i++) clsOf[i]=map[clsOf[i]];
   nCls=K.length; clsK=Float64Array.from(K); clsP=Float64Array.from(P);
   let mk=0; for(let c=0;c<nCls;c++) mk+=clsP[c]*clsK[c];
@@ -1685,7 +1909,8 @@ function solveBeta0(){
 // the linear (small-β) reference:  R₀ ≈ β₀·τ_I·⟨(k−1)·τ_k²/k⟩ / ⟨τ⟩
 function R0linear(b0){
   const N=nodes.length; if(!N) return 0; let s=0;
-  for(let i=0;i<N;i++){ const k=deg[i]; s+=(k-1)*tauN[i]*tauN[i]/k; }
+  for(let i=0;i<N;i++){ const k=deg[i]; if(k<1) continue;   // nothing to pass on
+    s+=(k-1)*tauN[i]*tauN[i]/k; }
   return b0*G.Id*s/N;
 }
 
@@ -2603,6 +2828,18 @@ const NETABOUT={
           'in clumps instead of one at a time, which is how real life works. One side effect '+
           'is worth knowing: your contacts tend to have about as many contacts as you do, '+
           'because you are in the same groups.',
+  modPower:'The big groups are not all the same size here. Their sizes are drawn from ' +
+          'P(s) ∝ 1/(s+a)^γ, so there is no typical workplace at all: most groups are small, ' +
+          'a few are enormous, and the largest is usually many times the size of the average. ' +
+          'Since everyone inside a group is linked to everyone else, being in a group of ' +
+          'size s hands you s−1 contacts from that group alone — so the degree distribution ' +
+          'inherits the tail of the size distribution. These hubs are hubs because they are ' +
+          'standing in a crowd, not because they are popular. That has a sharp consequence: ' +
+          'the busiest people are busy on account of one and the same huge group, which ' +
+          'means they are all linked to each other, and the network comes out about as ' +
+          'assortative as a network can be. Lower γ, or raise the offset a, for bigger ' +
+          'crowds. The group-size plot below is drawn log–log for this reason — on those ' +
+          'axes a power law is a straight line.',
   er     :'The simplest network anyone ever thought of: every contact is drawn at random from '+
           'the whole town, with nobody preferred over anybody else. Almost everyone ends up '+
           'close to the average number of contacts, and hardly anyone has twice it. Nothing '+
@@ -2613,8 +2850,36 @@ const NETABOUT={
           'where the question about contact time bites hardest, because it decides whether '+
           'those few busy people really are super-spreaders.'
 };
+// Which description fits the network actually in front of you. Once the links have
+// been swapped about, the generator's story is no longer true — on the modular
+// network it is flatly false, since the groups are what the swapping takes apart.
+function netAboutText(){
+  if(rewireMode!=='none'){
+    const what = rewireMode==='assort'
+      ? 'Every link has been re-tied, over and over, to put busy people beside busy people. '
+      : 'Every link has been re-tied, over and over, by the random-η rule, which pulls ' +
+        'neighbours\u2019 degrees apart rather than together. ';
+    if(G.mode==='modular')
+      return what +
+        'The clusters are gone. Nobody is linked to everyone in their household and ' +
+        'everyone at work any more, so this is not a modular network, and the description ' +
+        'of one no longer applies. What has survived is every single person\u2019s number ' +
+        'of contacts, which double-edge swapping cannot change — so the degree histogram ' +
+        'below is untouched, while the group-size plot beside it now counts the pieces ' +
+        'that are left rather than the groups that were built.';
+    return what +
+      'Everybody keeps exactly the number of contacts the generator gave them, so the ' +
+      'degree histogram below has not moved. Only who is wired to whom has changed, and ' +
+      'with it the one thing the generator could not control: how the degree at one end ' +
+      'of a link relates to the degree at the other.';
+  }
+  if(G.mode==='modular' && G.dist==='power')
+    return NETABOUT.modular + ' ' + NETABOUT.modPower;
+  return NETABOUT[G.mode]||'';
+}
+function updateNetAbout(){ const el=$('netAbout'); if(el) el.textContent=netAboutText(); }
 function updatePanels(){
-  $('netAbout').textContent=NETABOUT[G.mode]||'';
+  updateNetAbout();
   $('mModular').classList.toggle('on',G.mode==='modular');
   $('mER').classList.toggle('on',G.mode==='er');
   $('mPL').classList.toggle('on',G.mode==='pl');
