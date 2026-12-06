@@ -21,8 +21,17 @@
      instead of being eaten by the browser's own page zoom */
   #view{display:block;width:100vw;height:100vh;touch-action:none}
   #panel{position:fixed;top:0;right:0;height:100%;width:var(--pw);z-index:4;
-    background:var(--panel);backdrop-filter:blur(8px);
+    background:var(--panel);backdrop-filter:blur(8px);transition:transform .22s;
     border-left:1px solid var(--line);overflow-y:auto;padding:14px 16px 40px}
+  /* a thumb-tab on the panel's edge. Everything else in the page is laid out
+     from --off, so setting that to nothing is all it takes to hand the window
+     over to the picture. */
+  #panelTab{position:fixed;top:50%;right:var(--off);transform:translateY(-50%);z-index:6;
+    width:17px;min-width:0;padding:16px 0;font-size:12px;line-height:1;
+    border-radius:7px 0 0 7px;border-right:none;
+    background:var(--panel);backdrop-filter:blur(6px);transition:right .22s}
+  body.nopanel{--off:0px}
+  body.nopanel #panel{transform:translateX(100%)}
   #panel h1{font-size:15px;margin:0 0 12px}
   #panel .sub{color:var(--mut);font-size:11px;margin-bottom:12px}
   .grp{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:12px}
@@ -85,7 +94,8 @@
   #viewcard h4{margin:12px 0 0;font-size:10px;text-transform:uppercase;letter-spacing:.5px;
     color:var(--acc);font-weight:600}
   #vaccard .btns button{font-size:11px;padding:6px 4px;min-width:0}
-  #vacBtn .lgn{display:none}
+  #vacBtn .lgn,#netCyc .lgn{display:none}
+  #viewctl>button{margin-bottom:4px}
   #vaccard input[type=range]:disabled{opacity:.4}
   /* the two cards are tall together; let each scroll rather than the corner grow */
   #viewctl{max-height:calc(100vh - 20px);overflow-y:auto;scrollbar-width:thin}
@@ -176,6 +186,7 @@
   #plotBar .grp{display:flex;gap:7px;align-items:center;white-space:nowrap}
   #plotBar .grp input[type=range]{width:130px;margin:0}
   #plotBar .grp b{color:var(--txt);font-weight:600;min-width:118px;display:inline-block}
+  #plotBar .grp b.narrow{min-width:74px}
   /* on a phone the control gives up the slider length and the fixed read-out
      width that keeps it from jiggling, rather than push the bar off the page */
   @media (max-width:820px){
@@ -209,6 +220,8 @@
     backdrop-filter:none;transition:transform .18s}
   #viewbar button.halfcirc.flip{transform:rotate(180deg)}
   #viewbar #pauseBtn{width:27px;padding:6px 0;text-align:center}
+  /* two arrowheads need a touch more room than one */
+  #viewbar #pauseBtn.fastclock{width:34px;letter-spacing:-1px}
   #menuBtn{position:fixed;top:10px;right:8px;z-index:6;display:none;
     flex:none;min-width:0;padding:6px 11px;font-size:13px;
     background:var(--panel);backdrop-filter:blur(6px)}
@@ -238,6 +251,7 @@
       transition:transform .22s ease;box-shadow:0 0 30px rgba(0,0,0,.55)}
     #panel.open{transform:none}
     #menuBtn{display:block}
+    #panelTab{display:none}
     #viewbar{left:8px;bottom:50px;flex-direction:row;flex-wrap:wrap;
       max-width:calc(100vw - 16px)}
     #topleft{top:8px;left:8px;max-width:calc(100vw - 62px)}
@@ -249,10 +263,12 @@
     .plotrow{flex-direction:column;margin-right:0;gap:0}
     .plotrow .plotbox canvas{height:300px}
     #netStats{margin-right:0}
-    #viewctl{top:8px;right:52px;max-height:calc(100vh - 16px)}
+    #viewctl{top:8px;right:52px;max-height:calc(100vh - 16px);
+      max-width:calc(100vw - 212px)}
     #viewcard,#vaccard{width:min(80vw,268px)}
-    #vacBtn .lgw{display:none}
-    #vacBtn .lgn{display:inline}
+    #vacBtn .lgw,#netCyc .lgw{display:none}
+    #vacBtn .lgn,#netCyc .lgn{display:inline}
+    #viewctl>button{padding:6px 7px;font-size:11px}
     #toPlots{left:50%}
     #info{display:none}
     /* while the controls are open over the view, the overlays would sit on top of them */
@@ -275,6 +291,8 @@
 </div>
 
 <div id="viewctl">
+  <button id="netCyc" title="the three networks in turn: households inside workplaces, Erdős–Rényi, power law"></button>
+  <button id="sizeCyc" title="how many people the town holds: 200, 600 or 3000"></button>
   <button id="vacBtn" title="give part of the town the jab before the disease ever starts">✚ <span class="lgw">vaccination</span><span class="lgn">vacc</span> ▾</button>
   <div id="vaccard">
     <label>Share of the town <span class="val" id="vvac" style="float:right">30 %</span></label>
@@ -363,6 +381,20 @@
   the spot. The <b>&#9881; view</b> button in the upper corner opens four more: how big the
   town is drawn, how far away the camera stands, how fast it all turns, and where the light
   comes from.</p>
+
+  <p>Three more buttons sit on that same top line, to the left of it. The first two are a
+  short way round to the panel: one walks through the three networks, the other through
+  towns of <b>200, 600 and 3000</b> people. The third,
+  <b>&#10010; vaccination</b>, opens a small card that takes a share of the town out of the
+  game before the disease ever starts. They are drawn light grey, they are put into R and
+  they stay there. You choose the share with the slider, and <i>who</i> gets it with three
+  buttons: nobody, people picked <b>at random</b>, or people found <b>by link</b> &mdash;
+  pick a link at random and take one of its two ends, which lands on the busy ones far more
+  often. Nothing about the disease changes, only how many people it can reach. There is a
+  section on it further down, with what the two rules are actually worth.</p>
+
+  <p>The thumb-tab halfway down the right edge folds the control panel away, so the town
+  gets the whole window; press it again to bring the panel back.</p>
 
   <p>When somebody passes the disease along a link, that link lights up red for a
   moment, then fades to orange. So the red threads you see are the disease actually
@@ -1342,8 +1374,9 @@
 
   <p><b>E duration</b> and <b>I duration</b> are the latent and infectious times in days.
   <b>Form factor f</b> says how tightly they cluster round those means, as described
-  above. <b>R&rarr;S waning</b> is how long immunity lasts; slide it past 500 and it
-  reads &infin;, meaning immunity for ever &mdash; then the outbreak runs once and stops.
+  above. <b>R&rarr;S waning</b> is how long immunity lasts, in days, and steps through a
+  short list: 25, 50, 75, 100, 150, 200, 300, 500 and then &infin;, immunity for ever
+  &mdash; at which point the outbreak runs once and stops.
   Below &infin;, the applet also imports a new case from outside every so often, so the
   disease never disappears for good, and <b>Import interval</b> sets how often.
   <b>R form factor</b> does for waning what f does for the infectious period.</p>
@@ -1445,14 +1478,20 @@
   colour is still the state, and a gold halo marks whoever started this outbreak. The
   right arm is the interesting part: it points straight at the person who infected him.
   Follow the arms back and you can trace the chain of infection. After immunity wanes
-  and he is infected again, the arm swings round to the new culprit.</p>
+  and he is infected again, the arm swings round to the new culprit. Press it a third time
+  for <b>big humans</b>, the same people drawn half again as tall, which is what you want
+  on a small screen or when you are tracing one arm in a crowd.</p>
 
   <p>Underneath those two sits a row of three small ones. The <b>circle</b>, half black and
   half white, swaps the background of the picture &mdash; the half on the left is the one
   you have at the moment. <b>&#11035; sq</b> saves a square picture of the town alone: no
-  panel, no text, no buttons. The <b>arrowhead</b> is the clock. Lit and pointing right
-  while time is running, two bars while it is stopped. It is the same switch as
-  &#9654; Start up in the panel, so whichever one you press they all change together.</p>
+  panel, no text, no buttons. The <b>arrowhead</b> is the clock, and it has three positions
+  rather than two. Two bars: stopped. One arrowhead: running at a tenth of the speed, but
+  only once two or more people are carrying the disease &mdash; so the first few jumps can
+  be watched one at a time and the rest of the wave is not a crawl. Two arrowheads: running
+  flat out. Press again and you are back to stopped. It is the same clock as
+  &#9654; Start and the same brake as <b>slow</b> up in the panel, so whichever one you
+  press they all change together.</p>
 
   <h4>The small print at the bottom right</h4>
 
@@ -1478,6 +1517,13 @@
   one wave being built, person by person. Long, and fifty waves line up as a row of blue
   spikes and you can see at a glance whether they are growing, shrinking or holding steady.
   The label gives the span in days; a run shorter than that simply shows all of itself.
+  <b class="ct">y range</b>, next to it, does the same job for the other axis of the
+  Exposed &amp; Infectious plot. At the left-hand end it says <b>auto</b> and the top of
+  the plot is worked out afresh every frame from the tallest thing in the window, which is
+  what it has always done; the rest of the notches pin the top to a share of the town, from
+  1 % up to all of it, and the label tells you how many people that is. Pinning it is what
+  you want when you are holding two runs against each other &mdash; with auto, a small wave
+  and a large one are both drawn to fill the panel and look the same size.
   (Nothing is thrown away as the window widens: when there are more days than there are
   pixels the applet draws every n<sup>th</sup> sample, so the picture stays quick however
   long the run has been.)</p>
@@ -1877,7 +1923,7 @@
 
 <div id="viewbar">
   <button id="ctBtn" title="switch between equal link thickness and thickness = contact time w (node size = total contact time τ)">≡ equal weight</button>
-  <button id="menBtn" title="switch between plain spheres and little humans; a human's right arm points at whoever infected him">● Nodes</button>
+  <button id="menBtn" title="plain spheres, little humans, or the same humans half again as tall; a human's right arm points at whoever infected him">● Nodes</button>
   <div class="vbrow">
     <button id="bgBtn" class="halfcirc" aria-label="background of the view"
       title="background of the view: the half on the left is the one you have"></button>
@@ -1887,6 +1933,8 @@
 </div>
 
 <div id="corner"></div>
+
+<button id="panelTab" title="fold the control panel away and give the picture the whole window">›</button>
 
 <div id="panel">
   <h1>Disease on Social Networks</h1>
@@ -2036,12 +2084,16 @@
       group-size plot at the bottom of the page.
     </div>
     <div class="sub" style="margin:7px 0 0;font-size:10px">
-      The sweep is counted in <b>links</b>: 10 · E · ln E attempts, E the number of
-      links in the network, so the three generators get very different sweeps.
+      The sweep is counted in <b>links</b>: mult · E · ln E attempts, E the number
+      of links in the network, so the three generators get very different sweeps. The
+      multiplier is set from the size of the town &mdash; &times;10 below 1000 people,
+      &times;30 up to 3000, &times;50 above that &mdash; because a bigger town needs more
+      passes over its own links, not merely more links to pass over. Move the slider and
+      you override it; build a town of a different size and it is set again.
     </div>
     </div></details>
     <label>Sweep length <span class="val" id="vrwm" style="float:right"></span></label>
-    <input type="range" id="rwm" min="1" max="40" step="1" value="10">
+    <input type="range" id="rwm" min="0" max="7" step="1" value="3">
     <div class="sub" id="rwTries" style="font-size:10px;margin-top:2px"></div>
     <div class="sub" id="rwOut" style="margin-top:7px;font-size:10.5px;line-height:1.55"></div>
   </div>
@@ -2109,7 +2161,7 @@
     <label>Form factor f (E,I gamma shape) <span class="val" id="vf" style="float:right"></span></label>
     <input type="range" id="f" min="1" max="10" step="1" value="4">
     <label>R→S waning duration <span class="val" id="vRd" style="float:right"></span></label>
-    <input type="range" id="Rd" min="50" max="550" step="50" value="100">
+    <input type="range" id="Rd" min="0" max="8" step="1" value="2">
     <label>R form factor k <span class="val" id="vkR" style="float:right"></span></label>
     <input type="range" id="kR" min="1" max="10" step="1" value="4">
     <div id="impGrp" class="hidden">
@@ -2154,6 +2206,9 @@
     <span class="grp" title="how much of the past the two time plots show: three notches shorter than the usual window, nine longer, and then the whole run since the last Reset. A run shorter than the window simply shows all of itself.">time shown
       <input type="range" id="twin" min="0" max="13" step="1" value="3">
       <b id="vtwin">default</b></span>
+    <span class="grp" title="the top of the Exposed &amp; Infectious plot. At the left-hand end it is worked out afresh every frame from the tallest thing in the window, which is what it has always done; move it along and the top is pinned to a fixed number of people, so two runs can be held against each other.">y range
+      <input type="range" id="eiy" min="0" max="9" step="1" value="0">
+      <b id="veiy" class="narrow">auto</b></span>
     <span>every plot carries the line <b>Asked R₀ · Mean R* · Realized R* (network, wiring;
       rule)</b> &mdash; what you asked for, what this network makes of it, what the epidemic
       is doing &mdash; and every plot saves as .png or as a square sq</span>
@@ -2315,7 +2370,7 @@ let G={N:600,mode:'modular',S:2,B:12,dist:'uniform',a:2,gamma:2.5,kdeg:6,
        rotSpeed:0.02, repK:0, lightAz:40, lightEl:45,
        rule:'alpha', alpha:1, partition:false, home:0.5, dt:0.2048, speed:60,
        calib:'deg',
-       R0:2.5, het:10, Ed:3, Id:5, f:4, Rd:100, Rinf:false, kR:4, importMult:1};
+       R0:2.5, het:10, Ed:3, Id:5, f:4, Rd:75, Rinf:false, kR:4, importMult:1};
 let nodes=[], adj=[], adjHome=[], adjBig=[], deg=[], edges=[], erest=[], etype=[];
 let meanDeg=1, netExcess=1, netInvK=1;
 // rcount is NOT the number of people somebody infected. It counts the links he
@@ -2405,11 +2460,37 @@ function updateCalibBtn(){ const b=$('calibBtn'); if(!b) return;
 function updateSeedBtn(){ const b=$('seedModeBtn'); if(!b) return;
   b.textContent='index case: '+(seedBusiest?'busiest':'random');
   b.classList.toggle('on', seedBusiest); }
+// How long immunity lasts, in days, with "for ever" on the end. A short list
+// beats a free slider here: the interesting differences are large ones, and a
+// named handful of them can be compared run against run.
+const RD_STEPS=[25,50,75,100,150,200,300,500,Infinity];
+const rdLabel=i=>{ const v=RD_STEPS[i|0]; return isFinite(v)?String(v):'∞'; };
 const SLOW_STEPS=[1,2,10];
 function slowLabel(){ return slowDiv===1?'slow: off':'slow: ÷'+slowDiv; }
 function setSlow(d){ slowDiv=d;
   for(const id of ['slow','slowTop']){ const b=$(id); if(!b) continue;
-    b.textContent=slowLabel(); b.classList.toggle('on', slowDiv>1); } }
+    b.textContent=slowLabel(); b.classList.toggle('on', slowDiv>1); }
+  updateClockBtn(); }
+// The little arrowhead in the corner has three positions rather than two:
+// stopped, running with the brake on, running flat out. The brake is the same
+// one the slow button sets — a tenth of the speed, and only once two or more
+// people are carrying the disease, so that the first jumps can be watched one
+// at a time and the rest of the wave is not a crawl.
+function updateClockBtn(){ if(HEADLESS) return;
+  const b=$('pauseBtn'); if(!b) return;
+  const slow = running && slowDiv>1;
+  b.textContent = !running ? '⏸' : (slow ? '▶' : '▶▶');
+  b.title = (!running ? 'stopped — press to run at a tenth speed'
+            : slow    ? 'running at a tenth speed once two or more are carrying it — press for full speed'
+                      : 'running at full speed — press to stop')
+          + ' · the same clock as ▶ Start in the panel';
+  b.classList.toggle('on',running);
+  b.classList.toggle('fastclock', running && !slow); }
+function cycleClock(){
+  if(!running){ setSlow(10); setRunning(true); }
+  else if(slowDiv>1) setSlow(1);
+  else setRunning(false);
+  updateClockBtn(); }
 function nextSlow(){ const i=SLOW_STEPS.indexOf(slowDiv);
   setSlow(SLOW_STEPS[(i+1)%SLOW_STEPS.length]); }
 // When the contact rule changes under a running simulation, every number the
@@ -2520,6 +2601,14 @@ function susBackdrop(ctx,b,R,yAt,bw){
   bandFill(ctx,b,R.x0,R.x1,yAt,R.y1);
   ctx.restore(); }
 const SUS_DIV=10;                 // the wash is S divided by this
+// The top of the Exposed & Infectious plot. Index 0 is the old behaviour, a
+// scale worked out from the data every frame; the rest are shares of the town,
+// so the same notch means the same thing whether there are 200 people or 3000.
+const EIY_FRAC=[null,0.01,0.02,0.05,0.1,0.2,0.35,0.5,0.75,1];
+let eiyIdx=0;
+function eiYMax(){ const f=EIY_FRAC[eiyIdx]; if(f==null) return 0;
+  const N=(state&&state.length)||600; return Math.max(1,Math.round(f*N)); }
+function eiYLabel(){ const m=eiYMax(); return m? m+' people' : 'auto'; }
 // two buttons drive the same clock: the one in the SEIR group and the one in
 // the lower-left row. Both are named for the state they are in.
 function setRunning(on){ running=!!on;
@@ -2527,13 +2616,10 @@ function setRunning(on){ running=!!on;
   $('play').classList.toggle('on',running);
   $('pauseTop').textContent = running?'⏸ Pause':'▶ Start';
   $('pauseTop').classList.toggle('on',running);
-  $('pauseBtn').textContent = running?'▶':'⏸';
-  $('pauseBtn').title = (running?'the clock is running':'the clock is stopped')+
-    ' — the same switch as ▶ Start in the panel';
-  $('pauseBtn').classList.toggle('on',running); }
+  updateClockBtn(); }
 let REST=8, nodeR=1, linkR=0.2;
 let ctView=false;        // contact-time view: node size = τ, link thickness = w
-let menMode=false;       // draw every node as a little person
+let menMode=0;           // 0 plain spheres · 1 little people · 2 the same, half again as tall
 let cooling=1, settled=false, framed=false;
 const XSTRETCH=1.3;
 const bgColors=[0x000000,0xffffff], bgNames=['Black','White']; let bgIndex=0;
@@ -2702,6 +2788,22 @@ let edges0=null;                 // the wiring the generator made
 let rewireMode='none';           // 'none' | 'assort' | 'eta'
 let etaVal=null;                 // one random number per node, for the η recipe
 let rewireMult=10;               // attempts = mult · E · ln E, E = number of links
+// A sweep that is enough for 600 people is not enough for 3000. Each swap moves
+// two links out of E, so the work needed to carry the whole network from one
+// kind of wiring to another grows faster than E does: a bigger town needs more
+// passes over its own links, not merely more links to pass over. The sweep is
+// therefore set from N when the town is built, and can still be lengthened by
+// hand — as far as 100 · E · ln E, which is a very long sweep indeed.
+const RWM_STEPS=[1,2,5,10,20,30,50,100];
+const autoMult=N=>(N<1000?10:(N<=3000?30:50));
+let rwmForN=-1;                  // the N the sweep length was last set from
+function setRewireMult(m){ rewireMult=m;
+  if(!HEADLESS){ const el=$('rwm'); if(el){ const i=RWM_STEPS.indexOf(m); if(i>=0) el.value=i; }
+    const v=$('vrwm'); if(v) v.textContent='×'+m; }
+  updateRwTries(); }
+// only when the town changes size, so a sweep set by hand survives a regenerate
+function syncRewireAuto(){ const N=G.N|0; if(N===rwmForN) return;
+  rwmForN=N; setRewireMult(autoMult(N)); }
 let rewireBusy=false;
 function rewireAttempts(){ const E=Math.max(2,(edges.length/2)|0);
   return Math.max(1, Math.round(rewireMult*E*Math.log(E))); }
@@ -3612,7 +3714,7 @@ function syncColors(){
 // ====================================================================
 function colorOf(i){ if(vacc&&vacc[i]) return colV;
   const v=state[i]; return v===INF?colI : v===EXP?colE : v===REC?colR : colS; }
-function manScale(i){ return nodeR*nodeScaleOf(i)*1.7; }
+function manScale(i){ return nodeR*nodeScaleOf(i)*1.7*(menMode===2?1.5:1); }
 /* the horizontal direction this person faces: towards whoever infected him */
 function manFacing(i,out){
   const src=srcOf?srcOf[i]:-2, n=nodes[i];
@@ -3687,9 +3789,9 @@ function updateMen(){
 function applyMenMode(){
   if(HEADLESS) return;
   if(balls) balls.visible=!menMode;
-  for(const m of [menTorso,menHead,menLegs,menArms,menHalo]) if(m) m.visible=menMode;
-  const b=$('menBtn'); b.classList.toggle('on',menMode);
-  b.textContent = menMode?'☻ Humans':'● Nodes';
+  for(const m of [menTorso,menHead,menLegs,menArms,menHalo]) if(m) m.visible=!!menMode;
+  const b=$('menBtn'); b.classList.toggle('on',!!menMode);
+  b.textContent = ['● Nodes','☻ Humans','☻ Big humans'][menMode] || '● Nodes';
   if(menMode) updateMen();
 }
 
@@ -3821,6 +3923,25 @@ function seedTop(){
 //  endless timer, so waning can never hand him back: Infinity minus dt is
 //  still Infinity, which is why simStep needs no new branch for him.
 // ====================================================================
+// The two little buttons left of the vaccination one. They are a short way
+// round to the Network group and the N slider in the panel, and they are kept
+// in step with them — whichever you touch, both read the same.
+const NET_CYC=['modular','er','pl'];
+const NET_NAME={modular:'modular', er:'Erdős–Rényi', pl:'power law'};
+const NET_SHORT={modular:'mod', er:'ER', pl:'PL'};
+const SIZE_CYC=[200,600,3000];
+function updateTopToggles(){ if(HEADLESS) return;
+  const b=$('netCyc');
+  if(b) b.innerHTML='<span class="lgw">'+(NET_NAME[G.mode]||G.mode)+'</span>'+
+                    '<span class="lgn">'+(NET_SHORT[G.mode]||G.mode)+'</span>';
+  const s=$('sizeCyc'); if(s) s.textContent='N '+(G.N|0); }
+function cycleNet(){ const i=NET_CYC.indexOf(G.mode);
+  setMode(NET_CYC[(i+1)%NET_CYC.length]); }
+function cycleSize(){ let i=SIZE_CYC.indexOf(G.N|0);
+  i = (i<0) ? 1 : (i+1)%SIZE_CYC.length;
+  G.N=SIZE_CYC[i];
+  $('N').value=G.N; $('vN').textContent=String(G.N);
+  updateTopToggles(); regen(); }
 function vacCount(){ const N=state?state.length:0;
   return (vacRule==='off')?0:Math.min(N,Math.round(vacFrac*N)); }
 function pickVaccinated(want){
@@ -3881,8 +4002,7 @@ function resetDisease(redrawVac){ if(state){ state.fill(SUS); timer.fill(0); rco
   clearDynamicLinks(); refreshAllLinks();
   recEvents=[]; recDots=[]; simTime=0; lastRstar=0; curRstar=0; rawRstar=0; rstarSeen=false;
   cumRsum=0; cumRn=0; cumPsum=0; cumPn=0; history=[]; ruleChangedAt=-1;
-  running=false;
-  $('play').textContent='▶ Start'; $('play').classList.remove('on'); refresh(); }
+  setRunning(false); refresh(); }
 
 function simStep(dt){
   const N=state.length;
@@ -4030,7 +4150,7 @@ function drawEIOn(ctx,W,H,P,TH,opts){
   const R=panelRect(W,H,P,true,opts);
   // 0 the exposed, 1 the infectious, 2 the susceptible pool behind them
   const B=histBands(win,bandCols(R),[{idx:1},{idx:2},{idx:0,mul:1/SUS_DIV}]);
-  const mx=Math.max(1,B[0].top,B[1].top)*1.08;
+  const mx=eiYMax() || Math.max(1,B[0].top,B[1].top)*1.08;
   const yAt=v=>R.y1-(v/mx)*(R.y1-R.y0);
   susBackdrop(ctx,B[2],R,yAt,opts.bw);
   drawAxes(ctx,P,R,t0,t1,mx,true,TH,LW);
@@ -5018,7 +5138,7 @@ function netAboutText(){
 }
 function updateNetAbout(){ const el=$('netAbout'); if(el) el.textContent=netAboutText(); }
 function updatePanels(){
-  updateNetAbout();
+  updateNetAbout(); updateTopToggles();
   $('mModular').classList.toggle('on',G.mode==='modular');
   $('mER').classList.toggle('on',G.mode==='er');
   $('mPL').classList.toggle('on',G.mode==='pl');
@@ -5028,7 +5148,7 @@ function updatePanels(){
   $('modPL').classList.toggle('hidden', !(G.mode==='modular'&&G.dist==='power'));
   syncPLsliders();
 }
-function regen(){ setRunning(false);
+function regen(){ setRunning(false); syncRewireAuto();
   buildNetwork(); updateBetaOut(); }
 function setMode(m){ G.mode=m; updatePanels(); regen(); }
 function setDist(d){ G.dist=d;
@@ -5047,7 +5167,7 @@ function setCtView(on){ ctView=on;
     ? 'link thickness = w · node size = τ'
     : 'drag = orbit · scroll or two fingers = zoom · click a node = infect';
   updateMatrices(); refreshAllLinks(); }
-function setMenMode(on){ menMode=on; applyMenMode(); updateMatrices(); }
+function setMenMode(m){ menMode=((m%3)+3)%3; applyMenMode(); updateMatrices(); }
 function setAbout(on){ $('about').classList.toggle('hidden',!on);
   $('aboutBtn').textContent = on?'What’s it about? ▴':'What’s it about? ▾';
   $('aboutBtn').classList.toggle('on',on);
@@ -5055,10 +5175,13 @@ function setAbout(on){ $('about').classList.toggle('hidden',!on);
 function setObShow(on){ obShow=on; const b=$('obBtn'); b.textContent='Outbreak arrows: '+(on?'on':'off'); b.classList.toggle('on',on);
   refreshAllLinks(); }
 function updateImpVisibility(){ $('impGrp').classList.toggle('hidden',G.Rinf); }
-function updateRwTries(){ const E=(edges.length/2)|0;
+function updateRwTries(){ if(HEADLESS||!$('rwTries')) return;
+  const E=(edges.length/2)|0, N=nodes.length||G.N, auto=autoMult(N);
   $('rwTries').innerHTML=rewireMult+' · E · ln E = <b>'+
     rewireAttempts().toLocaleString('en')+'</b> attempted swaps &nbsp;(E = '+
-    E.toLocaleString('en')+' <b>links</b>; '+(nodes.length||G.N)+' people)'; }
+    E.toLocaleString('en')+' <b>links</b>; '+N+' people'+
+    (rewireMult===auto? '; ×'+auto+' is what '+N+' people ask for'
+                      : '; ×'+auto+' is what '+N+' people ask for, you have set ×'+rewireMult)+')'; }
 function sig(v,n){ if(!isFinite(v)) return '∞'; if(v===0) return '0';
   const a=Math.abs(v); if(a>=1e4||a<1e-4) return v.toExponential(1).replace('e','e');
   return v.toPrecision(n||3).replace(/\.?0+$/,''); }
@@ -5199,7 +5322,7 @@ function applyPreset(p){
 
 function wireUI(){
   $('dt').max=dtValues.length-1; $('het').max=hetValues.length-1;
-  bindSlider('N','vN',v=>v,v=>G.N=parseInt(v));
+  bindSlider('N','vN',v=>v,v=>{ G.N=parseInt(v); updateTopToggles(); });
   $('rot').addEventListener('input',e=>setRotSpeed(rotValues[parseInt(e.target.value)|0]));
   bindSlider('repk','vrepk',v=>(+v).toFixed(1),v=>{G.repK=v; reheat();});
   bindSlider('S','vS',v=>v,v=>{G.S=parseInt(v); updateBetaOut();});
@@ -5220,7 +5343,9 @@ function wireUI(){
   bindSlider('Ed','vEd',v=>(+v).toFixed(1),v=>{G.Ed=v; updateCorner();});
   bindSlider('Id','vId',v=>(+v).toFixed(1),v=>{G.Id=v; recomputeRate();});
   bindSlider('f','vf',v=>v,v=>{G.f=parseInt(v); recomputeRate();});
-  bindSlider('Rd','vRd',v=> (v>500?'∞':v), v=>{ G.Rd=v; G.Rinf = v>500; updateImpVisibility(); updateCorner(); });
+  bindSlider('Rd','vRd',rdLabel, i=>{ const v=RD_STEPS[i|0];
+    G.Rinf=!isFinite(v); if(isFinite(v)) G.Rd=v;
+    updateImpVisibility(); updateCorner(); });
   bindSlider('kR','vkR',v=>v,v=>{G.kR=parseInt(v); updateCorner();});
   bindSlider('imp','vimp',v=>'×'+(+v).toFixed(1),v=>G.importMult=v);
 
@@ -5242,12 +5367,21 @@ function wireUI(){
   $('aboutClose').onclick=()=>setAbout(false);
   addEventListener('keydown',e=>{ if(e.key==='Escape') setAbout(false); });
   $('ctBtn').onclick=()=>setCtView(!ctView);
-  $('menBtn').onclick=()=>setMenMode(!menMode);
+  $('menBtn').onclick=()=>setMenMode(menMode+1);
   $('menuBtn').onclick=()=>$('panel').classList.toggle('open');
   $('view').addEventListener('pointerdown',()=>$('panel').classList.remove('open'));
   $('partBtn').onclick=()=>setPartition(!G.partition);
   $('bg').onclick=()=>applyBg(bgIndex+1);
   $('bgBtn').onclick=()=>applyBg(bgIndex+1);
+  $('panelTab').onclick=()=>{
+    const gone=document.body.classList.toggle('nopanel');
+    $('panelTab').textContent = gone?'‹':'›';
+    $('panelTab').title = gone ? 'bring the control panel back'
+                               : 'fold the control panel away and give the picture the whole window';
+    resize(); };
+  $('netCyc').onclick=cycleNet;
+  $('sizeCyc').onclick=cycleSize;
+  updateTopToggles();
   $('vacBtn').onclick=()=>setVacCard($('vaccard').classList.contains('hidden'));
   $('vacOff').onclick=()=>setVacRule('off');
   $('vacRand').onclick=()=>setVacRule('random');
@@ -5259,7 +5393,9 @@ function wireUI(){
   $('vacR').addEventListener('change',()=>{ vacFrac=parseFloat($('vacR').value)||0;
     resetDisease(true); updateVacNote(); });
   setVacCard(innerWidth>820);
-  bindSlider('rwm','vrwm',v=>'×'+v,v=>{ rewireMult=parseInt(v); updateRwTries(); });
+  bindSlider('rwm','vrwm',i=>'×'+RWM_STEPS[i|0],
+    i=>{ rewireMult=RWM_STEPS[i|0]; updateRwTries(); });
+  syncRewireAuto();
   // the view card in the upper right
   const vc=$('viewcard');
   $('viewBtn').onclick=()=>vc.classList.toggle('hidden');
@@ -5305,7 +5441,9 @@ function wireUI(){
     drawRstar(false); };
   $('twin').addEventListener('input',e=>{ twinIdx=parseInt(e.target.value,10)||0;
     twinSync(); drawEI(); drawR(); drawSideCurve(); });
-  twinSync();
+  $('eiy').addEventListener('input',e=>{ eiyIdx=parseInt(e.target.value,10)||0;
+    $('veiy').textContent=eiYLabel(); drawEI(); });
+  twinSync(); $('veiy').textContent=eiYLabel();
   $('bwBtn').onclick=()=>{ plotBW=!plotBW;
     $('bwBtn').textContent='plots: '+(plotBW?'black & white':'colour');
     redrawAllPlots(); };
@@ -5322,7 +5460,7 @@ function wireUI(){
     if(running){ let any=false; for(let k=0;k<state.length;k++) if(state[k]===INF||state[k]===EXP){any=true;break;}
       if(!any){ if(seedBusiest) seedTop(); else seedRandom(1); } } };
   $('play').onclick=toggleRun;
-  $('pauseBtn').onclick=toggleRun;
+  $('pauseBtn').onclick=cycleClock;
   $('pauseTop').onclick=toggleRun;
   $('slow').onclick=nextSlow;
   $('slowTop').onclick=nextSlow;
@@ -5360,7 +5498,7 @@ if(HEADLESS) globalThis.__model={G,buildNetwork,buildWeights,solveBeta0,R0deg,R0
   setVac:(frac,rule)=>{ vacFrac=frac; vacRule=rule; },
   runRewire,assortCoef,tauSpread,componentCount,rewireAttempts,rstarPerNode,
   componentInfo,isolatedCount,
-  setMult:v=>{rewireMult=v;},
+  setMult:v=>{rewireMult=v;}, autoMult,
   get:()=>({nodes,adj,deg,edges,etype,state,timer,rcount,acount,binf,srcOf,wAB,wBA,tauN,vacc,
             meanDeg,netExcess,beta0,R0max,wMean,incS,incE,EXP,INF,REC,SUS}),
   setG:o=>Object.assign(G,o)};
