@@ -113,6 +113,18 @@
   #about details.sub2[open]>summary::after{content:' \25b4'}
   #about details.sub2>summary:hover{color:var(--txt)}
   #about details.sub2 .body{padding:0 12px 4px}
+  #about figure{margin:16px 0;padding:12px 10px 8px;border:1px solid var(--line);
+    border-radius:8px;background:rgba(255,255,255,0.02)}
+  #about figure svg{display:block;width:100%;height:auto;max-width:560px;margin:0 auto}
+  #about figcaption{margin-top:8px;font-size:11.5px;line-height:1.6;color:var(--mut);
+    text-align:center}
+  /* on a phone every nested pull-down eats 12px a side, and the drawings pay for it
+     twice over: their own lettering shrinks with them.  Let a figure reach out past
+     the indent it sits in. */
+  @media (max-width:820px){
+    #about details.sub2 .body{padding:0 7px 4px}
+    #about figure{margin-left:-7px;margin-right:-7px;padding:9px 4px 7px}
+  }
   #about details.sub2 h5{font-size:11.5px;letter-spacing:.3px;color:var(--txt);
     margin:14px 0 6px;font-weight:700}
   #about details.sub2 ol{margin:0 0 9px;padding-left:18px;font-size:12px;
@@ -311,7 +323,9 @@
   moment, then fades to orange. So the red threads you see are the disease actually
   moving, right now.</p>
 
-  <h4>S, E, I, R &mdash; the four states</h4>
+  <details class="sub2">
+  <summary>S, E, I, R &mdash; the four states, and the clock each one runs on</summary>
+  <div class="body">
 
   <p>Every person is in one of four states, and the colour says which.</p>
 
@@ -323,6 +337,39 @@
       About 5 days.</li>
     <li><b style="color:var(--R)">R &mdash; recovered</b> (green). Immune &mdash; for a while.</li>
   </ul>
+
+  <figure>
+  <svg viewBox="0 0 440 132" xmlns="http://www.w3.org/2000/svg" role="img"
+       aria-label="A timeline through susceptible, exposed, infectious and recovered">
+    <g font-size="12" fill="var(--acc)" text-anchor="middle">
+      <text x="112" y="24">3 days</text>
+      <text x="196" y="24">5 days</text>
+      <text x="330" y="24">100 days</text>
+    </g>
+    <rect x="14"  y="32" width="62"  height="34" rx="5" fill="var(--S)"/>
+    <rect x="81"  y="32" width="62"  height="34" rx="5" fill="var(--E)"/>
+    <rect x="148" y="32" width="96"  height="34" rx="5" fill="var(--I)"/>
+    <rect x="249" y="32" width="177" height="34" rx="5" fill="var(--R)"/>
+    <g font-size="17" font-weight="bold" fill="#10151f" text-anchor="middle">
+      <text x="45"  y="55">S</text><text x="112" y="55">E</text>
+      <text x="196" y="55">I</text><text x="337" y="55">R</text>
+    </g>
+    <g font-size="13" fill="var(--mut)" text-anchor="middle">
+      <text x="45"  y="84">well</text>
+      <text x="112" y="84">incubating</text>
+      <text x="196" y="84">spreading</text>
+      <text x="337" y="84">immune</text>
+    </g>
+    <path d="M416 70 q 0 40 -201 40 q -201 0 -201 -40" fill="none"
+          stroke="var(--mut)" stroke-width="1.3" stroke-dasharray="4 4"/>
+    <path d="M14 74 l -4 -8 l 8 0 z" fill="var(--mut)"/>
+    <text x="215" y="126" text-anchor="middle" font-size="13" fill="var(--mut)">
+      immunity fades &mdash; back to the start</text>
+  </svg>
+  <figcaption>The default clock. Only the red stretch passes anything on. Those lengths
+  are averages: every person draws his own, which is what the shape number <i>f</i>
+  controls.</figcaption>
+  </figure>
 
   <p>Then S again. Immunity fades after about 100 days by default, and a green person
   turns blue and can catch it a second time. That is why the picture never settles
@@ -377,6 +424,38 @@
   <p style="padding-left:10px"><span class="ct">T = 1 &minus;
   (1 + &beta;<sub>0</sub> b w I<sub>d</sub>/f)<sup>&minus;f</sup></span></p>
 
+  <figure>
+  <svg viewBox="0 0 440 180" xmlns="http://www.w3.org/2000/svg" role="img"
+       aria-label="T bends over and never reaches one, while the naive straight line runs
+       off the top">
+    <g stroke="var(--line)" stroke-width="1">
+      <line x1="46" y1="140" x2="420" y2="140"/>
+      <line x1="46" y1="140" x2="46" y2="16"/>
+    </g>
+    <line x1="46" y1="20" x2="420" y2="20" stroke="var(--mut)" stroke-width="1"
+          stroke-dasharray="4 4"/>
+    <g font-size="13" fill="var(--mut)" text-anchor="end">
+      <text x="40" y="25">1</text><text x="40" y="144">0</text>
+    </g>
+    <polyline points="46,140 120,20" fill="none" stroke="var(--I)" stroke-width="1.8"
+              stroke-dasharray="5 4"/>
+    <text x="126" y="34" font-size="13" fill="var(--I)">just multiplying</text>
+    <polyline fill="none" stroke="var(--acc)" stroke-width="2.6" points="46,140 52,130 58,122 65,114 71,107 77,101 83,95 90,90 96,85 102,80 108,76 115,73 121,69 127,66 133,63 140,60 146,58 152,56 158,54 164,52 171,50 177,48 183,47 189,45 196,44 202,42 208,41 214,40 221,39 227,38 233,37 239,36 245,36 252,35 258,34 264,33 270,33 277,32 283,32 289,31 295,31 302,30 308,30 314,29 320,29 327,29 333,28 339,28 345,28 351,27 358,27 364,27 370,26 376,26 383,26 389,26 395,25 401,25 408,25 414,25 420,25"/>
+    <text x="250" y="72" font-size="13" fill="var(--acc)">T, the true chance</text>
+    <circle cx="65" cy="114" r="4" fill="var(--acc)"/>
+    <text x="74" y="110" font-size="13" fill="var(--txt)">a typical link</text>
+    <text x="233" y="168" text-anchor="middle" font-size="13" fill="var(--mut)">
+      &beta;&middot;w&middot;I&#8338; &mdash; attempts this link is worth</text>
+    <text x="24" y="86" font-size="13" fill="var(--mut)"
+          transform="rotate(-90 24 86)" text-anchor="middle">chance</text>
+  </svg>
+  <figcaption>A friend can only be infected once, so T can never pass 1 &mdash; the curve
+  has to bend over. At small contact times the two agree. At one attempt the straight line
+  says 1.00 and the truth is 0.59; at five it says 5 and the truth is 0.96. A typical link
+  in the opening town sits at 0.26 attempts, where T = 0.22. Almost everything odd about
+  busy people comes from this bend.</figcaption>
+  </figure>
+
   <p>Worth a number. On the town the applet opens with, a typical link has
   w = 0.072, and &beta;<sub>0</sub> comes out at 0.71, with
   I<sub>d</sub> = 5 days and <i>f</i> = 4. So the bracket is
@@ -419,8 +498,15 @@
 
   <p>Two independent checks are computed alongside and shown with it: a
   non-backtracking count done over links rather than degree classes, and the naive
-  linear estimate you get from ignoring everything above. When the three agree you
-  can trust the number; when they part company the network is telling you something.</p>
+  linear estimate you get from ignoring everything above. All three are printed under
+  the R<sub>0</sub> slider.</p>
+
+  <p>Do not expect them to agree. On these towns the non-backtracking answer runs
+  anywhere from 0.75 to 2.06 times the degree-class one, and the simulated epidemic
+  matches neither to better than about 30 %. That is not a bug in any of them; it is
+  what a reproduction number is worth on a particular finite network with modules and
+  triangles in it. The section <i>Why the measured R* keeps shooting past the dial</i>
+  works through the measurements.</p>
 
   <h5>3. Running the handle backwards</h5>
 
@@ -449,19 +535,22 @@
   w<sub>kj</sub> &prop; &tau;<sub>k</sub>&tau;<sub>j</sub>/(kj) and the <i>k</i>s
   cancel on the spot. <b>Every link in the town has the same weight</b>, and after
   the normalisation that weight is simply 1/&langle;k&rangle;. On the opening town,
-  &langle;k&rangle; &asymp; 14, so w = 0.072 on all of them. The applet solves
+  &langle;k&rangle; &asymp; 14, so w = 0.071 on all of them. The applet solves
   &beta;<sub>0</sub> = 0.60.</p>
 
-  <p>Now watch one step go by. The clock advances by <i>dt</i> = 0.20 days, about
-  five steps to the day.</p>
+  <p>Now watch one step go by. The clock advances by <i>dt</i> = 0.205 days, about five
+  steps to the day. (The odd-looking number is 0.2048. The dt slider steps in doublings
+  from 0.0001, so every value on it is 0.0001 &times; 2<sup>n</sup>. That way halving dt
+  is always one notch, which is what you want when you are checking that the answer does
+  not depend on dt.)</p>
 
   <ol>
   <li>Walk through all 600 people. Skip anybody who is not infectious right now. An
   S, an E or an R does nothing this step.</li>
 
   <li>For an infectious person <i>i</i>, work out his rate per link:
-  0.60 &times; 0.072 = 0.043 a day. Over a step of 0.20 days that is a chance of
-  1 &minus; e<sup>&minus;0.043&times;0.20</sup> = <b>0.0088</b>. Roughly one in 113.</li>
+  0.60 &times; 0.071 = 0.043 a day. Over a step of 0.205 days that is a chance of
+  1 &minus; e<sup>&minus;0.043&times;0.205</sup> = <b>0.0087</b>. Roughly one in 115.</li>
 
   <li>Walk along his links. <i>Each link gets its own coin flip</i>, its own random
   number, independent of all the others. That is the whole content of the word
@@ -555,6 +644,9 @@
   </div>
   </details>
 
+  </div>
+  </details>
+
   <h4>Contact time: &tau; and w</h4>
 
   <p>Now the heart of it. Instead of saying &ldquo;these two people are connected&rdquo;
@@ -575,6 +667,42 @@
   that respects both is the product:</p>
 
   <p style="text-align:center"><code>w<sub>kj</sub> &prop; (&tau;<sub>k</sub>/k) &middot; (&tau;<sub>j</sub>/j)</code></p>
+
+  <figure>
+  <svg viewBox="0 0 440 178" xmlns="http://www.w3.org/2000/svg" role="img"
+       aria-label="The same total time cut into four slices or into sixteen">
+    <text x="12" y="20" font-size="14" fill="var(--txt)">Anna &mdash; 4 contacts</text>
+    <rect x="12" y="28" width="416" height="32" rx="4" fill="none" stroke="var(--line)"/>
+    <g fill="var(--S)" opacity="0.8">
+      <rect x="14"  y="30" width="100" height="28"/>
+      <rect x="118" y="30" width="100" height="28"/>
+      <rect x="222" y="30" width="100" height="28"/>
+      <rect x="326" y="30" width="100" height="28"/>
+    </g>
+    <text x="64" y="50" text-anchor="middle" font-size="14" font-weight="bold"
+          fill="#10151f">&tau;/4</text>
+    <text x="12" y="88" font-size="14" fill="var(--txt)">Ben &mdash; 16 contacts, same
+      total</text>
+    <rect x="12" y="96" width="416" height="32" rx="4" fill="none" stroke="var(--line)"/>
+    <g fill="var(--S)" opacity="0.8">
+      <rect x="14"  y="98" width="24" height="28"/><rect x="40"  y="98" width="24" height="28"/>
+      <rect x="66"  y="98" width="24" height="28"/><rect x="92"  y="98" width="24" height="28"/>
+      <rect x="118" y="98" width="24" height="28"/><rect x="144" y="98" width="24" height="28"/>
+      <rect x="170" y="98" width="24" height="28"/><rect x="196" y="98" width="24" height="28"/>
+      <rect x="222" y="98" width="24" height="28"/><rect x="248" y="98" width="24" height="28"/>
+      <rect x="274" y="98" width="24" height="28"/><rect x="300" y="98" width="24" height="28"/>
+      <rect x="326" y="98" width="24" height="28"/><rect x="352" y="98" width="24" height="28"/>
+      <rect x="378" y="98" width="24" height="28"/><rect x="404" y="98" width="22" height="28"/>
+    </g>
+    <text x="220" y="160" text-anchor="middle" font-size="16" fill="var(--acc)">
+      w &nbsp;&#8733;&nbsp; (&tau;/4) &times; (&tau;/16)</text>
+  </svg>
+  <figcaption>&tau; is the whole bar; w is what one friendship gets, and it takes a slice
+  from each side. Under <b>&alpha; = 1</b> the two bars are equally long, so Ben&rsquo;s
+  slices are a quarter of Anna&rsquo;s. Under <b>&alpha; = 0</b> Ben&rsquo;s bar is four
+  times longer and every slice is the same size &mdash; which means his day has become
+  four days long.</figcaption>
+  </figure>
 
   <p>The chance of passing the disease across that link in a short time
   <i>dt</i> is then &beta;<sub>0</sub>&middot;w<sub>kj</sub>&middot;<i>dt</i>.
@@ -602,7 +730,7 @@
   social &mdash; but not proportionally more. The curve bends over and flattens. The
   applet&rsquo;s <b>Social &tau;</b> button uses
   &tau;<sub>k</sub> = 45(1 &minus; e<sup>&minus;k/12</sup>):
-  at 5 contacts that is 15.3 hours, at 20 contacts 36.5, at 40 contacts 42.4. Eight
+  at 5 contacts that is 15.3 hours, at 20 contacts 36.5, at 40 contacts 43.4. Eight
   times the friends buys you less than three times the hours. The day simply runs out.</p>
 
   <p><b>Sexual contact.</b> The RADAR study counted sexual acts and partners. Here the
@@ -719,11 +847,17 @@
   <p><b>The read-out is an average over about two people.</b> That is the main answer.
   R* as measured averages everybody who stopped being infectious within the last
   &#10216;I duration&#10217;. At the start of an outbreak that is one, two, perhaps three
-  people. If one of them happens to be a hub who infected ten, the average is five. Over
-  ten outbreaks on each of the three presets, that running number <i>peaks</i> at 4.1 to
-  5.2 &mdash; while its own average, over the same stretch of the same runs, comes to
-  <b>2.2 to 2.7</b> against the 2.5 that was asked for. The peak is what you see. The
+  people. If one of them happens to be a hub whose own R* is ten, the average is five.
+  Over ten outbreaks on each of the three presets, that running number <i>peaks</i> at
+  4.1 to 5.2 &mdash; while its own average, over the same stretch of the same runs, comes
+  to <b>2.2 to 2.7</b> against the 2.5 that was asked for. The peak is what you see. The
   peak is noise.</p>
+
+  <p>It is worth being clear about which of the two measurements this is. It is the
+  <b>thick</b> line: what the people who just finished would have infected in a town
+  where nobody else had it. That one is comparable with R<sub>0</sub> all the way
+  through. The thin line, what they actually infected, is a different number and is
+  <i>supposed</i> to fall away as the town fills up.</p>
 
   <p>So the applet now keeps a second measurement: every person who has finished since
   the last reset, counted once, with no window at all. That is the number printed as
@@ -758,19 +892,25 @@
   definitions so you can watch every number move; the default is the paper's, and the
   other value is always printed beside it.</p>
 
-  <p>One thing the index case does <i>not</i> explain, although it looks as if it should.
-  Pressing Start hands the disease to the busiest person in town, and on the power-law
-  preset his own worked-out R* is 17 to 20 against a town average under 1.5. That ought
-  to send the first reading sky-high &mdash; but measured, the early average comes out
-  2.2 with him as patient zero and 2.4 with a random person, because the window average
-  drowns him in his quieter neighbours within a generation. The <b>index case</b> button
-  beside the R<sub>0</sub> slider switches between the two anyway: with a random index
-  case far more outbreaks die in the first few steps, which is itself the lesson of a
-  power-law town.</p>
+  <p>One thing that does <i>not</i> explain it, although it looks as if it should: who
+  gets it first. The <b>index case</b> button beside the R<sub>0</sub> slider hands the
+  disease either to a person picked at random, which is the default, or to the busiest
+  person in town. On the power-law preset that busiest person&rsquo;s own R* is 17 to 20
+  against a town average under 1.5, which ought to send the first reading sky-high
+  &mdash; but measured, the early average comes out 2.2 with him as patient zero and 2.4
+  with a random person. The window average drowns him in his quieter neighbours inside a
+  single generation. What the choice really changes is how often anything happens at all:
+  seeded at random on the power-law preset, four outbreaks in thirty got going. The other
+  twenty-six died in a few steps. That is the lesson of a power-law town, and seeding the
+  hub hides it.</p>
 
-  <p>And on that preset the measured value later sinks <i>below</i> the asked-for one,
-  because the hubs are infected in the first generation and then there are no hubs left.
-  That part is real physics &mdash; the very degree bias the paper is about.</p>
+  <p>And on that preset the thick line sinks <i>below</i> the asked-for value as the
+  outbreak runs, which is now a clean measurement rather than a confusion. With
+  &tau; &prop; k, the average R* of the people the disease has reached goes
+  <b>1.92</b> while under a twentieth of the town has had it, <b>1.36</b> by fifteen per
+  cent, <b>0.81</b> by a third. Nobody has become less infectious. The disease simply ran
+  through the hubs first and is left with the quiet &mdash; the degree bias the paper is
+  about, in three numbers.</p>
 
   <h4>A warning about the modular network</h4>
 
@@ -779,9 +919,10 @@
   unrelated to their own. The <b>modular</b> generator here is not like that: it builds
   clusters, so somebody in a big cluster has neighbours who are also in big clusters,
   all with similar degrees. The realised &tau; therefore drifts away from the target
-  &mdash; at &alpha; = 1, where every &tau; ought to be 1, it runs from about 1.7 at
-  k = 7 down to about 0.8 at k = 20. Erd&#337;s&ndash;R&eacute;nyi stays flat to within
-  5 %. Keep that in mind when you compare the two.</p>
+  &mdash; at &alpha; = 1, where every &tau; ought to be 1, it runs from about 2.0 at
+  k = 5 through 1.6 at k = 7 and 1.0 at k = 13 down to about 0.73 at k = 20.
+  Erd&#337;s&ndash;R&eacute;nyi stays flat to within 5 % across the same range. Keep that
+  in mind when you compare the two.</p>
 
   <details class="sub2">
   <summary>Rewiring: the same people, different friends</summary>
@@ -984,7 +1125,9 @@
   </div>
   </details>
 
-  <h4>The controls, one box at a time</h4>
+  <details class="sub2">
+  <summary>The controls, one box at a time</summary>
+  <div class="body">
 
   <p><b class="ct">Preset.</b> Three places to start.
   <b>A &middot; modular</b> is a town of overlapping friendship groups.
@@ -1023,10 +1166,29 @@
 
   <p><b class="ct">Modular Network.</b> <b>S</b> is the average size of a small cluster
   (your household, say) and <b>B</b> the average size of a big one (your workplace).
-  With S = 2 and B = 12 a typical person has 1 + 11 = 12 contacts. The big clusters can
-  all be about the same size (<b>Uniform</b>) or follow a power law (<b>Power law</b>,
-  with offset <i>a</i> and exponent &gamma;), which gives you a handful of very large
-  gatherings.</p>
+  The big clusters can all be about the same size (<b>Uniform</b>) or follow a power law
+  (<b>Power law</b>, with offset <i>a</i> and exponent &gamma;), which gives you a handful
+  of very large gatherings.</p>
+
+  <p>With S = 2 and B = 12 you would expect 1 + 11 = 12 contacts each. The applet prints
+  about <b>14</b>. That is not a bug, and it is worth a minute, because the same trap is
+  waiting in every network you will ever measure.</p>
+
+  <p>The town has 600 people in 300 small groups, so the average small group really does
+  hold 2 people. But ask instead: how big is the group <i>you</i> are in? You are in it,
+  for certain &mdash; that is one. Each of the other 599 people lands in it with
+  probability 1/300, so on average 599/300 = 2.0 of them join you. Your group holds 3,
+  and you have 2 contacts there, not 1.</p>
+
+  <p>The big groups go the same way: 50 of them, you plus 599/50 = 12.0 others, so 12
+  contacts rather than 11. Add them up: 2 + 12 = 14, which is what the small print says.</p>
+
+  <p>The group you are in is bigger than the average group, always, for a reason that has
+  nothing to do with this applet: big groups contain more people, so more people find
+  themselves in one. Ask a hundred students how large their class is and the average
+  answer will beat the school&rsquo;s own average class size every time. Statisticians
+  call it size bias, and it is the same creature as the hubs further up this page &mdash;
+  a thing you meet by bumping into it is never a fair sample of its kind.</p>
 
   <p><b class="ct">Power-law Network.</b> The degrees are drawn from
   P(k) &prop; 1/(k + a)<sup>&gamma;</sup>. &gamma; is the &lambda; of the threshold rule
@@ -1117,16 +1279,20 @@
   disease never disappears for good, and <b>Import interval</b> sets how often.
   <b>R form factor</b> does for waning what f does for the infectious period.</p>
 
-  <p><b>Start / Pause</b> runs it. <b>Seed random</b> infects one random person.
+  <p><b>Start / Pause</b> runs it, handing the disease to one person to begin with
+  &mdash; picked at random, unless you switch <b>index case</b> to the busiest person.
+  <b>Seed random</b> infects one more random person at any time.
   <b>Reset</b> makes everybody susceptible again. The four counters show how many
   people are in each state, and the small graph under them is the same thing over time.
-  <b>R*</b> underneath is the <i>measured</i> reproduction number, and it is given twice.
-  The first is the average over the people who finished being infectious in the last
-  &#10216;I duration&#10217;; it is the thick line on the R* plot, and early on it is an
-  average over two or three people, so it jumps about. The second is the average over
-  <i>everybody</i> who has finished since the last reset, which settles. Both read as a
-  dash until five people have finished, because an average over two people is not an
-  average, and a measurement nobody has made yet is certainly not a zero.</p>
+  <b>R*</b> underneath is the measured reproduction number, given three ways. The first
+  is over the people who finished in the last &#10216;I duration&#10217;, which early on
+  is two or three people, so it jumps about; the second is over <i>everybody</i> who has
+  finished since the last reset, which settles. Both of those are R* &mdash; what those
+  people would have infected in a town where nobody else had it. The third,
+  <b>actually infected</b>, is the plain count of people they really gave it to, which is
+  a different and smaller number once the town starts filling up. All read as a dash
+  until five people have finished, because an average over two people is not an average,
+  and a measurement nobody has made yet is certainly not a zero.</p>
 
   <p><b>slow</b>, beside Start, cycles <b>off</b>, <b>&divide;2</b> and <b>&divide;10</b>.
   It only bites once <b>two or more people are carrying it</b>, and that is the whole
@@ -1138,6 +1304,9 @@
 
   <p><b class="ct">Export PNG.</b> Saves the network picture, the trajectory, or both
   side by side.</p>
+
+  </div>
+  </details>
 
   <h4>The two buttons at the bottom left</h4>
 
@@ -1166,17 +1335,36 @@
   that link), and the three durations. If the per-step chance ever stops looking small,
   reduce dt.</p>
 
-  <h4>The plots below</h4>
+  <details class="sub2">
+  <summary>The plots below, and what each one is telling you</summary>
+  <div class="body">
 
   <p>Scroll down, or use the pill at the bottom. There are two plots about time, a block
   of numbers about the network, and four plots about the people in it.</p>
 
-  <p>Two things are true of every one of them. Each carries a line in bold above it:
-  <b>Asked R<sub>0</sub></b>, the dial you set; <b>Realized R*</b>, what the epidemic is
-  actually doing right now, or a dash if nothing has run long enough to say; and then, in
-  brackets, which network this is, how it was wired, and which contact rule is running.
-  That line is there so that a saved picture still knows what it is a picture of. Nobody
-  can reconstruct the settings from a cloud of dots three weeks later.</p>
+  <p>Two things are true of every one of them. Each carries a line in bold above it,
+  carrying three reproduction numbers and then, in brackets, which network this is, how it
+  was wired, and which contact rule is running. The three are worth keeping apart, because
+  they answer three different questions:</p>
+
+  <ul>
+    <li><b>Asked R<sub>0</sub></b> &mdash; the dial you set. A <i>request</i>. The applet
+      works backwards from it to a rate &beta;<sub>0</sub>, using the degree-class
+      formula of the paper.</li>
+    <li><b>Mean R*</b> &mdash; what that &beta;<sub>0</sub> is really worth on <i>this
+      particular network</i>, wiring and all: &lambda;, the eigenvalue described above.
+      A <i>prediction</i>, and it need not equal what you asked for &mdash; the two
+      formulas are not the same formula.</li>
+    <li><b>Realized R*</b> &mdash; what the epidemic on screen is actually managing,
+      averaged over everybody who has finished being infectious since the last reset,
+      or a dash if fewer than five people have. A <i>measurement</i>.</li>
+  </ul>
+
+  <p>Request, prediction, measurement. Watching the three move apart is half the point of
+  the applet, and the section <i>Why the measured R* keeps shooting past the dial</i> is
+  about exactly that. The line is also there so that a saved picture still knows what it
+  is a picture of: nobody can reconstruct the settings from a cloud of dots three weeks
+  later.</p>
 
   <p>And each has <b>.png</b> and <b>sq</b> beside its title. Both save the plot as a
   picture on white paper with black lettering, with the lines drawn 80 % thicker than on
@@ -1189,18 +1377,78 @@
   <p><b class="ct">Exposed &amp; Infectious vs time</b> is the epidemic curve &mdash; the
   thing on the news. <b>Outbreak arrows</b> marks each fresh introduction.</p>
 
-  <p><b class="ct">R* vs time</b> carries three lines and they are worth telling apart.
-  The <b>thick</b> one is the reproduction number as measured: every time somebody stops
-  being infectious the applet counts how many people he gave it to, and averages that over
-  everybody who finished within the last &#10216;I duration&#10217;. The <b>thin</b> line of
-  the same colour is the same count with the averaging taken off &mdash; only the people who
-  finished in that one step. It jumps about wildly, and that is the honest picture: at any
-  moment only a handful of people are finishing, so the number really is that uncertain.
-  The height of the plot is set by the thick line, so a thin spike will sometimes run clean
-  off the top and come back.
-  The grey dashes sit at <b>1</b>, the line the epidemic turns around on. The amber dashes
-  sit at the <b>R<sub>0</sub> you asked for</b>. Watch the gap between amber and thick open
-  up: that gap is the epidemic running out of people to infect.</p>
+  <p><b class="ct">R* vs time</b> carries two curves and a cloud of dots, and they are
+  three genuinely different measurements. This is the plot where most of the confusion
+  about reproduction numbers lives, so it is worth going slowly.</p>
+
+  <p>Every time somebody stops being infectious, the applet writes down two numbers about
+  him.</p>
+
+  <figure>
+  <svg viewBox="0 0 440 180" xmlns="http://www.w3.org/2000/svg" role="img"
+       aria-label="One infectious person with five contacts: one gave it to him, one was
+       already ill, two are still well, one he infected">
+    <g stroke="var(--line)" stroke-width="1.5">
+      <line x1="150" y1="90" x2="66"  y2="34"/>
+      <line x1="150" y1="90" x2="66"  y2="146"/>
+      <line x1="150" y1="90" x2="246" y2="30"/>
+      <line x1="150" y1="90" x2="252" y2="90"/>
+      <line x1="150" y1="90" x2="246" y2="150"/>
+    </g>
+    <circle cx="150" cy="90" r="19" fill="var(--I)"/>
+    <text x="150" y="96" text-anchor="middle" font-size="16" font-weight="bold"
+          fill="#1a0b0b">I</text>
+    <circle cx="66"  cy="34"  r="13" fill="var(--R)"/>
+    <circle cx="66"  cy="146" r="13" fill="var(--I)"/>
+    <circle cx="246" cy="30"  r="13" fill="var(--S)"/>
+    <circle cx="252" cy="90"  r="13" fill="var(--S)"/>
+    <circle cx="246" cy="150" r="13" fill="var(--E)"/>
+    <g font-size="13" fill="var(--mut)">
+      <text x="10" y="20">had it already</text>
+      <text x="10" y="172">gave it to him</text>
+      <text x="272" y="34">still well</text>
+      <text x="274" y="94">still well</text>
+      <text x="272" y="154">he infected</text>
+    </g>
+  </svg>
+  <figcaption>He has just stopped being infectious. His <b>actual R is 1</b> &mdash; one
+  person caught it from him. His <b>R* is the sum of four chances</b>: in a town where
+  nobody else had it, every link but the one it came in on could have carried it, each
+  with probability T.</figcaption>
+  </figure>
+
+  <p><b>His actual R</b> is simply the number of people he really gave it to. A whole
+  number: 0, 1, 2. Each of those is drawn as one small <b>dot</b>, placed at the moment he
+  finished. Because they are whole numbers, the dots land in neat rows &mdash; a row at 0,
+  a row at 1, a row at 2. The <b>thin line</b> is those dots averaged over the last
+  &#10216;I duration&#10217;.</p>
+
+  <p><b>His R*</b> is what he would have managed in a town where nobody else had caught it
+  yet, leaving out the one person who gave it to him. It is not a count, it is a sum of
+  chances: for each of his other links, the probability T that he passes it down that link
+  before he stops being infectious, added up. The <b>thick line</b> is that, averaged the
+  same way.</p>
+
+  <p>Why keep both? Because they answer different questions, and mixing them up is the
+  single commonest mistake about R<sub>0</sub>.</p>
+
+  <p>R<sub>0</sub> is a statement about a town where everybody else is still well. Only
+  R* is a fair test of it, and only R* stays comparable once the epidemic is under way.
+  The actual R cannot: as the town fills up, your contacts have had it already, and your
+  actual R falls towards 1 and then below it, no matter how infectious you are. Run an
+  outbreak to the end and watch. The thick line stays up near R<sub>0</sub>; the thin
+  line slides down to 1 and keeps going. Both are correct. The first says how dangerous
+  these people are, the second says how much room the disease has left.</p>
+
+  <p>There is a tidy check in this. In an outbreak that has run its course, every person
+  who was infected was infected by exactly one other person &mdash; so the average actual
+  R over everybody who finished has to come out at 1, give or take the index case. The
+  read-out under the picture prints it: it lands on 1.00.</p>
+
+  <p>The <b>grey dashes</b> sit at 1, the line the epidemic turns around on. The
+  <b>amber dashes</b> sit at the R<sub>0</sub> you asked for. The height of the plot is
+  set so that 95 out of every 100 dots fit; the odd person who infected fifteen runs off
+  the top, because the alternative is a plot of him and a floor of dust.</p>
 
   <p><b class="ct">Degree distribution</b> and <b class="ct">Group sizes</b> sit side by
   side, tall, because the tail is the interesting part and a tall plot shows more of it.
@@ -1252,10 +1500,11 @@
 
   <p>These are the plots to watch when you change a contact rule, because they are what the
   rule <i>is</i>. Switch between &alpha; = 0 and &alpha; = 1 on a power-law network and the
-  typical person at k = 5 goes from about 0.6 to about 2.5 &mdash; a factor of four, with
-  R<sub>0</sub> pinned at 2.5 the whole time. The whole cloud lifts and flattens, and the
-  fitted exponent printed in the note goes with it, from about k<sup>1.25</sup> down to
-  about k<sup>0.95</sup>. The busy stop being worth four of the quiet.</p>
+  typical person at k = 5 goes from about 0.6 to about 2.3 &mdash; getting on for four
+  times as dangerous, with R<sub>0</sub> pinned at 2.5 the whole time. The whole cloud
+  lifts and flattens, and the fitted exponent printed in the note goes with it, from about
+  k<sup>1.25</sup> down to about k<sup>0.95</sup>. The busy stop being worth four of the
+  quiet, and the quiet have to carry the epidemic instead.</p>
 
   <p>They are drawn <b>log&ndash;log</b> on a power-law network for a reason worth knowing,
   because it nearly cost this plot its usefulness. R* runs over decades wherever the degrees
@@ -1297,12 +1546,13 @@
 
   <p>Two things to look at. People with one contact score exactly zero: their only link is
   the one they caught it on. And the plain average over people need not come anywhere near
-  the R<sub>0</sub> you asked for &mdash; on a power-law network at &alpha; = 0 it can be a
-  third of it &mdash; which looks wrong and is not: R<sub>0</sub> is not an average
-  over people. The disease reaches the busy far more often than the quiet. Weight each
-  person by how often the epidemic actually lands on him &mdash; the right-hand plot&rsquo;s
-  note does exactly that &mdash; and the answer comes back as &lambda;, to the last digit.
-  That agreement is the applet checking its own arithmetic in front of you.</p>
+  the R<sub>0</sub> you asked for &mdash; on the power-law preset at &alpha; = 0 it comes
+  out around a fifth of it &mdash; which looks wrong and is not: R<sub>0</sub> is not an
+  average over people. The disease reaches the busy far more often than the quiet. Weight
+  each person by how often the epidemic actually lands on him &mdash; the right-hand
+  plot&rsquo;s note does exactly that &mdash; and the answer comes back as &lambda;, to
+  every digit it prints. That agreement is the applet checking its own arithmetic in front
+  of you.</p>
 
   <p>And if you change a contact rule while a simulation is running, an <b>amber band</b>
   appears on the R* curve above and the measurement stops being drawn inside it. R* averages
@@ -1322,12 +1572,13 @@
   gets less?</p>
 
   <p>Under <b>&alpha; = 0</b>, parallel contacts, the answer is a dead straight line.
-  &tau; = 0.223&middot;k on the network as it stands here: 0.45 at k = 2, 2.23 at k = 10,
-  44.7 for the busiest person in town. Twice the contacts, twice the time, and by the top
-  of that scale the day has become forty days long.</p>
+  &tau; = 0.222&middot;k on the power-law preset: 0.45 at k = 2, 2.22 at k = 10, 4.37 at
+  k = 20, and about 28 for the busiest person in a typical draw. Twice the contacts, twice
+  the time &mdash; and at the top of that scale the day has quietly become a month long.</p>
 
-  <p>Under <b>&alpha; = 1</b>, balanced, it is nearly flat: about 1.14 at k = 2 and 1.43 at
-  k = 10, where the parallel rule had already gone from 0.45 to 2.23. Nearly, not exactly,
+  <p>Under <b>&alpha; = 1</b>, balanced, it is nearly flat: about 1.12 at k = 2, 1.23 at
+  k = 10 and 1.28 at k = 20, where the parallel rule had already gone from 0.45 to 4.37.
+  Nearly, not exactly,
   and the reason is worth knowing. The weight on a link is
   1/(k<sub>i</sub>k<sub>j</sub>), so your own total depends on <i>whose</i> days you are
   sharing: sit next to quiet people and you keep more of yours. That is also why the cloud
@@ -1345,9 +1596,10 @@
   Line the three up and you catch something that is easy to get wrong.</p>
 
   <p>Under &alpha; = 1 contact time is nearly flat. Everybody has about the same day. So
-  you would expect R* to be flat as well &mdash; and it is not: 0.71 at k = 2, 2.20 at
-  k = 5, 4.54 at k = 10. The fitted exponent says k<sup>0.95</sup>, which is very nearly
-  proportional to k.</p>
+  you would expect R* to be flat as well &mdash; and it is not: 0.71 at k = 2, 2.30 at
+  k = 5, 4.15 at k = 10, 6.79 at k = 20. The fitted exponent says k<sup>0.95</sup>, which
+  is very nearly proportional to k. Ten times the contacts, ten times the danger, out of
+  the same twenty-four hours.</p>
 
   <p>The reason is in the shape of T. A link only ever delivers the disease once, so
   T can never pass 1, and it bends over as the contact time on it grows. Now take two
@@ -1364,8 +1616,8 @@
   straight. Giving everybody the same day does not make them equally dangerous, because
   the day is not what runs out &mdash; the <i>person at the other end</i> is.</p>
 
-  <p>Exposure, meanwhile, climbs with k under every rule, from 0.14 to 2.70 across
-  k = 1 to 20 under &alpha; = 0 and from 0.81 to 7.24 under &alpha; = 1. That is the real
+  <p>Exposure, meanwhile, climbs with k under every rule, from 0.14 to 2.56 across
+  k = 1 to 20 under &alpha; = 0, and from 0.85 to 7.15 under &alpha; = 1. That is the real
   reason hubs are infected early: not that they are better at passing it on, but that so
   many arrows point at them.</p>
 
@@ -1376,7 +1628,10 @@
   rewiring did. Each one has a line beside it saying what it means. It is recomputed every
   time the network is built or rewired.</p>
 
-  <h4>Three things worth trying</h4>
+  </div>
+  </details>
+
+  <h4>Five things worth trying</h4>
 
   <ul>
     <li>Preset C, power-law network, R<sub>0</sub> = 1.2. Switch between
@@ -1389,6 +1644,15 @@
     <li>Turn on <b>Partition</b> and push <b>home</b> to 0.9, with the view on contact
       time. The links inside the little clusters go fat and the ones between them go
       thin. Watch how long the disease takes to cross the town.</li>
+    <li>Press <b>slow &divide;10</b> before you press Start, and watch the first dozen
+      jumps one at a time. You can see the thing the whole model is made of: a red
+      thread lighting up, a blue dot turning orange, and the three days before it can do
+      anything to anybody.</li>
+    <li>Let one outbreak run all the way to the end and watch the two curves on the
+      <b>R*</b> plot part company. The thick one stays up where R<sub>0</sub> is; the
+      thin one slides down through 1 and keeps going. Neither is wrong. The thick line
+      says how dangerous these people are, the thin one says how much room the disease
+      has left &mdash; and the gap between them is the epidemic using up the town.</li>
   </ul>
 
   <h4>References</h4>
@@ -1730,8 +1994,9 @@
 <div id="plots">
   <div id="plotBar">
     <button id="bwBtn" title="white paper and grey shades instead of colour, on screen and in every saved picture">plots: colour</button>
-    <span>every plot carries the line <b>Asked R₀ · Realized R* (network, wiring; rule)</b>,
-      and every plot saves as .png or as a square sq</span>
+    <span>every plot carries the line <b>Asked R₀ · Mean R* · Realized R* (network, wiring;
+      rule)</b> &mdash; what you asked for, what this network makes of it, what the epidemic
+      is doing &mdash; and every plot saves as .png or as a square sq</span>
   </div>
   <div class="plotbox">
     <h3>Exposed &amp; Infectious vs time
@@ -1744,8 +2009,11 @@
   </div>
   <div class="plotbox">
     <h3>Effective reproduction R* vs time
-      <span class="lg">thick: averaged over the last ⟨I duration⟩ &middot;
-        thin: raw, just the people who finished this step &middot;
+      <span class="lg">every dot is one person, placed when he stopped being infectious
+        and how many he had actually given it to &middot;
+        thin line: those dots averaged over the last ⟨I duration⟩ &middot;
+        thick line: what those same people <b>would</b> have infected in a town where
+        nobody else had it yet &mdash; that is the one to compare with R&#8320; &middot;
         grey dashes = 1 &middot; amber dashes = the R&#8320; you asked for &middot;
         amber band = contact rule changed, nothing shown until the numbers are its own
         &nbsp;— x: time</span>
@@ -1886,7 +2154,13 @@ let G={N:600,mode:'modular',S:2,B:12,dist:'uniform',a:2,gamma:2.5,kdeg:6,
        R0:2.5, het:10, Ed:3, Id:5, f:4, Rd:100, Rinf:false, kR:4, importMult:1};
 let nodes=[], adj=[], adjHome=[], adjBig=[], deg=[], edges=[], erest=[], etype=[];
 let meanDeg=1, netExcess=1, netInvK=1;
-let state, timer, rcount, binf, srcOf;
+// rcount is NOT the number of people somebody infected. It counts the links he
+// would have infected down had the neighbour been well — the draw is made and
+// counted whether or not there was anybody left to catch it. That is the right
+// thing to compare with R₀, and it was the only thing being counted, which is
+// why the read-out never fell as the town filled up. acount is the other half:
+// the people he really did infect.
+let state, timer, rcount, acount, binf, srcOf;
 // contact-time weights: wAB[m] is the weight a->b of edge m, wBA[m] the weight b->a
 let wAB=null, wBA=null, tauN=null, tauMean=1, wMean=1, wScale=1;
 let modSmallMembers=null, modBigMembers=null;   // for the group-size histogram
@@ -1918,8 +2192,34 @@ let rstarSeen=false;
 // So a second measurement is kept: every person who has finished since the last
 // reset, counted once, no window. It settles within a few per cent of the dial
 // and it is what the plots now print as Realized R*.
-let cumRsum=0, cumRn=0;
-const cumRstar=()=>cumRn? cumRsum/cumRn : 0;
+// Two numbers are taken from every person the moment he stops being infectious.
+//
+//  · what he ACTUALLY infected — rcount[i], a whole number, often 0 or 1.
+//  · what he WOULD have infected had everybody around him still been well,
+//    minus the one who gave it to him. That is Σ T over his links, leaving out
+//    the link the disease came in on, with T the same 1 − (1+βwτ/f)^(−f) the
+//    model itself uses. No depletion, no luck: his own R*, as the network and
+//    the contact rule made him.
+//
+// The second is the one to compare with the dial, because the dial is a
+// statement about a town where everybody else is still susceptible. The first
+// is what happened. Early on they are close; later the actual one falls away
+// as the town fills up and the counterfactual one does not.
+function potentialR(i){
+  if(!wAB||!binf||!incS) return 0;
+  const src=srcOf[i]; let s=0;
+  for(let p=incS[i];p<incS[i+1];p++){ const m=incE[p];
+    const a=edges[2*m], b=edges[2*m+1], other=(a===i)?b:a;
+    if(other===src) continue;                 // the one who infected him
+    s+=edgeT(beta0, binf[i], (a===i)?wAB[m]:wBA[m]); }
+  return s;
+}
+let cumRsum=0, cumRn=0;        // actual
+let cumPsum=0, cumPn=0;        // what it would have been in a fresh town
+const cumRstar=()=>cumPn? cumPsum/cumPn : 0;
+const cumActual=()=>cumRn? cumRsum/cumRn : 0;
+// every finished person as one small dot on the R* plot
+let recDots=[];
 // An average over two people is not an average. Until a handful have finished,
 // the honest answer is a dash.
 const CUM_MIN=5;
@@ -1932,13 +2232,13 @@ let nActive=0, slowDiv=1;
 // outbreak going, and a thoroughly misleading index case: on a power-law town
 // his own R* is 17 to 20 while the town's average is under 1.5, so the first
 // measured R* on screen is his, not the town's.
-let seedBusiest=true;
+let seedBusiest=false;
 function updateCalibBtn(){ const b=$('calibBtn'); if(!b) return;
   b.textContent='R\u2080 means: '+(G.calib==='nb'?'this network (\u03bb)':'degree classes (paper)');
   b.classList.toggle('on', G.calib==='nb'); }
 function updateSeedBtn(){ const b=$('seedModeBtn'); if(!b) return;
   b.textContent='index case: '+(seedBusiest?'busiest':'random');
-  b.classList.toggle('on', !seedBusiest); }
+  b.classList.toggle('on', seedBusiest); }
 const SLOW_STEPS=[1,2,10];
 function slowLabel(){ return slowDiv===1?'slow: off':'slow: ÷'+slowDiv; }
 function setSlow(d){ slowDiv=d;
@@ -2117,11 +2417,12 @@ function rebuildFromEdges(keepHet){
   obLinks=new Map(); obActive=false; obSusStart=0; obExposed=0; exposedFlag=new Uint8Array(N);
 
   state=new Uint8Array(N); timer=new Float32Array(N); rcount=new Float32Array(N);
+  acount=new Float32Array(N);
   srcOf=new Int32Array(N).fill(-2);     // -2 never infected · -1 seeded · ≥0 the infector
   epi=new Int32Array(N); epiCount=0; hitEpi=new Int32Array(2*E).fill(-1);
   if(!keepHet||!binf||binf.length!==N) assignHeterogeneity();
-  recEvents=[]; simTime=0; lastRstar=0; curRstar=0; rawRstar=0; rstarSeen=false;
-  cumRsum=0; cumRn=0; history=[]; ruleChangedAt=-1;
+  recEvents=[]; recDots=[]; simTime=0; lastRstar=0; curRstar=0; rawRstar=0; rstarSeen=false;
+  cumRsum=0; cumRn=0; cumPsum=0; cumPn=0; history=[]; ruleChangedAt=-1;
   setRunning(false);
   buildWeights(); solveBeta0();
   $('netInfo').innerHTML=netInfoBase+` · ⟨k⟩=${meanDeg.toFixed(1)} · ⟨k(k-1)⟩/⟨k⟩=${netExcess.toFixed(1)} · E=${E|0}`+
@@ -3201,7 +3502,7 @@ function onClickInfect(e){
   balls.visible=wasVis;
   if(hit.length && hit[0].instanceId!=null){ const id=hit[0].instanceId;
     if(state[id]===SUS){ startOutbreakIfNeeded(); }
-    state[id]=INF; timer[id]=gammaSample(G.f,G.Id); rcount[id]=0; epi[id]=++epiCount; srcOf[id]=-1; refresh(); }
+    state[id]=INF; timer[id]=gammaSample(G.f,G.Id); rcount[id]=0; acount[id]=0; epi[id]=++epiCount; srcOf[id]=-1; refresh(); }
 }
 
 // ====================================================================
@@ -3215,7 +3516,7 @@ function startOutbreakIfNeeded(){
 }
 function seedRandom(n=1){ if(!nodes.length)return;
   for(let k=0;k<n;k++){ const id=rint(state.length); if(state[id]===SUS) startOutbreakIfNeeded();
-    state[id]=INF; timer[id]=gammaSample(G.f,G.Id); rcount[id]=0; epi[id]=++epiCount; srcOf[id]=-1; }
+    state[id]=INF; timer[id]=gammaSample(G.f,G.Id); rcount[id]=0; acount[id]=0; epi[id]=++epiCount; srcOf[id]=-1; }
   refresh(); }
 function seedTop(){
   if(!nodes.length) return; const N=nodes.length;
@@ -3226,13 +3527,13 @@ function seedTop(){
   const thr=binf[idx[topCount-1]];
   const pick = (thr<=mean*1.15) ? rint(N) : idx[rint(topCount)];
   if(state[pick]===SUS) startOutbreakIfNeeded();
-  state[pick]=INF; timer[pick]=gammaSample(G.f,G.Id); rcount[pick]=0; epi[pick]=++epiCount; srcOf[pick]=-1; refresh();
+  state[pick]=INF; timer[pick]=gammaSample(G.f,G.Id); rcount[pick]=0; acount[pick]=0; epi[pick]=++epiCount; srcOf[pick]=-1; refresh();
 }
-function resetDisease(){ if(state){ state.fill(SUS); timer.fill(0); rcount.fill(0); srcOf.fill(-2); }
+function resetDisease(){ if(state){ state.fill(SUS); timer.fill(0); rcount.fill(0); acount.fill(0); srcOf.fill(-2); }
   obLinks=new Map(); obActive=false; obSusStart=0; obExposed=0; if(exposedFlag) exposedFlag.fill(0);
   clearDynamicLinks(); refreshAllLinks();
-  recEvents=[]; simTime=0; lastRstar=0; curRstar=0; rawRstar=0; rstarSeen=false;
-  cumRsum=0; cumRn=0; history=[]; ruleChangedAt=-1;
+  recEvents=[]; recDots=[]; simTime=0; lastRstar=0; curRstar=0; rawRstar=0; rstarSeen=false;
+  cumRsum=0; cumRn=0; cumPsum=0; cumPn=0; history=[]; ruleChangedAt=-1;
   running=false;
   $('play').textContent='▶ Start'; $('play').classList.remove('on'); refresh(); }
 
@@ -3256,22 +3557,27 @@ function simStep(dt){
     }
   }
   for(const o of newE){ if(state[o.j]===SUS){ state[o.j]=EXP; timer[o.j]=gammaSample(G.f,G.Ed);
-    srcOf[o.j]=o.src; markLink(o.m,o.src,o.j);
+    srcOf[o.j]=o.src; acount[o.src]++;            // one real infection, to his name
+    markLink(o.m,o.src,o.j);
     if(exposedFlag && !exposedFlag[o.j]){ exposedFlag[o.j]=1; obExposed++; } } }
   for(let i=0;i<N;i++){
     const s=state[i]; if(s===SUS) continue;
     timer[i]-=dt;
     if(timer[i]<=0){
-      if(s===EXP){ state[i]=INF; timer[i]=gammaSample(G.f,G.Id); rcount[i]=0; epi[i]=++epiCount; }
+      if(s===EXP){ state[i]=INF; timer[i]=gammaSample(G.f,G.Id); rcount[i]=0; acount[i]=0; epi[i]=++epiCount; }
       else if(s===INF){ state[i]=REC; timer[i]= G.Rinf ? Infinity : gammaSample(G.kR,G.Rd);
-        recEvents.push({t:simTime, c:rcount[i]}); cumRsum+=rcount[i]; cumRn++;
+        { const pot=potentialR(i);
+          recEvents.push({t:simTime, c:acount[i], p:pot});
+          recDots.push([simTime, acount[i]]);
+          if(recDots.length>4000) recDots.shift();
+          cumRsum+=acount[i]; cumRn++; cumPsum+=pot; cumPn++; }
         onNodeRecover(i); }
       else if(s===REC){ state[i]=SUS; timer[i]=0; srcOf[i]=-2; }
     }
   }
   if(!G.Rinf){ const flux=Math.max(1e-6,G.importMult*G.Rd);
     if(Math.random()<dt/flux){ const id=rint(N); if(state[id]===SUS){ startOutbreakIfNeeded();
-      state[id]=INF; timer[id]=gammaSample(G.f,G.Id); rcount[id]=0; epi[id]=++epiCount; srcOf[id]=-1; } } }
+      state[id]=INF; timer[id]=gammaSample(G.f,G.Id); rcount[id]=0; acount[id]=0; epi[id]=++epiCount; srcOf[id]=-1; } } }
 
   simTime+=dt;
   let s=0,e=0,iC=0,r=0;
@@ -3280,14 +3586,13 @@ function simStep(dt){
   if(e===0 && iC===0) obActive=false;       // outbreak ended (arrows kept until next one)
   const win=Math.max(G.Id,dt);
   while(recEvents.length && recEvents[0].t < simTime-win) recEvents.shift();
-  if(recEvents.length){ let sum=0; for(const ev of recEvents) sum+=ev.c; curRstar=sum/recEvents.length; lastRstar=curRstar; rstarSeen=true; }
-  else curRstar=lastRstar;
-  // the same measurement with the smoothing taken off: only the people who
-  // stopped being infectious in this one step. It jumps about, which is the
-  // honest picture of how few that usually is.
-  { let rn=0,rs=0; const tcut=simTime-dt-1e-9;
-    for(let q=recEvents.length-1;q>=0;q--){ if(recEvents[q].t<tcut) break; rn++; rs+=recEvents[q].c; }
-    if(rn) rawRstar=rs/rn; }
+  // thick line: what the people who just finished would have infected in a
+  // town where everybody else was still well. thin line: what they did infect.
+  if(recEvents.length){ let sp=0, sc=0;
+    for(const ev of recEvents){ sp+=(ev.p||0); sc+=ev.c; }
+    curRstar=sp/recEvents.length; lastRstar=curRstar;
+    rawRstar=sc/recEvents.length; rstarSeen=true; }
+  else { curRstar=NaN; rawRstar=NaN; }   // nobody has finished lately: draw nothing
   history.push([s,e,iC,r,curRstar,simTime,rawRstar]); if(history.length>2400) history.shift();
 
   if(running && e===0 && iC===0 && G.Rinf) setRunning(false);
@@ -3302,9 +3607,11 @@ function updateStatsText(){
     if(v===SUS)s++; else if(v===EXP)e++; else if(v===INF)i++; else r++; }
   $('sS').textContent=s; $('sE').textContent=e; $('sI').textContent=i; $('sR').textContent=r;
   $('rstarOut').innerHTML = rstarReady(simTime)
-    ? 'measured R* = <b style="color:var(--txt)">'+(rstarSeen?curRstar.toFixed(2):'\u2014')+
-      '</b> over the last \u27e8I duration\u27e9, <b style="color:var(--txt)">'+
-      (cumReady()?cumRstar().toFixed(2):'\u2014')+'</b> over everybody who has finished'
+    ? 'R* = <b style="color:var(--txt)">'+(isFinite(curRstar)?curRstar.toFixed(2):'\u2014')+
+      '</b> now, <b style="color:var(--txt)">'+
+      (cumReady()?cumRstar().toFixed(2):'\u2014')+'</b> over everybody who has finished'+
+      ' &nbsp;·&nbsp; actually infected: <b style="color:var(--txt)">'+
+      (cumReady()?cumActual().toFixed(2):'\u2014')+'</b> each'
     : '<span style="color:var(--E)">measured R*: waiting for numbers made with the new '+
       'contact rule</span>';
   const ratio = obSusStart>0 ? obExposed/obSusStart : 0;
@@ -3399,7 +3706,14 @@ function drawROn(ctx,W,H,P,TH,opts){
   // into the bottom of the plot. The raw line is clipped to the frame instead,
   // so a spike simply runs off the top and comes back.
   let mx=Math.max(2,(+G.R0)*1.05);
-  for(let k=0;k<history.length;k++) if(history[k][4]>mx)mx=history[k][4];
+  for(let k=0;k<history.length;k++) if(history[k][4]>mx)mx=history[k][4];   // NaN never wins
+  // The dots are whole numbers and one of them can be 30 while the rest are 0,
+  // 1 or 2. Make room for 95 out of every 100 of them and let the rest run off
+  // the top: the alternative is a plot of one person and a floor of dust.
+  { const vals=[]; for(const d of recDots) if(d[0]>=t0) vals.push(d[1]);
+    if(vals.length>4){ vals.sort((a,b)=>a-b);
+      const p95=vals[Math.min(vals.length-1,Math.floor(0.95*vals.length))];
+      if(p95>mx) mx=p95; } }
   mx*=1.08;
   const R=panelRect(W,H,P,true,opts);
   drawAxes(ctx,P,R,t0,t1,mx,true,TH,LW);
@@ -3436,11 +3750,18 @@ function drawROn(ctx,W,H,P,TH,opts){
   const line=(col,lw,raw)=>{ ctx.beginPath(); ctx.strokeStyle=col; ctx.lineWidth=lw;
     let pen=false;
     for(let k=0;k<history.length;k++){ const t=history[k][5];
-      if(!rstarReady(t)){ pen=false; continue; }
-      const x=xAt(t), y=yAt(raw?(history[k][6]||0):history[k][4]);
+      const v = raw?history[k][6]:history[k][4];
+      if(!rstarReady(t) || !isFinite(v)){ pen=false; continue; }
+      const x=xAt(t), y=yAt(v);
       if(pen) ctx.lineTo(x,y); else { ctx.moveTo(x,y); pen=true; } }
     ctx.stroke(); };
   ctx.save(); ctx.beginPath(); ctx.rect(R.x0,R.y0,R.x1-R.x0,R.y1-R.y0); ctx.clip();
+  // one dot per person, placed where he stopped being infectious and how many
+  // he had actually given it to by then. Whole numbers, so they land in rows.
+  ctx.fillStyle = bw?'rgba(0,0,0,0.40)':'rgba(127,227,255,0.55)';
+  const rad=1.7*LW;
+  for(const d of recDots){ if(d[0]<t0||!rstarReady(d[0])) continue;
+    ctx.beginPath(); ctx.arc(xAt(d[0]), yAt(d[1]), rad, 0, 6.2832); ctx.fill(); }
   line(colThin,1*LW,true);
   ctx.restore();
   line(colThick,1.9*LW,false);
@@ -4643,7 +4964,7 @@ if(HEADLESS) globalThis.__model={G,buildNetwork,buildWeights,solveBeta0,R0deg,R0
   runRewire,assortCoef,tauSpread,componentCount,rewireAttempts,rstarPerNode,
   componentInfo,isolatedCount,
   setMult:v=>{rewireMult=v;},
-  get:()=>({nodes,adj,deg,edges,etype,state,timer,rcount,binf,srcOf,wAB,wBA,tauN,
+  get:()=>({nodes,adj,deg,edges,etype,state,timer,rcount,acount,binf,srcOf,wAB,wBA,tauN,
             meanDeg,netExcess,beta0,R0max,wMean,incS,incE,EXP,INF,REC,SUS}),
   setG:o=>Object.assign(G,o)};
 </script>
