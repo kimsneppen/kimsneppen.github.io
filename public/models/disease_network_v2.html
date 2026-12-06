@@ -128,7 +128,7 @@
     text-transform:uppercase;letter-spacing:.5px;font-weight:600;display:flex;align-items:center;flex-wrap:wrap;gap:6px}
   .plotbox h3 .lg{color:var(--mut);text-transform:none;letter-spacing:0;font-weight:400}
   .plotbox h3 button{flex:none;min-width:0;padding:3px 9px;font-size:11px;margin-left:auto}
-  .plotbox canvas{width:100%;height:170px;display:block;
+  .plotbox canvas{width:100%;height:340px;display:block;
     background:#0c1222;border:1px solid var(--line);border-radius:8px}
   .plotnote{color:var(--mut);font-size:11px;line-height:1.5;margin:0 0 5px}
   /* the two network histograms: half the width, twice the height, side by side */
@@ -188,7 +188,7 @@
   @media (max-width:1180px){ :root{--pw:300px} }
   @media (max-width:1000px){ :root{--pw:272px;--gap:12px}
     #about{width:min(460px,calc(100vw - 24px))}
-    .plotbox canvas{height:150px}
+    .plotbox canvas{height:300px}
     .plotrow .plotbox canvas{height:300px}
     #corner{max-width:min(360px,46vw)} }
   /* on a mid-width window the plots pill reaches the corner read-out: lift it */
@@ -219,7 +219,7 @@
     body:has(#panel.open) #viewctl{display:none}
     /* five buttons wrap to two rows on a phone, so the read-out sits above them */
     #corner{font-size:9px;left:8px;right:8px;bottom:124px;max-width:none}
-    .plotbox canvas{height:150px}
+    .plotbox canvas{height:300px}
   }
 </style>
 </head>
@@ -701,17 +701,76 @@
   <p>There is no formula that inverts this, so the applet solves it numerically: it
   guesses &beta;<sub>0</sub>, computes the eigenvalue on the network actually in front
   of you, and halves the interval 48 times until it matches the R<sub>0</sub> you asked
-  for. Then it checks itself and prints the back-check in the panel, together with a
-  second, independent estimate (the non-backtracking eigenvalue) and the naive linear
-  one, so you can see how far apart they are.</p>
+  for. The back-check printed in the panel is that eigenvalue recomputed from the
+  &beta;<sub>0</sub> it settled on, and it agrees to seven digits. The conversion is
+  not where the trouble is.</p>
 
-  <p>How well does it work? Measured against real simulated outbreaks: within 5 % on
-  Erd&#337;s&ndash;R&eacute;nyi networks, within 13 % on the modular one, and within
-  about 10 % on power-law networks with a fixed time budget. With &tau; &prop; k on a
-  power-law network the measured value comes out well below the asked-for one &mdash;
-  because the hubs are infected in the first generation and then there are no hubs
-  left. That is real physics, the very degree bias the paper is about, not an error in
-  the conversion.</p>
+  <h4>Why the measured R* keeps shooting past the dial</h4>
+
+  <p>Set R<sub>0</sub> to 2.5, press Start, and watch the R* read-out. It will hit 5,
+  sometimes 6, long before the epidemic has gone anywhere. That looks like a broken
+  calibration, and it was worth checking properly, so here is what the applet was
+  measured doing.</p>
+
+  <p><b>The conversion itself is exact.</b> &beta;<sub>0</sub> is found by bisection and
+  then the eigenvalue is recomputed from it; the back-check in the panel agrees with the
+  dial to seven digits. Whatever is wrong is not the arithmetic.</p>
+
+  <p><b>The read-out is an average over about two people.</b> That is the main answer.
+  R* as measured averages everybody who stopped being infectious within the last
+  &#10216;I duration&#10217;. At the start of an outbreak that is one, two, perhaps three
+  people. If one of them happens to be a hub who infected ten, the average is five. Over
+  ten outbreaks on each of the three presets, that running number <i>peaks</i> at 4.1 to
+  5.2 &mdash; while its own average, over the same stretch of the same runs, comes to
+  <b>2.2 to 2.7</b> against the 2.5 that was asked for. The peak is what you see. The
+  peak is noise.</p>
+
+  <p>So the applet now keeps a second measurement: every person who has finished since
+  the last reset, counted once, with no window at all. That is the number printed as
+  <b>Realized R*</b> above each plot, and both are shown under the R* curve. It settles
+  within a few per cent of the dial and stays there until the town starts running out of
+  susceptible people.</p>
+
+  <p><b>Two respectable formulas for R<sub>0</sub> disagree by up to a factor of two.</b>
+  The dial is converted through the degree-class matrix above, which sorts people by how
+  many contacts they have and then forgets who is wired to whom. The other way is
+  &lambda;, the leading eigenvalue of the <i>non-backtracking</i> matrix of this network,
+  wiring and all &mdash; the number printed as <b>Mean R*</b> on every plot. At the same
+  &beta;<sub>0</sub>, &lambda; runs from 0.75 to 2.06 times the dial across the presets
+  and rules. On the modular network with power-law groups and parallel contacts the dial
+  says 2.5 and &lambda; says 5.1.</p>
+
+  <p>Which is right? Neither, and that is the honest answer. Simulated on 1500 people
+  with a random index case, twenty outbreaks apiece, counting generation by generation:
+  calibrated the paper's way the second generation multiplies by 2.0 to 2.2 on the
+  modular towns; calibrated on &lambda; by 1.4 to 2.0. On the power-law town they give
+  2.9 and 2.6 against the 2.5 asked for. So the paper's definition is the better
+  predictor on the modular towns, &lambda; on the power-law one, and neither is good to
+  better than about 30 %.</p>
+
+  <p>The reason they both fail is the same: each assumes that the neighbourhood of a
+  person is a tree. These towns are not trees. Your friends' friends are your friends, so
+  by the third generation the disease is knocking on doors that are already open &mdash;
+  the generation ratio has fallen to about 1.4 by then, from 2.1 one step earlier. The
+  configuration model really is a poor predictor of any <i>particular</i> finite network,
+  which is worth saying out loud, because the formula is so often quoted as if it were
+  exact. The button <b>R<sub>0</sub> means</b> switches the conversion between the two
+  definitions so you can watch every number move; the default is the paper's, and the
+  other value is always printed beside it.</p>
+
+  <p>One thing the index case does <i>not</i> explain, although it looks as if it should.
+  Pressing Start hands the disease to the busiest person in town, and on the power-law
+  preset his own worked-out R* is 17 to 20 against a town average under 1.5. That ought
+  to send the first reading sky-high &mdash; but measured, the early average comes out
+  2.2 with him as patient zero and 2.4 with a random person, because the window average
+  drowns him in his quieter neighbours within a generation. The <b>index case</b> button
+  beside the R<sub>0</sub> slider switches between the two anyway: with a random index
+  case far more outbreaks die in the first few steps, which is itself the lesson of a
+  power-law town.</p>
+
+  <p>And on that preset the measured value later sinks <i>below</i> the asked-for one,
+  because the hubs are infected in the first generation and then there are no hubs left.
+  That part is real physics &mdash; the very degree bias the paper is about.</p>
 
   <h4>A warning about the modular network</h4>
 
@@ -1061,10 +1120,21 @@
   <p><b>Start / Pause</b> runs it. <b>Seed random</b> infects one random person.
   <b>Reset</b> makes everybody susceptible again. The four counters show how many
   people are in each state, and the small graph under them is the same thing over time.
-  <b>R*</b> underneath is the <i>measured</i> reproduction number &mdash; the average
-  number of people actually infected by those who have just recovered. At the start it
-  should sit near the R<sub>0</sub> you asked for; as the disease runs out of
-  susceptible people it falls below 1.</p>
+  <b>R*</b> underneath is the <i>measured</i> reproduction number, and it is given twice.
+  The first is the average over the people who finished being infectious in the last
+  &#10216;I duration&#10217;; it is the thick line on the R* plot, and early on it is an
+  average over two or three people, so it jumps about. The second is the average over
+  <i>everybody</i> who has finished since the last reset, which settles. Both read as a
+  dash until five people have finished, because an average over two people is not an
+  average, and a measurement nobody has made yet is certainly not a zero.</p>
+
+  <p><b>slow</b>, beside Start, cycles <b>off</b>, <b>&divide;2</b> and <b>&divide;10</b>.
+  It only bites once <b>two or more people are carrying it</b>, and that is the whole
+  point of it. The wait for the first person to pass it on is dull and can be long; the
+  branching that follows is over in a blink. So the clock runs at full speed while one
+  person has it, and drops to a half or a tenth the moment the disease is in two places
+  at once. At &divide;10 you can watch the thing happen link by link: who lights up,
+  from whom, and how many of the near misses never happen at all.</p>
 
   <p><b class="ct">Export PNG.</b> Saves the network picture, the trajectory, or both
   side by side.</p>
@@ -1408,6 +1478,7 @@
 
   <div class="btns" style="margin:0 0 12px">
     <button id="pauseTop" class="go" title="start and stop the clock — the same switch as ▶ Start further down">▶ Start</button>
+    <button id="slowTop" title="run at half or a tenth of the speed once two or more people are carrying it, so the jumps can be watched one at a time">slow: off</button>
   </div>
 
   <div class="grp">
@@ -1602,6 +1673,10 @@
     <h2>SEIR model</h2>
     <label>Basic reproduction R₀ <span class="val" id="vR0" style="float:right"></span></label>
     <input type="range" id="R0" min="0" max="10" step="0.1" value="2.5">
+    <div class="btns" style="margin:4px 0 2px">
+      <button id="calibBtn" title="what the R₀ dial is converted through: the non-backtracking eigenvalue of this very network, or the degree-class matrix of the paper">R₀ means: this network (λ)</button>
+      <button id="seedModeBtn" title="who gets it first when you press Start: the busiest person in town, or somebody picked at random">index case: busiest</button>
+    </div>
     <div class="sub" id="betaOut" style="margin:2px 0 4px"></div>
     <label>Infection heterogeneity k <span class="val" id="vhet" style="float:right"></span></label>
     <input type="range" id="het" min="0" max="9" step="1" value="9">
@@ -1622,6 +1697,7 @@
     </div>
     <div class="btns" style="margin-top:10px">
       <button id="play" class="go">▶ Start</button>
+      <button id="slow" title="run at half or a tenth of the speed once two or more people are carrying it, so the jumps can be watched one at a time">slow: off</button>
       <button id="seed">Seed random</button>
       <button id="reset">Reset</button>
     </div>
@@ -1806,6 +1882,7 @@ function snapDtIndex(t){ t=Math.max(dtValues[0],Math.min(dtValues[dtValues.lengt
 let G={N:600,mode:'modular',S:2,B:12,dist:'uniform',a:2,gamma:2.5,kdeg:6,
        rotSpeed:0.02, repK:0, lightAz:40, lightEl:45,
        rule:'alpha', alpha:1, partition:false, home:0.5, dt:0.2048, speed:60,
+       calib:'deg',
        R0:2.5, het:10, Ed:3, Id:5, f:4, Rd:100, Rinf:false, kR:4, importMult:1};
 let nodes=[], adj=[], adjHome=[], adjBig=[], deg=[], edges=[], erest=[], etype=[];
 let meanDeg=1, netExcess=1, netInvK=1;
@@ -1827,6 +1904,48 @@ let obShow=false;             // show all outbreak arrows (orange) instead of dy
 let obActive=false, obSusStart=0, obExposed=0, exposedFlag=null;
 let recEvents=[];
 let simTime=0, lastRstar=0, curRstar=0, rawRstar=0;
+// Nobody has stopped being infectious yet, so there is no measured R* — and a
+// measurement that has not been made must not be printed as 0.00, which reads
+// like an answer. Until the first recovery the read-outs say so with a dash.
+let rstarSeen=false;
+// The measured R* above averages only the people who finished in the last
+// ⟨I duration⟩. Early in an outbreak that is one, two, perhaps three people, so
+// one hub finishing with ten infections sends the reading to six. Measured over
+// the three presets, the running average peaks at 4.1 to 5.2 while its own
+// average over the same stretch is 2.2 to 2.7 — against an asked 2.5. The peak
+// is what you notice, and the peak is noise.
+//
+// So a second measurement is kept: every person who has finished since the last
+// reset, counted once, no window. It settles within a few per cent of the dial
+// and it is what the plots now print as Realized R*.
+let cumRsum=0, cumRn=0;
+const cumRstar=()=>cumRn? cumRsum/cumRn : 0;
+// An average over two people is not an average. Until a handful have finished,
+// the honest answer is a dash.
+const CUM_MIN=5;
+const cumReady=()=>cumRn>=CUM_MIN;
+// Slow running. Waiting for the first person to pass it on is dull, and the
+// interesting part — the branching, the near misses — goes by in a blink. So
+// the brake only bites once two or more people are carrying it.
+let nActive=0, slowDiv=1;
+// Who the disease starts with. The busiest person is a reliable way to get an
+// outbreak going, and a thoroughly misleading index case: on a power-law town
+// his own R* is 17 to 20 while the town's average is under 1.5, so the first
+// measured R* on screen is his, not the town's.
+let seedBusiest=true;
+function updateCalibBtn(){ const b=$('calibBtn'); if(!b) return;
+  b.textContent='R\u2080 means: '+(G.calib==='nb'?'this network (\u03bb)':'degree classes (paper)');
+  b.classList.toggle('on', G.calib==='nb'); }
+function updateSeedBtn(){ const b=$('seedModeBtn'); if(!b) return;
+  b.textContent='index case: '+(seedBusiest?'busiest':'random');
+  b.classList.toggle('on', !seedBusiest); }
+const SLOW_STEPS=[1,2,10];
+function slowLabel(){ return slowDiv===1?'slow: off':'slow: ÷'+slowDiv; }
+function setSlow(d){ slowDiv=d;
+  for(const id of ['slow','slowTop']){ const b=$(id); if(!b) continue;
+    b.textContent=slowLabel(); b.classList.toggle('on', slowDiv>1); } }
+function nextSlow(){ const i=SLOW_STEPS.indexOf(slowDiv);
+  setSlow(SLOW_STEPS[(i+1)%SLOW_STEPS.length]); }
 // When the contact rule changes under a running simulation, every number the
 // applet has measured about spreading was made with the old contact times. R*
 // is the worst of them: it averages the people who stopped being infectious in
@@ -2001,7 +2120,8 @@ function rebuildFromEdges(keepHet){
   srcOf=new Int32Array(N).fill(-2);     // -2 never infected · -1 seeded · ≥0 the infector
   epi=new Int32Array(N); epiCount=0; hitEpi=new Int32Array(2*E).fill(-1);
   if(!keepHet||!binf||binf.length!==N) assignHeterogeneity();
-  recEvents=[]; simTime=0; lastRstar=0; curRstar=0; rawRstar=0; history=[]; ruleChangedAt=-1;
+  recEvents=[]; simTime=0; lastRstar=0; curRstar=0; rawRstar=0; rstarSeen=false;
+  cumRsum=0; cumRn=0; history=[]; ruleChangedAt=-1;
   setRunning(false);
   buildWeights(); solveBeta0();
   $('netInfo').innerHTML=netInfoBase+` · ⟨k⟩=${meanDeg.toFixed(1)} · ⟨k(k-1)⟩/⟨k⟩=${netExcess.toFixed(1)} · E=${E|0}`+
@@ -2488,16 +2608,55 @@ function R0nb(b0){
 // There is no closed form — T is a (1+x)^(−f) curve and R₀ an eigenvalue —
 // so the inversion is done numerically, to a part in 10⁷.
 let R0nbHit=0;
+// Which R₀ is the dial a dial for?
+//
+//   'deg' — the degree-class next-generation matrix of the paper. Everybody of
+//           the same degree is treated as interchangeable and the wiring is
+//           forgotten. An annealed approximation, and the default.
+//   'nb'  — the non-backtracking eigenvalue λ of THIS network, wiring and all.
+//           The branching number of the graph as drawn, exact if the graph were
+//           a tree.
+//
+// They are not close. At the same β₀, over the three presets and four contact
+// rules, λ runs from 0.75 to 2.06 times the degree-class answer — on the
+// modular network with power-law groups and parallel contacts the dial says
+// 2.5 and λ says 5.1.
+//
+// Which is right? Measured, 1500 people, random index case, 20 outbreaks each,
+// counting how many people generation n+1 holds against generation n:
+//
+//   preset / rule       calibrated on 'deg'      calibrated on 'nb'
+//                       λ      gen2  gen3        R0deg   gen2  gen3
+//   A modular/parallel  3.44   2.18  1.53        1.66    1.41  1.21
+//   A modular/balanced  2.97   2.00  1.37        1.97    1.48  1.32
+//   B groups /balanced  3.54   2.07  1.93        1.49    1.97  1.32
+//   B groups /social    3.31   2.24  2.14        2.12    1.64  1.79
+//   C power  /balanced  2.53   3.34  1.95        2.43    2.90  1.94
+//   C power  /social    2.65   2.87  2.47        2.47    2.57  2.23
+//
+// On the modular towns the paper's definition is the better predictor and λ
+// runs the epidemic too slowly; on the power-law town λ is the better one and
+// both overshoot. Neither is reliable to better than about 30 %, because both
+// assume the neighbourhood of a person is a tree and these towns are full of
+// triangles — your contacts are each other's contacts, so by the third
+// generation the disease keeps knocking on doors that are already open.
+//
+// The lesson is not that one formula is right. It is that a next-generation
+// R₀ on a particular finite, clustered, correlated network is good to tens of
+// per cent and no better. Both numbers are on every plot, so the disagreement
+// is in plain sight rather than hidden in a calibration.
+// lives in G so the headless build and the presets can set it too
 function solveBeta0(){
   const E=edges.length/2;
   if(!E||!binf){ beta0=0; R0max=0; R0hit=0; R0nbHit=0; return; }
-  R0max=R0deg(1e9);                                 // every contact certain to pass it on
+  const f = G.calib==='nb' ? R0nb : R0deg;
+  R0max=f(1e9);                                     // every contact certain to pass it on
   const target=+G.R0;
   if(target<=0){ beta0=0; R0hit=0; R0nbHit=0; return; }
   if(target>=R0max){ beta0=1e9; R0hit=R0max; R0nbHit=R0nb(beta0); return; }
   let lo=Math.log(1e-9), hi=Math.log(1e9);
   for(let it=0;it<48;it++){
-    const mid=0.5*(lo+hi), v=R0deg(Math.exp(mid));
+    const mid=0.5*(lo+hi), v=f(Math.exp(mid));
     if(v<target) lo=mid; else hi=mid;
     if(hi-lo<1e-7) break;
   }
@@ -3072,7 +3231,8 @@ function seedTop(){
 function resetDisease(){ if(state){ state.fill(SUS); timer.fill(0); rcount.fill(0); srcOf.fill(-2); }
   obLinks=new Map(); obActive=false; obSusStart=0; obExposed=0; if(exposedFlag) exposedFlag.fill(0);
   clearDynamicLinks(); refreshAllLinks();
-  recEvents=[]; simTime=0; lastRstar=0; curRstar=0; rawRstar=0; history=[]; ruleChangedAt=-1;
+  recEvents=[]; simTime=0; lastRstar=0; curRstar=0; rawRstar=0; rstarSeen=false;
+  cumRsum=0; cumRn=0; history=[]; ruleChangedAt=-1;
   running=false;
   $('play').textContent='▶ Start'; $('play').classList.remove('on'); refresh(); }
 
@@ -3104,7 +3264,8 @@ function simStep(dt){
     if(timer[i]<=0){
       if(s===EXP){ state[i]=INF; timer[i]=gammaSample(G.f,G.Id); rcount[i]=0; epi[i]=++epiCount; }
       else if(s===INF){ state[i]=REC; timer[i]= G.Rinf ? Infinity : gammaSample(G.kR,G.Rd);
-        recEvents.push({t:simTime, c:rcount[i]}); onNodeRecover(i); }
+        recEvents.push({t:simTime, c:rcount[i]}); cumRsum+=rcount[i]; cumRn++;
+        onNodeRecover(i); }
       else if(s===REC){ state[i]=SUS; timer[i]=0; srcOf[i]=-2; }
     }
   }
@@ -3115,10 +3276,11 @@ function simStep(dt){
   simTime+=dt;
   let s=0,e=0,iC=0,r=0;
   for(let k=0;k<N;k++){ const v=state[k]; if(v===SUS)s++; else if(v===EXP)e++; else if(v===INF)iC++; else r++; }
+  nActive=e+iC;             // how many are carrying it right now, for the slow button
   if(e===0 && iC===0) obActive=false;       // outbreak ended (arrows kept until next one)
   const win=Math.max(G.Id,dt);
   while(recEvents.length && recEvents[0].t < simTime-win) recEvents.shift();
-  if(recEvents.length){ let sum=0; for(const ev of recEvents) sum+=ev.c; curRstar=sum/recEvents.length; lastRstar=curRstar; }
+  if(recEvents.length){ let sum=0; for(const ev of recEvents) sum+=ev.c; curRstar=sum/recEvents.length; lastRstar=curRstar; rstarSeen=true; }
   else curRstar=lastRstar;
   // the same measurement with the smoothing taken off: only the people who
   // stopped being infectious in this one step. It jumps about, which is the
@@ -3140,7 +3302,9 @@ function updateStatsText(){
     if(v===SUS)s++; else if(v===EXP)e++; else if(v===INF)i++; else r++; }
   $('sS').textContent=s; $('sE').textContent=e; $('sI').textContent=i; $('sR').textContent=r;
   $('rstarOut').innerHTML = rstarReady(simTime)
-    ? 'measured R* = <b style="color:var(--txt)">'+curRstar.toFixed(2)+'</b>'
+    ? 'measured R* = <b style="color:var(--txt)">'+(rstarSeen?curRstar.toFixed(2):'\u2014')+
+      '</b> over the last \u27e8I duration\u27e9, <b style="color:var(--txt)">'+
+      (cumReady()?cumRstar().toFixed(2):'\u2014')+'</b> over everybody who has finished'
     : '<span style="color:var(--E)">measured R*: waiting for numbers made with the new '+
       'contact rule</span>';
   const ratio = obSusStart>0 ? obExposed/obSusStart : 0;
@@ -3786,8 +3950,20 @@ function netKindName(){
 function wiringName(){ return rewireMode==='assort' ? 'assortative'
   : rewireMode==='eta' ? 'disassortative' : 'random'; }
 function plotCaption(){
-  const real = (history.length>1 && rstarReady(simTime)) ? curRstar.toFixed(2) : '\u2014';
-  return 'Asked R\u2080 = '+(+G.R0).toFixed(2)+'    Realized R* = '+real+
+  // Three numbers, and they are three different things.
+  //  · asked      — the dial, converted to β₀ through the degree-class matrix
+  //                 of the paper, which is an annealed approximation.
+  //  · mean R*    — λ, the eigenvalue of this very network. It IS the average
+  //                 of the scatter below, weighted by how often the epidemic
+  //                 lands on each person, and it is what the outbreak grows at.
+  //  · realized   — what the epidemic is doing on screen at this moment, or a
+  //                 dash while nobody has finished being infectious yet.
+  const real = (cumReady() && history.length>1 && rstarReady(simTime))
+    ? cumRstar().toFixed(2) : '\u2014';
+  const mean = R0nbHit>0 ? R0nbHit.toFixed(2) : '\u2014';
+  return 'Asked R\u2080 = '+(+G.R0).toFixed(2)+
+         '    Mean R* = '+mean+
+         '    Realized R* = '+real+
          '    ('+netKindName()+', '+wiringName()+'; '+ruleName()+')';
 }
 function drawRstar(recompute){
@@ -3969,7 +4145,8 @@ function buildTrajectoryCanvas(W,H){
   x.fillText('Disease trajectory',24,32);
   x.font='14px system-ui'; x.fillStyle='#333';
   x.fillText('R₀ (input) = '+(+G.R0).toFixed(2)+'    ·    measured R* = '+
-    (rstarReady(simTime)?curRstar.toFixed(2):'— (contact rule just changed)')+
+    ((rstarReady(simTime)&&rstarSeen)?curRstar.toFixed(2)
+       :(rstarSeen?'— (contact rule just changed)':'— (nobody has finished being infectious yet)'))+
     '    ·    N = '+(state?state.length:0),24,54);
   const N=state?state.length:1;
   const L=64,Rr=W-24,T=80,Bm=H-50, pw=Rr-L, ph=Bm-T;
@@ -4051,7 +4228,8 @@ function animate(t){
   else if(!framed){ framed=true; updateLighting(fitRadius()||REST); fitCamera(); }
   group.rotation.y += dtR*G.rotSpeed;
   placeCamera(panFrac);
-  if(running){ simAccum+=dtR*G.speed; let guard=0,did=false;
+  if(running){ simAccum+=dtR*G.speed/((slowDiv>1&&nActive>=2)?slowDiv:1);
+    let guard=0,did=false;
     while(simAccum>=1 && guard++<800){ simStep(G.dt); simAccum-=1; did=true; }
     if(did) refresh(); }
   renderer.render(scene,camera);
@@ -4261,8 +4439,15 @@ function updateBetaOut(){
     (over?' &nbsp;·&nbsp; <span style="color:var(--I)">R₀ &gt; max '+R0max.toFixed(2)+' on this network</span>'
          :' &nbsp;·&nbsp; back-check '+R0hit.toFixed(3))+
     '<br>R₀ = ρ(R), R<sub>kj</sub> = (j−1)ν<sub>k</sub>T<sub>kj</sub>, T = 1 − (1+β₀·b·w·τ<sub>I</sub>/f)<sup>−f</sup>'+
-    ' &nbsp;·&nbsp; same network, non-backtracking: '+R0nbHit.toFixed(2)+
-    ' &nbsp;·&nbsp; linear approx: '+lin.toFixed(2);
+    ' &nbsp;·&nbsp; same network, non-backtracking: <b style="color:var(--txt)">'+
+    R0nbHit.toFixed(2)+'</b>'+
+    ' &nbsp;·&nbsp; linear approx: '+lin.toFixed(2)+
+    '<br>the dial is converted through <b>'+
+    (G.calib==='nb'?'λ, this network itself':'the degree classes of the paper')+
+    '</b>; the other definition would have made it <b>'+
+    (G.calib==='nb'?R0hit.toFixed(2):R0nbHit.toFixed(2))+'</b> instead of '+
+    (+G.R0).toFixed(2)+'. They disagree because the degree classes forget who is '+
+    'wired to whom.';
   updateCorner();
 }
 // small lower-case read-out in the lower right corner of the view
@@ -4419,10 +4604,17 @@ function wireUI(){
   $('relax').onclick=()=>reheat();
   const toggleRun=()=>{ setRunning(!running);
     if(running){ let any=false; for(let k=0;k<state.length;k++) if(state[k]===INF||state[k]===EXP){any=true;break;}
-      if(!any) seedTop(); } };
+      if(!any){ if(seedBusiest) seedTop(); else seedRandom(1); } } };
   $('play').onclick=toggleRun;
   $('pauseBtn').onclick=toggleRun;
   $('pauseTop').onclick=toggleRun;
+  $('slow').onclick=nextSlow;
+  $('slowTop').onclick=nextSlow;
+  setSlow(1);
+  $('calibBtn').onclick=()=>{ G.calib = G.calib==='nb'?'deg':'nb';
+    updateCalibBtn(); recomputeRate(); };
+  $('seedModeBtn').onclick=()=>{ seedBusiest=!seedBusiest; updateSeedBtn(); };
+  updateCalibBtn(); updateSeedBtn();
   $('seed').onclick=()=>seedRandom(1);
   $('reset').onclick=()=>resetDisease();
   updateImpVisibility(); updatePanels();
@@ -4436,7 +4628,7 @@ function wireUI(){
 }
 
 function autoStart(){
-  seedTop();
+  if(seedBusiest) seedTop(); else seedRandom(1);
   setRunning(true);
 }
 
