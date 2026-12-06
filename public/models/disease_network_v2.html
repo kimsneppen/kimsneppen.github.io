@@ -150,6 +150,15 @@
   #netStats .vl{flex:0 0 auto;min-width:150px;color:var(--acc);font-weight:700;
     font-variant-numeric:tabular-nums}
   #netStats .ex{flex:1 1 240px;color:var(--mut);font-size:11px}
+  #plotBar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+    color:var(--mut);font-size:11px;margin:4px 18px 0 0}
+  #plotBar button{flex:none;min-width:0;padding:3px 10px;font-size:11px}
+  #rsBar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;
+    margin:16px 0 2px;color:var(--mut);font-size:11px}
+  #rsBar button{flex:none;min-width:0;padding:3px 10px;font-size:11px}
+  #rsBar .grp{display:flex;gap:5px;align-items:center;white-space:nowrap}
+  #rsBar input{width:52px;background:#0c1222;border:1px solid var(--line);
+    color:var(--txt);border-radius:4px;padding:2px 5px;font-size:11px;text-align:right}
   #netStats .plotrow{margin:16px 0 2px}
   #netStats .plotrow .plotbox{margin-top:0}
   #netStats .plotrow .plotbox canvas{height:300px}
@@ -237,7 +246,7 @@
       scroll wheel, work the size slider.</div>
     <h4>Spin</h4>
     <label>Rotation speed <span class="val" id="vrot2" style="float:right"></span></label>
-    <input type="range" id="rot2" min="0" max="100" step="1" value="4">
+    <input type="range" id="rot2" min="0" max="7" step="1" value="3">
     <h4>Light and shadow</h4>
     <label>Direction <span class="val" id="vlaz" style="float:right"></span></label>
     <input type="range" id="lazR" min="0" max="355" step="5" value="40">
@@ -1089,8 +1098,23 @@
 
   <h4>The plots below</h4>
 
-  <p>Scroll down, or use the pill at the bottom. There are four of them and a block of
-  numbers.</p>
+  <p>Scroll down, or use the pill at the bottom. There are two plots about time, a block
+  of numbers about the network, and four plots about the people in it.</p>
+
+  <p>Two things are true of every one of them. Each carries a line in bold above it:
+  <b>Asked R<sub>0</sub></b>, the dial you set; <b>Realized R*</b>, what the epidemic is
+  actually doing right now, or a dash if nothing has run long enough to say; and then, in
+  brackets, which network this is, how it was wired, and which contact rule is running.
+  That line is there so that a saved picture still knows what it is a picture of. Nobody
+  can reconstruct the settings from a cloud of dots three weeks later.</p>
+
+  <p>And each has <b>.png</b> and <b>sq</b> beside its title. Both save the plot as a
+  picture on white paper with black lettering, with the lines drawn 80 % thicker than on
+  screen &mdash; a line that looks right on a glowing screen looks like a scratch on paper.
+  <b>.png</b> gives the usual wide shape, <b>sq</b> a square one, which is what a journal
+  column usually wants. The <b>plots: colour</b> button at the top switches every plot on
+  the page to black and white and grey shades, so you can see on screen what the printed
+  version will look like before you save it.</p>
 
   <p><b class="ct">Exposed &amp; Infectious vs time</b> is the epidemic curve &mdash; the
   thing on the news. <b>Outbreak arrows</b> marks each fresh introduction.</p>
@@ -1168,11 +1192,38 @@
   do. On a linear axis the single busiest person sets the top of the scale at fifteen or
   twenty, everybody else is crushed into the bottom few per cent of the picture, and a
   fourfold change in the typical person is invisible &mdash; the plot looks identical under
-  two rules that are not remotely the same. The <b>scale</b> button cycles
-  log&ndash;log, log&ndash;lin and linear, exactly as on the two histograms. One thing a
-  logarithmic axis cannot show is zero, so the people with a single contact, who score
-  exactly 0, drop off it; the note counts them, and linear brings them back, sitting on the
-  floor where they belong.</p>
+  two rules that are not remotely the same.</p>
+
+  <p>So there is a bar of controls just above the four plots, and all four obey it
+  together. That is deliberate: the point of the lower two is to be read against the upper
+  two, and that only works if the k axis means the same thing in all four.</p>
+
+  <p>The <b>scale</b> button cycles three settings. <b>log&ndash;log</b> puts both axes on
+  logarithms, which is what a power-law network wants: a power law becomes a straight line,
+  and the fitted exponent in the note is the slope you are looking at. <b>lin&ndash;log</b>
+  keeps k linear and leaves R* logarithmic &mdash; useful when the degrees only run from 1
+  to 20 but R* still runs over decades. <b>lin&ndash;lin</b> is both axes plain.</p>
+
+  <p>The ranges start somewhere sensible and you can override all four. On a logarithmic
+  R* axis the floor starts at <b>0.2</b> and the ceiling at the largest value there is: below
+  0.2 is a region nobody cares about, and letting one person at 0.003 set the scale wastes
+  nine tenths of the picture. On a linear k axis the default stops at <b>25</b>, because on
+  most of these networks almost everybody is below that. Type into the four boxes
+  &mdash; <b>x from … to …</b> and <b>y from … to …</b> &mdash; to pin any of them yourself,
+  leave a box empty to let the applet choose, and press <b>reset ranges</b> to clear the
+  lot.</p>
+
+  <p>Cropping an axis hides people, which is a real cost, and <b>beyond the axis</b> is the
+  answer to it. Switch it on and everybody past the right-hand end is piled into the last
+  column instead of vanishing: at a cut of 25, the person with 60 contacts is drawn at 25.
+  The column stops being &ldquo;people with exactly 25 contacts&rdquo; and becomes
+  &ldquo;25 and up&rdquo;, so read it as a total, not as a value &mdash; but nothing has
+  been thrown away, and the dashed mean through that column is the mean of everybody out
+  there in the tail.</p>
+
+  <p>One thing a logarithmic axis cannot show is zero, so the people with a single contact,
+  who score exactly 0, drop off it; the note counts them, and <b>lin&ndash;lin</b> brings
+  them back, sitting on the floor where they belong.</p>
 
   <p>Two things to look at. People with one contact score exactly zero: their only link is
   the one they caught it on. And the plain average over people need not come anywhere near
@@ -1189,6 +1240,64 @@
   them was infectious for about that long before <i>that</i> &mdash; so for two infectious
   periods after the change, any figure would be part old rule and part new. The two plots
   here, being arithmetic rather than measurement, are redone on the spot.</p>
+
+  <p>Underneath those two sit two more, on the same k axis, and they are the two halves
+  that R* is made of.</p>
+
+  <p><b class="ct">Contact time per person</b> on the left is simply &tau;, the total time
+  each person spends with anybody at all, under whichever rule is running, scattered against
+  how many people he spends it with. The rule is nothing but a decision about this plot,
+  and every rule is normalised so that the average &tau; over all 600 people is exactly 1.
+  So the question each rule answers is: who gets more than his share of the day, and who
+  gets less?</p>
+
+  <p>Under <b>&alpha; = 0</b>, parallel contacts, the answer is a dead straight line.
+  &tau; = 0.223&middot;k on the network as it stands here: 0.45 at k = 2, 2.23 at k = 10,
+  44.7 for the busiest person in town. Twice the contacts, twice the time, and by the top
+  of that scale the day has become forty days long.</p>
+
+  <p>Under <b>&alpha; = 1</b>, balanced, it is nearly flat: about 1.14 at k = 2 and 1.43 at
+  k = 10, where the parallel rule had already gone from 0.45 to 2.23. Nearly, not exactly,
+  and the reason is worth knowing. The weight on a link is
+  1/(k<sub>i</sub>k<sub>j</sub>), so your own total depends on <i>whose</i> days you are
+  sharing: sit next to quiet people and you keep more of yours. That is also why the cloud
+  at any one k is so tall. <b>Social</b> and <b>Sexual</b> are the two measured curves, and
+  they lie in between.</p>
+
+  <p><b class="ct">Exposure per person</b> on the right is the other side of the same link:
+  how many infections a person would catch if every single one of his contacts had it at
+  once. Add up, over his neighbours j, the chance that j passes it to him. Double hits
+  count &mdash; two infected friends is two chances, not one &mdash; so this number can
+  climb past 1 and quite often does.</p>
+
+  <p>Put the two together and you have the plot above. Contact time says how much a person
+  gives out, exposure says how much he takes in, and R* is what the disease does with both.
+  Line the three up and you catch something that is easy to get wrong.</p>
+
+  <p>Under &alpha; = 1 contact time is nearly flat. Everybody has about the same day. So
+  you would expect R* to be flat as well &mdash; and it is not: 0.71 at k = 2, 2.20 at
+  k = 5, 4.54 at k = 10. The fitted exponent says k<sup>0.95</sup>, which is very nearly
+  proportional to k.</p>
+
+  <p>The reason is in the shape of T. A link only ever delivers the disease once, so
+  T can never pass 1, and it bends over as the contact time on it grows. Now take two
+  people with the same total &tau; = 1. The quiet one spends it as two links of 0.5 each;
+  the busy one as twenty links of 0.05. Put those through the formula with the settings
+  the applet starts from and the quiet one&rsquo;s links come out at T = 0.76 each, the
+  busy one&rsquo;s at T = 0.156 each. Multiply up: 2 &times; 0.76 = <b>1.5</b> infections
+  against 20 &times; 0.156 = <b>3.1</b>. Twice as many, out of exactly the same total
+  time.</p>
+
+  <p>The busy one&rsquo;s links are all down in the straight part of the curve, where
+  nothing is wasted. The quiet one&rsquo;s two links are up in the bend: 0.5 of contact
+  time buys 0.76 of an infection rather than the 1.73 it would buy if the curve ran
+  straight. Giving everybody the same day does not make them equally dangerous, because
+  the day is not what runs out &mdash; the <i>person at the other end</i> is.</p>
+
+  <p>Exposure, meanwhile, climbs with k under every rule, from 0.14 to 2.70 across
+  k = 1 to 20 under &alpha; = 0 and from 0.81 to 7.24 under &alpha; = 1. That is the real
+  reason hubs are infected early: not that they are better at passing it on, but that so
+  many arrows point at them.</p>
 
   <p><b class="ct">What the network measures</b>, the block above them, is every
   number the applet works out about the network: how many people and links, whether it is
@@ -1211,6 +1320,67 @@
       time. The links inside the little clusters go fat and the ones between them go
       thin. Watch how long the disease takes to cross the town.</li>
   </ul>
+
+  <h4>References</h4>
+
+  <p>Everything the applet measures comes from somewhere, and here is where. The first is
+  the paper this applet was built for; the rest are the papers behind the particular
+  measurements and recipes it uses, in the order you meet them above.</p>
+
+  <ol style="font-size:12px;line-height:1.7;padding-left:20px">
+    <li><b>Aravinda, Freedman, Hvid, Sneppen &amp; Frost Nielsen</b>, &ldquo;What&rsquo;s in
+      a contact? Limited contact time reshapes epidemics on networks&rdquo;,
+      <a href="https://arxiv.org/abs/2612.00120" target="_blank" rel="noopener"
+         style="color:var(--acc)">arXiv:2612.00120</a> (2026).
+      <i>The model, the &alpha; dial, the threshold condition &lambda; &gt; 3 &minus; 2&alpha;,
+      and every figure this applet reproduces.</i></li>
+
+    <li><b>Pastor-Satorras &amp; Vespignani</b>, &ldquo;Epidemic spreading in scale-free
+      networks&rdquo;,
+      <a href="https://doi.org/10.1103/PhysRevLett.86.3200" target="_blank" rel="noopener"
+         style="color:var(--acc)">Phys. Rev. Lett. <b>86</b>, 3200 (2001)</a>.
+      <i>The vanishing threshold on a scale-free network &mdash; the result the paper above
+      is an argument with.</i></li>
+
+    <li><b>Danon, Read, House, Vernon &amp; Keeling</b>, &ldquo;Social encounter networks:
+      characterizing Great Britain&rdquo;,
+      <a href="https://doi.org/10.1098/rspb.2013.1037" target="_blank" rel="noopener"
+         style="color:var(--acc)">Proc. R. Soc. B <b>280</b>, 20131037 (2013)</a>.
+      <i>Over 5000 people recorded who they met and for how long. Contact counts have a long
+      tail; total contact time has a much shorter one. That is the <b>Social &tau;</b>
+      button.</i></li>
+
+    <li><b>The RADAR cohort</b>, sexual acts and partners.
+      <i>The measurements behind the <b>Sexual &tau;</b> button, where the total does keep
+      growing with the number of partners. Cited in full in reference 1; the applet fits the
+      shape &tau;<sub>k</sub> = 25/k + 6.5k to it.</i></li>
+
+    <li><b>Maslov &amp; Sneppen</b>, &ldquo;Specificity and stability in topology of protein
+      networks&rdquo;,
+      <a href="https://doi.org/10.1126/science.1065103" target="_blank" rel="noopener"
+         style="color:var(--acc)">Science <b>296</b>, 910 (2002)</a>.
+      <i>The double-edge swap that moves who is wired to whom while leaving every single
+      degree alone &mdash; the engine under the rewiring buttons, and under the stitching
+      that keeps a network in one piece.</i></li>
+
+    <li><b>Newman</b>, &ldquo;Assortative mixing in networks&rdquo;,
+      <a href="https://doi.org/10.1103/PhysRevLett.89.208701" target="_blank" rel="noopener"
+         style="color:var(--acc)">Phys. Rev. Lett. <b>89</b>, 208701 (2002)</a>.
+      <i>The degree assortativity r in the measures block.</i></li>
+
+    <li><b>Trusina, Maslov, Minnhagen &amp; Sneppen</b>, &ldquo;Hierarchy measures in complex
+      networks&rdquo;,
+      <a href="https://doi.org/10.1103/PhysRevLett.92.178702" target="_blank" rel="noopener"
+         style="color:var(--acc)">Phys. Rev. Lett. <b>92</b>, 178702 (2004)</a>.
+      <i>The hierarchy &#8497; beside it, which reads whole routes where r reads one link.</i></li>
+
+    <li><b>Axelsen, Bernhardsson, Rosvall, Sneppen &amp; Trusina</b>, &ldquo;Degree landscapes
+      in scale-free networks&rdquo;,
+      <a href="https://doi.org/10.1103/PhysRevE.74.036119" target="_blank" rel="noopener"
+         style="color:var(--acc)">Phys. Rev. E <b>74</b>, 036119 (2006)</a>.
+      <i>Steering the degree correlations with those swaps rather than merely randomising
+      them &mdash; the assortative and random-&eta; buttons.</i></li>
+  </ol>
 
   <p class="q" style="margin-top:14px">Model and figures: Aravinda, Freedman, Hvid,
   Sneppen &amp; Frost Nielsen, <i>What&rsquo;s in a contact? Limited contact time
@@ -1264,7 +1434,7 @@
     <input type="range" id="N" min="100" max="5000" step="100" value="600">
     <div class="twocol" style="margin-top:6px">
       <div><label style="margin-top:0">Rotation <span class="val" id="vrot" style="float:right"></span></label>
-        <input type="range" id="rot" min="0" max="100" step="1" value="4"></div>
+        <input type="range" id="rot" min="0" max="7" step="1" value="3"></div>
       <div><label style="margin-top:0">Hub repulsion <span class="val" id="vrepk" style="float:right"></span></label>
         <input type="range" id="repk" min="0" max="50" step="0.5" value="0"></div>
     </div>
@@ -1482,10 +1652,17 @@
 </div>
 
 <div id="plots">
+  <div id="plotBar">
+    <button id="bwBtn" title="white paper and grey shades instead of colour, on screen and in every saved picture">plots: colour</button>
+    <span>every plot carries the line <b>Asked R₀ · Realized R* (network, wiring; rule)</b>,
+      and every plot saves as .png or as a square sq</span>
+  </div>
   <div class="plotbox">
     <h3>Exposed &amp; Infectious vs time
       <span class="lg" id="eiInfo"></span>
       <button id="obBtn">Outbreak arrows: off</button>
+      <button id="eiPng" title="save this plot as a .png">.png</button>
+      <button id="eiSq" title="save this plot as a square .png">sq</button>
     </h3>
     <canvas id="plotEI"></canvas>
   </div>
@@ -1495,7 +1672,9 @@
         thin: raw, just the people who finished this step &middot;
         grey dashes = 1 &middot; amber dashes = the R&#8320; you asked for &middot;
         amber band = contact rule changed, nothing shown until the numbers are its own
-        &nbsp;— x: time</span></h3>
+        &nbsp;— x: time</span>
+      <button id="rPng" title="save this plot as a .png">.png</button>
+      <button id="rSq" title="save this plot as a square .png">sq</button></h3>
     <canvas id="plotR"></canvas>
   </div>
   <div class="plotrow">
@@ -1528,22 +1707,52 @@
       plots again whenever you change the contact rule, since those depend on it.</div>
     <div id="netStatLines"></div>
 
-    <div class="plotrow" id="rstarRow">
+    <div id="rsBar">
+      <button id="rsScale" title="log–log spreads a power-law network out · lin–log keeps a linear k · lin–lin keeps the people who score exactly 0">scale: log–log</button>
+      <button id="rsBeyondBtn" title="pile everybody past the end of the x axis into its last column, so cropping the axis loses nobody">beyond the axis: off</button>
+      <span class="grp">x from <input id="rsXmin" placeholder="auto"> to
+        <input id="rsXmax" placeholder="25"></span>
+      <span class="grp">y from <input id="rsYmin" placeholder="0.2"> to
+        <input id="rsYmax" placeholder="max"></span>
+      <button id="rsReset" title="back to the automatic ranges">reset ranges</button>
+      <span>the four plots below share these axes</span>
+    </div>
+
+    <div class="plotrow">
       <div class="plotbox">
         <h3>R* per person, worked out
-          <button id="rsScale1" title="log–log spreads a power-law network out; linear keeps the people who score exactly 0">scale: log–log</button>
           <button id="rsPng1" title="save this plot as a .png">.png</button>
+          <button id="rsSq1" title="save this plot as a square .png">sq</button>
         </h3>
         <div class="plotnote" id="rsInfo1"></div>
         <canvas id="plotRs1"></canvas>
       </div>
       <div class="plotbox">
         <h3>R* per person, as the epidemic weights it
-          <button id="rsScale2" title="log–log spreads a power-law network out; linear keeps the people who score exactly 0">scale: log–log</button>
           <button id="rsPng2" title="save this plot as a .png">.png</button>
+          <button id="rsSq2" title="save this plot as a square .png">sq</button>
         </h3>
         <div class="plotnote" id="rsInfo2"></div>
         <canvas id="plotRs2"></canvas>
+      </div>
+    </div>
+
+    <div class="plotrow">
+      <div class="plotbox">
+        <h3>Contact time per person
+          <button id="rsPng3" title="save this plot as a .png">.png</button>
+          <button id="rsSq3" title="save this plot as a square .png">sq</button>
+        </h3>
+        <div class="plotnote" id="rsInfo3"></div>
+        <canvas id="plotRs3"></canvas>
+      </div>
+      <div class="plotbox">
+        <h3>Exposure per person
+          <button id="rsPng4" title="save this plot as a .png">.png</button>
+          <button id="rsSq4" title="save this plot as a square .png">sq</button>
+        </h3>
+        <div class="plotnote" id="rsInfo4"></div>
+        <canvas id="plotRs4"></canvas>
       </div>
     </div>
   </div>
@@ -1595,7 +1804,7 @@ function snapDtIndex(t){ t=Math.max(dtValues[0],Math.min(dtValues[dtValues.lengt
 
 // ---------- state ----------
 let G={N:600,mode:'modular',S:2,B:12,dist:'uniform',a:2,gamma:2.5,kdeg:6,
-       rotSpeed:0.04, repK:0, lightAz:40, lightEl:45,
+       rotSpeed:0.02, repK:0, lightAz:40, lightEl:45,
        rule:'alpha', alpha:1, partition:false, home:0.5, dt:0.2048, speed:60,
        R0:2.5, het:10, Ed:3, Id:5, f:4, Rd:100, Rinf:false, kR:4, importMult:1};
 let nodes=[], adj=[], adjHome=[], adjBig=[], deg=[], edges=[], erest=[], etype=[];
@@ -2362,6 +2571,9 @@ function applyBg(i){ bgIndex=((i%bgColors.length)+bgColors.length)%bgColors.leng
 function resize(){ const w=innerWidth,h=innerHeight;
   renderer.setSize(w,h); camera.aspect=w/h; camera.updateProjectionMatrix();
   updatePanFrac(); framed=false;            // re-frame: the free width changed
+  redrawAllPlots(); }
+// every plot in the page, after a resize or a change of theme
+function redrawAllPlots(){ if(HEADLESS) return;
   drawSideCurve(); drawEI(); drawR(); drawDeg(); drawGrp(); drawRstar(false); }
 function disposeMesh(m){ if(!m)return; group.remove(m); m.geometry.dispose(); m.material.dispose(); }
 
@@ -2422,9 +2634,18 @@ function setViewZoom(v){ viewZoom=Math.max(0.25,Math.min(3,v));
 function setViewDist(v){ viewDist=Math.max(0.3,Math.min(4,v));
   $('distR').value=viewDist.toFixed(2);
   $('vdist').textContent='\u00d7'+viewDist.toFixed(2); applyView(); }
-function setRotSpeed(v){ G.rotSpeed=Math.max(0,v);
-  $('rot').value=Math.round(G.rotSpeed*100); $('vrot').textContent=G.rotSpeed.toFixed(2);
-  $('rot2').value=Math.round(G.rotSpeed*100); $('vrot2').textContent=G.rotSpeed.toFixed(2); }
+// Eight settings rather than a hundred, because what anybody wants from this
+// slider is still, barely moving, or spinning — not a hundredth either way.
+const rotValues=[0,0.005,0.01,0.02,0.04,0.10,0.2,0.5];
+const rotFmt=v=>v===0?'still':String(v);
+function rotIndex(v){ let b=0,bd=Infinity;
+  for(let i=0;i<rotValues.length;i++){ const d=Math.abs(rotValues[i]-v);
+    if(d<bd){ bd=d; b=i; } }
+  return b; }
+function setRotSpeed(v){
+  const i=rotIndex(Math.max(0,v)); G.rotSpeed=rotValues[i];
+  $('rot').value=i;  $('vrot').textContent=rotFmt(G.rotSpeed);
+  $('rot2').value=i; $('vrot2').textContent=rotFmt(G.rotSpeed); }
 function setLight(az,el){
   if(az!=null){ G.lightAz=az; $('lazR').value=az; $('vlaz').textContent=Math.round(az)+'\u00b0'; }
   if(el!=null){ G.lightEl=el; $('lelR').value=el; $('vlel').textContent=Math.round(el)+'\u00b0'; }
@@ -2940,38 +3161,73 @@ function drawSideCurve(){
     ctx.stroke();
   });
 }
-function panelRect(w,h,P,xLabels){ return {x0:42*P,y0:10*P,x1:w-10*P,y1:h-(xLabels?24*P:12*P)}; }
-function drawAxes(ctx,P,R,t0,t1,ymax,xLabels){
-  ctx.font=(12*P)+'px system-ui'; ctx.lineWidth=1*P;
-  ctx.textAlign='right'; ctx.textBaseline='middle';
-  niceTicks(0,ymax,4).forEach(v=>{ const y=R.y1-(v/ymax)*(R.y1-R.y0);
-    ctx.strokeStyle='#16203a'; ctx.beginPath(); ctx.moveTo(R.x0,y); ctx.lineTo(R.x1,y); ctx.stroke();
-    ctx.fillStyle='#8b97b5'; ctx.fillText(fmtNum(v), R.x0-6*P, y); });
-  ctx.textAlign='center'; ctx.textBaseline='top';
-  niceTicks(t0,t1,6).forEach(v=>{ const x=R.x0+(t1>t0?(v-t0)/(t1-t0):0)*(R.x1-R.x0);
-    ctx.strokeStyle='#16203a'; ctx.beginPath(); ctx.moveTo(x,R.y0); ctx.lineTo(x,R.y1); ctx.stroke();
-    if(xLabels){ ctx.fillStyle='#8b97b5'; ctx.fillText(fmtNum(v), x, R.y1+5*P); } });
-  ctx.strokeStyle='#2a3550'; ctx.strokeRect(R.x0,R.y0,R.x1-R.x0,R.y1-R.y0);
+// The two time plots. Same body on screen and in the saved picture, so there is
+// one place where a line can be got wrong.
+function panelRect(w,h,P,xLabels,opts){
+  const sub=(opts&&opts.sub)?15*F*P:0, ttl=(opts&&opts.title)?20*F*P:0;
+  return {x0:36*F*P, y0:8*P+ttl+sub+6*P, x1:w-9*F*P,
+          y1:h-(xLabels?27*F*P:14*F*P)}; }
+function plotHead(ctx,W,P,TH,opts){
+  if(!opts) return;
+  if(opts.title){ ctx.fillStyle=TH.ink; ctx.font='bold '+(13*F*P)+'px system-ui';
+    ctx.textAlign='left'; ctx.textBaseline='top'; ctx.fillText(opts.title,8*P,8*P); }
+  if(opts.sub) drawCaption(ctx,opts.sub,8*P,8*P+(opts.title?20*F*P:0),W-16*P,P,TH);
 }
-function drawEI(){
-  const c=$('plotEI'); if(!c)return; const ctx=c.getContext('2d'),P=dpr();
-  const w=c.width=c.clientWidth*P,h=c.height=c.clientHeight*P; ctx.clearRect(0,0,w,h);
+// The caption must be read, so it must fit. Try it at full size, then at the
+// widest size that stays inside the panel, and if even that is too wide drop
+// the wide gaps for single spaces rather than let the line run off the edge.
+function drawCaption(ctx,sub,x,y,avail,P,TH){
+  ctx.fillStyle=TH.ink; ctx.textAlign='left'; ctx.textBaseline='top';
+  let s=sub, px=10*F*P;
+  const fits=()=>{ ctx.font='bold '+px+'px system-ui'; return ctx.measureText(s).width<=avail; };
+  if(!fits()) px=Math.max(7*P, px*avail/ctx.measureText(s).width);
+  if(!fits()){ s=sub.replace(/\s{2,}/g,'  '); px=10*F*P;
+    if(!fits()) px=Math.max(6*P, px*avail/ctx.measureText(s).width);
+    fits(); }
+  ctx.fillText(s,x,y);
+}
+function drawAxes(ctx,P,R,t0,t1,ymax,xLabels,TH,LW){
+  TH=TH||TH_DARK; LW=LW||P;
+  ctx.font=(11*F*P)+'px system-ui'; ctx.lineWidth=1*LW;
+  ctx.textAlign='right'; ctx.textBaseline='middle';
+  niceTicks(0,ymax,3).forEach(v=>{ const y=R.y1-(v/ymax)*(R.y1-R.y0);
+    ctx.strokeStyle=TH.grid; ctx.beginPath(); ctx.moveTo(R.x0,y); ctx.lineTo(R.x1,y); ctx.stroke();
+    ctx.fillStyle=TH.txt; ctx.fillText(fmtNum(v), R.x0-6*P, y); });
+  ctx.textAlign='center'; ctx.textBaseline='top';
+  niceTicks(t0,t1,3).forEach(v=>{ const x=R.x0+(t1>t0?(v-t0)/(t1-t0):0)*(R.x1-R.x0);
+    ctx.strokeStyle=TH.grid; ctx.beginPath(); ctx.moveTo(x,R.y0); ctx.lineTo(x,R.y1); ctx.stroke();
+    if(xLabels){ ctx.fillStyle=TH.txt; ctx.fillText(fmtNum(v), x, R.y1+6*P); } });
+  ctx.strokeStyle=TH.frame; ctx.lineWidth=1.2*LW;
+  ctx.strokeRect(R.x0,R.y0,R.x1-R.x0,R.y1-R.y0);
+}
+function drawEIOn(ctx,W,H,P,TH,opts){
+  opts=opts||{}; const LW=(opts.lw||1)*P;
+  if(TH.bg){ ctx.fillStyle=TH.bg; ctx.fillRect(0,0,W,H); } else ctx.clearRect(0,0,W,H);
+  plotHead(ctx,W,P,TH,opts);
   if(history.length<2) return;
   const t0=history[0][5], t1=history[history.length-1][5];
   let mx=1; for(let k=0;k<history.length;k++){ if(history[k][1]>mx)mx=history[k][1]; if(history[k][2]>mx)mx=history[k][2]; }
   mx*=1.08;
-  const R=panelRect(w,h,P,false);
-  drawAxes(ctx,P,R,t0,t1,mx,false);
-  [['#f59e0b',1],['#ef4444',2]].forEach(([col,idx])=>{
-    ctx.beginPath(); ctx.strokeStyle=col; ctx.lineWidth=1.8*P;
+  const R=panelRect(W,H,P,true,opts);
+  drawAxes(ctx,P,R,t0,t1,mx,true,TH,LW);
+  const cols = opts.bw ? [['#888888',1,true],['#000000',2,false]]
+                       : [['#f59e0b',1,false],['#ef4444',2,false]];
+  cols.forEach(([col,idx,dash])=>{
+    ctx.beginPath(); ctx.strokeStyle=col; ctx.lineWidth=1.8*LW;
+    if(dash) ctx.setLineDash([6*LW,5*LW]);
     for(let k=0;k<history.length;k++){ const t=history[k][5];
       const x=R.x0+((t-t0)/((t1-t0)||1))*(R.x1-R.x0), y=R.y1-(history[k][idx]/mx)*(R.y1-R.y0);
-      k?ctx.lineTo(x,y):ctx.moveTo(x,y);} ctx.stroke();
+      k?ctx.lineTo(x,y):ctx.moveTo(x,y);} ctx.stroke(); ctx.setLineDash([]);
   });
+  ctx.fillStyle=TH.txt; ctx.font=(11*F*P)+'px system-ui';
+  ctx.textAlign='right'; ctx.textBaseline='bottom'; ctx.fillText('time', R.x1, H-4*P);
+  ctx.textAlign='left'; ctx.textBaseline='top';
+  ctx.fillText('exposed (thin) and infectious', R.x0+6*P, R.y0+5*P);
 }
-function drawR(){
-  const c=$('plotR'); if(!c)return; const ctx=c.getContext('2d'),P=dpr();
-  const w=c.width=c.clientWidth*P,h=c.height=c.clientHeight*P; ctx.clearRect(0,0,w,h);
+function drawROn(ctx,W,H,P,TH,opts){
+  opts=opts||{}; const LW=(opts.lw||1)*P, bw=!!opts.bw;
+  if(TH.bg){ ctx.fillStyle=TH.bg; ctx.fillRect(0,0,W,H); } else ctx.clearRect(0,0,W,H);
+  plotHead(ctx,W,P,TH,opts);
   if(history.length<2) return;
   const t0=history[0][5], t1=history[history.length-1][5];
   // the axis is set by the averaged curve and by R0, not by the raw one: a
@@ -2981,49 +3237,62 @@ function drawR(){
   let mx=Math.max(2,(+G.R0)*1.05);
   for(let k=0;k<history.length;k++) if(history[k][4]>mx)mx=history[k][4];
   mx*=1.08;
-  const R=panelRect(w,h,P,true);
-  drawAxes(ctx,P,R,t0,t1,mx,true);
+  const R=panelRect(W,H,P,true,opts);
+  drawAxes(ctx,P,R,t0,t1,mx,true,TH,LW);
   const yAt=v=>R.y1-(v/mx)*(R.y1-R.y0);
   const xAt=t=>R.x0+((t-t0)/((t1-t0)||1))*(R.x1-R.x0);
+  const colOne = bw?'#9a9a9a':'#5b6b95', colR0 = bw?'#000000':'#ffb454';
+  const colThick = bw?'#000000':'#7fe3ff', colThin = bw?'rgba(0,0,0,0.42)':'rgba(127,227,255,0.5)';
   // the line at 1 — above it the disease grows, below it dies away
-  ctx.strokeStyle='#5b6b95'; ctx.setLineDash([4*P,4*P]); ctx.lineWidth=1*P;
+  ctx.strokeStyle=colOne; ctx.setLineDash([4*LW,4*LW]); ctx.lineWidth=1*LW;
   ctx.beginPath(); ctx.moveTo(R.x0,yAt(1)); ctx.lineTo(R.x1,yAt(1)); ctx.stroke();
   // and the R0 that was asked for, which the first generation should sit near
   // and every later one should fall below as the susceptibles run out
-  ctx.strokeStyle='#ffb454'; ctx.lineWidth=1.2*P;
+  ctx.strokeStyle=colR0; ctx.lineWidth=1.2*LW;
   ctx.beginPath(); ctx.moveTo(R.x0,yAt(+G.R0)); ctx.lineTo(R.x1,yAt(+G.R0)); ctx.stroke();
   ctx.setLineDash([]);
-  ctx.font=(12*P)+'px system-ui'; ctx.fillStyle='#ffb454';
+  ctx.font=(11*F*P)+'px system-ui'; ctx.fillStyle=colR0;
   ctx.textAlign='left'; ctx.textBaseline='bottom';
   ctx.fillText('R\u2080 = '+(+G.R0).toFixed(1), R.x0+6*P, yAt(+G.R0)-3*P);
   // the gap after a change of contact rule, where the measurement is part old
   // rule and part new and so is not shown at all
   if(ruleChangedAt>=0 && ruleChangedAt<=t1){
     const xa=xAt(Math.max(ruleChangedAt,t0)), xb=xAt(Math.min(ruleChangedAt+rstarWait(),t1));
-    ctx.fillStyle='rgba(245,158,11,0.10)';
+    ctx.fillStyle=bw?'rgba(0,0,0,0.07)':'rgba(245,158,11,0.10)';
     ctx.fillRect(xa,R.y0,Math.max(xb-xa,1*P),R.y1-R.y0);
-    ctx.strokeStyle='rgba(245,158,11,0.65)'; ctx.lineWidth=1*P; ctx.setLineDash([3*P,3*P]);
+    ctx.strokeStyle=bw?'rgba(0,0,0,0.55)':'rgba(245,158,11,0.65)';
+    ctx.lineWidth=1*LW; ctx.setLineDash([3*LW,3*LW]);
     ctx.beginPath(); ctx.moveTo(xa,R.y0); ctx.lineTo(xa,R.y1); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle='#f59e0b'; ctx.font=(11*P)+'px system-ui';
+    ctx.fillStyle=bw?'#000000':'#f59e0b'; ctx.font=(10*F*P)+'px system-ui';
     ctx.textAlign='left'; ctx.textBaseline='top';
     ctx.fillText('contact rule changed', xa+4*P, R.y0+4*P);
   }
   // the raw measurement first and thin, the smoothed one on top of it. The pen
   // lifts wherever the figure belongs to two rules at once.
-  const line=(col,lw,col2)=>{ ctx.beginPath(); ctx.strokeStyle=col; ctx.lineWidth=lw;
+  const line=(col,lw,raw)=>{ ctx.beginPath(); ctx.strokeStyle=col; ctx.lineWidth=lw;
     let pen=false;
     for(let k=0;k<history.length;k++){ const t=history[k][5];
       if(!rstarReady(t)){ pen=false; continue; }
-      const x=xAt(t), y=yAt(col2?(history[k][6]||0):history[k][4]);
+      const x=xAt(t), y=yAt(raw?(history[k][6]||0):history[k][4]);
       if(pen) ctx.lineTo(x,y); else { ctx.moveTo(x,y); pen=true; } }
     ctx.stroke(); };
   ctx.save(); ctx.beginPath(); ctx.rect(R.x0,R.y0,R.x1-R.x0,R.y1-R.y0); ctx.clip();
-  line('rgba(127,227,255,0.5)',1*P,true);
+  line(colThin,1*LW,true);
   ctx.restore();
-  line('#7fe3ff',1.9*P,false);
-  ctx.fillStyle='#8b97b5'; ctx.textAlign='right'; ctx.textBaseline='bottom';
-  ctx.fillText('time', R.x1, h-3*P);
+  line(colThick,1.9*LW,false);
+  ctx.fillStyle=TH.txt; ctx.font=(11*F*P)+'px system-ui';
+  ctx.textAlign='right'; ctx.textBaseline='bottom'; ctx.fillText('time', R.x1, H-4*P);
+  ctx.textAlign='left'; ctx.textBaseline='top';
+  ctx.fillText('R*', R.x0+6*P, R.y0+5*P);
 }
+function drawEI(){ if(HEADLESS) return;
+  const c=$('plotEI'); if(!c||!c.getContext)return; const P=dpr();
+  const w=c.width=c.clientWidth*P, hh=c.height=c.clientHeight*P;
+  drawEIOn(c.getContext('2d'),w,hh,P,screenTH(),screenOpts({sub:plotCaption()})); }
+function drawR(){ if(HEADLESS) return;
+  const c=$('plotR'); if(!c||!c.getContext)return; const P=dpr();
+  const w=c.width=c.clientWidth*P, hh=c.height=c.clientHeight*P;
+  drawROn(c.getContext('2d'),w,hh,P,screenTH(),screenOpts({sub:plotCaption()})); }
 
 // ---------- degree and group-size histograms ----------
 // built once per network, redrawn on resize; nothing here touches the model.
@@ -3102,7 +3371,7 @@ function buildHistograms(){
   // top of a linear axis flattens everybody else into the floor — which is
   // exactly how a fourfold change of contact rule can look like no change at
   // all. So a power-law network opens on log–log.
-  rsScale = isPowerLaw() ? 'loglog' : 'lin';
+  rsScale = isPowerLaw() ? 'loglog' : 'linlog';
   syncScaleBtns();
   drawDeg(); drawGrp();
 }
@@ -3115,26 +3384,62 @@ function syncScaleBtns(){
   $('grpCum').classList.toggle('on',histCum.grp);
 }
 const TH_DARK ={bg:null,      frame:'#2a3550',grid:'#16203a',txt:'#8b97b5',ink:'#dfe6f5'};
-const TH_LIGHT={bg:'#ffffff', frame:'#999999',grid:'#eeeeee',txt:'#555555',ink:'#111111'};
-function logTicks(lo,hi){ const t=[];
-  for(let e=Math.floor(Math.log10(lo));e<=Math.ceil(Math.log10(hi));e++){
-    const d=Math.pow(10,e); for(const m of [1,2,5]){ const v=m*d;
-      if(v>=lo*0.999&&v<=hi*1.001) t.push(v); } }
-  return t; }
-// one plotter for both histograms, on screen and in the exported picture
+// The printed theme: white paper, and every number and label in black, because
+// grey type is the first thing a journal's printer throws away.
+const TH_LIGHT={bg:'#ffffff', frame:'#111111',grid:'#dcdcdc',txt:'#000000',ink:'#000000'};
+// Black and white for the whole plot panel, on screen as well as in the saved
+// picture. The series are then told apart by shade and by dash, not by colour.
+let plotBW=false;
+const screenTH =()=>plotBW?TH_LIGHT:TH_DARK;
+const screenOpts=o=>Object.assign({bw:plotBW},o||{});
+const printOpts =o=>Object.assign({bw:plotBW, lw:1.8},o||{});
+
+// Everything on a plot is sized from F: the type, and the margins that have to
+// hold it. F = 1.8 is the type 80 % larger than it used to be.
+const F=1.8;
+const BWCOL=['#000000','#555555','#8e8e8e','#bdbdbd'];
+const BWSCAT='rgba(0,0,0,0.38)';
+
+// Two to four numbers on an axis, no more. On a logarithmic axis that means
+// dropping from 1,2,5 per decade to 1,3, to whole decades, to every second
+// decade, until few enough are left.
+function logTicks(lo,hi,maxN){
+  maxN=maxN||4;
+  const e0=Math.floor(Math.log10(lo)), e1=Math.ceil(Math.log10(hi));
+  for(const mults of [[1,2,5],[1,3],[1]]){
+    const t=[];
+    for(let e=e0;e<=e1;e++){ const d=Math.pow(10,e);
+      for(const m of mults){ const v=m*d; if(v>=lo*0.999&&v<=hi*1.001) t.push(v); } }
+    if(t.length<=maxN) return t;
+  }
+  const dec=[];
+  for(let e=e0;e<=e1;e++){ const v=Math.pow(10,e); if(v>=lo*0.999&&v<=hi*1.001) dec.push(v); }
+  const step=Math.max(1,Math.ceil(dec.length/maxN));
+  return dec.filter((_,i)=>i%step===0);
+}
+
+// one plotter for every scatter and histogram, on screen and in the saved picture
 function drawXY(ctx,W,H,P,TH,series,xlab,ylab,logx,logy,note,title,opts){
+  opts=opts||{};
+  const LW=(opts.lw||1)*P;                 // the saved pictures draw 80 % thicker
+  const colOf=(se,i)=>opts.bw
+    ? (se.scatter?BWSCAT:(se.bwCol||BWCOL[i%BWCOL.length]))
+    : se.col;
   if(TH.bg){ ctx.fillStyle=TH.bg; ctx.fillRect(0,0,W,H); } else ctx.clearRect(0,0,W,H);
-  const top = title? 34*P : 12*P;
-  const R={x0:46*P, y0:top, x1:W-12*P, y1:H-28*P};
-  if(title){ ctx.fillStyle=TH.ink; ctx.font='bold '+(15*P)+'px system-ui';
-    ctx.textAlign='left'; ctx.textBaseline='alphabetic'; ctx.fillText(title,R.x0-34*P,22*P); }
+  const padL=8*P;
+  const titleH = title? 20*F*P : 0;
+  const subH   = opts.sub? 15*F*P : 0;
+  const R={x0:36*F*P, y0:8*P+titleH+subH+6*P, x1:W-9*F*P, y1:H-27*F*P};
+  if(title){ ctx.fillStyle=TH.ink; ctx.font='bold '+(13*F*P)+'px system-ui';
+    ctx.textAlign='left'; ctx.textBaseline='top'; ctx.fillText(title,padL,8*P); }
+  if(opts.sub) drawCaption(ctx,opts.sub,padL,8*P+titleH,W-2*padL,P,TH);
   let xmin=Infinity,xmax=-Infinity,ymin=Infinity,ymax=-Infinity,any=false;
   for(const se of series) for(const p of se.pts){
     if(logx&&p[0]<=0) continue; if(logy&&p[1]<=0) continue;
     any=true;
     if(p[0]<xmin)xmin=p[0]; if(p[0]>xmax)xmax=p[0];
     if(p[1]<ymin)ymin=p[1]; if(p[1]>ymax)ymax=p[1]; }
-  if(!any){ ctx.fillStyle=TH.txt; ctx.font=(13*P)+'px system-ui';
+  if(!any){ ctx.fillStyle=TH.txt; ctx.font=(12*F*P)+'px system-ui';
     ctx.textAlign='center'; ctx.textBaseline='middle';
     ctx.fillText(note||'nothing to show yet',(R.x0+R.x1)/2,(R.y0+R.y1)/2); return; }
   if(!logx){ xmin=Math.min(0,xmin); xmax=xmax*1.05+1e-9; }
@@ -3144,58 +3449,75 @@ function drawXY(ctx,W,H,P,TH,series,xlab,ylab,logx,logy,note,title,opts){
   // stop at 0.6. R* is not a count: it runs down to a hundredth, and that floor
   // would throw away most of the plot. freeY lets the data say where the bottom
   // is, with a four-decade guard so one tiny value cannot stretch the axis flat.
-  else if(opts&&opts.freeY){ ymin=Math.max(ymin*0.6, ymax*1e-4); ymax*=1.6; }
+  else if(opts.freeY){ ymin=Math.max(ymin*0.6, ymax*1e-4); ymax*=1.6; }
   else { ymin=Math.max(0.6,ymin*0.6); ymax*=1.6; }
+  // whatever the reader has typed into the range boxes wins over all of that
+  const fin=v=>typeof v==='number'&&isFinite(v);
+  if(fin(opts.xmin)) xmin=opts.xmin;
+  if(fin(opts.xmax)) xmax=opts.xmax;
+  if(fin(opts.ymin)) ymin=opts.ymin;
+  if(fin(opts.ymax)) ymax=opts.ymax;
+  if(logx) xmin=Math.max(xmin,1e-9);
+  if(logy) ymin=Math.max(ymin,1e-9);
+  if(xmax<=xmin) xmax=xmin*(logx?10:1)+(logx?0:1);
+  if(ymax<=ymin) ymax=ymin*(logy?10:1)+(logy?0:1);
   const fx=v=>{ const a=logx?Math.log(Math.max(v,1e-12)):v,
     lo=logx?Math.log(xmin):xmin, hi=logx?Math.log(xmax):xmax;
     return R.x0+(hi>lo?(a-lo)/(hi-lo):0)*(R.x1-R.x0); };
   const fy=v=>{ const a=logy?Math.log(Math.max(v,1e-12)):v,
     lo=logy?Math.log(ymin):ymin, hi=logy?Math.log(ymax):ymax;
     return R.y1-(hi>lo?(a-lo)/(hi-lo):0)*(R.y1-R.y0); };
-  ctx.lineWidth=1*P; ctx.font=(11.5*P)+'px system-ui';
+  ctx.lineWidth=1*LW; ctx.font=(11*F*P)+'px system-ui';
   ctx.textAlign='right'; ctx.textBaseline='middle';
-  (logy?logTicks(ymin,ymax):niceTicks(0,ymax,4)).forEach(v=>{
+  (logy?logTicks(ymin,ymax,4):niceTicks(ymin,ymax,3)).forEach(v=>{
     const y=fy(v); if(y<R.y0-1||y>R.y1+1) return;
     ctx.strokeStyle=TH.grid; ctx.beginPath(); ctx.moveTo(R.x0,y); ctx.lineTo(R.x1,y); ctx.stroke();
-    ctx.fillStyle=TH.txt; ctx.fillText(fmtNum(v),R.x0-5*P,y); });
+    ctx.fillStyle=TH.txt; ctx.fillText(fmtNum(v),R.x0-6*P,y); });
   ctx.textAlign='center'; ctx.textBaseline='top';
-  (logx?logTicks(xmin,xmax):niceTicks(xmin,xmax,6)).forEach(v=>{
+  (logx?logTicks(xmin,xmax,4):niceTicks(xmin,xmax,3)).forEach(v=>{
     const x=fx(v); if(x<R.x0-1||x>R.x1+1) return;
     ctx.strokeStyle=TH.grid; ctx.beginPath(); ctx.moveTo(x,R.y0); ctx.lineTo(x,R.y1); ctx.stroke();
-    ctx.fillStyle=TH.txt; ctx.fillText(fmtNum(v),x,R.y1+5*P); });
-  for(const se of series){
+    ctx.fillStyle=TH.txt; ctx.fillText(fmtNum(v),x,R.y1+6*P); });
+  series.forEach((se,si)=>{
+    const C=colOf(se,si);
     const pts=se.pts.filter(p=>!(logx&&p[0]<=0)&&!(logy&&p[1]<=0));
-    if(!pts.length) continue;
-    if(se.scatter){ ctx.fillStyle=se.col;        // one mark per person, no line
-      const rr=(se.r||1.8)*P;
+    if(!pts.length) return;
+    if(se.scatter){ ctx.fillStyle=C;              // one mark per person, no line
+      const rr=(se.r||1.8)*P*(opts.lw?1.5:1);
       ctx.save(); ctx.beginPath();
       ctx.rect(R.x0-rr,R.y0-rr,R.x1-R.x0+2*rr,R.y1-R.y0+2*rr); ctx.clip();
       for(const p of pts){ ctx.beginPath();
         ctx.arc(fx(p[0]),fy(p[1]),rr,0,6.2832); ctx.fill(); }
-      ctx.restore(); }
-    else if(se.bars&&!logx){ ctx.fillStyle=se.col;
+      ctx.restore(); return; }
+    if(se.bars&&!logx){ ctx.fillStyle=C;
       const bw=Math.max(1.5*P,(R.x1-R.x0)/Math.max(8,pts.length)*0.8);
+      ctx.save(); ctx.beginPath(); ctx.rect(R.x0,R.y0,R.x1-R.x0,R.y1-R.y0); ctx.clip();
       for(const p of pts){ const x=fx(p[0]),y=fy(p[1]);
-        ctx.fillRect(x-bw/2,y,bw,R.y1-y); } }
-    else { ctx.strokeStyle=se.col; ctx.lineWidth=(se.thin?1.2:1.6)*P;
-      if(se.dash) ctx.setLineDash([5*P,4*P]);
-      else if(se.dotted) ctx.setLineDash([1.6*P,3.4*P]);
-      ctx.beginPath();
-      pts.forEach((p,k)=>{ const x=fx(p[0]),y=fy(p[1]); k?ctx.lineTo(x,y):ctx.moveTo(x,y); });
-      ctx.stroke(); ctx.setLineDash([]);
-      if(!se.dash&&!se.dotted){ ctx.fillStyle=se.col;  // dots mark measurements, not a law
-        for(const p of pts){ ctx.beginPath();
-          ctx.arc(fx(p[0]),fy(p[1]),2.3*P,0,6.2832); ctx.fill(); } } }
-  }
-  ctx.strokeStyle=TH.frame; ctx.lineWidth=1*P;
+        ctx.fillRect(x-bw/2,y,bw,R.y1-y); }
+      ctx.restore(); return; }
+    ctx.save(); ctx.beginPath(); ctx.rect(R.x0,R.y0,R.x1-R.x0,R.y1-R.y0); ctx.clip();
+    ctx.strokeStyle=C; ctx.lineWidth=(se.thin?1.2:1.8)*LW;
+    if(se.dash) ctx.setLineDash([6*LW,5*LW]);
+    else if(se.dotted) ctx.setLineDash([1.8*LW,3.6*LW]);
+    ctx.beginPath();
+    pts.forEach((p,k)=>{ const x=fx(p[0]),y=fy(p[1]); k?ctx.lineTo(x,y):ctx.moveTo(x,y); });
+    ctx.stroke(); ctx.setLineDash([]);
+    if(!se.dash&&!se.dotted){ ctx.fillStyle=C;    // dots mark measurements, not a law
+      for(const p of pts){ ctx.beginPath();
+        ctx.arc(fx(p[0]),fy(p[1]),2.3*P*(opts.lw?1.4:1),0,6.2832); ctx.fill(); } }
+    ctx.restore();
+  });
+  ctx.strokeStyle=TH.frame; ctx.lineWidth=1.2*LW;
   ctx.strokeRect(R.x0,R.y0,R.x1-R.x0,R.y1-R.y0);
-  ctx.fillStyle=TH.txt; ctx.font=(12*P)+'px system-ui';
-  ctx.textAlign='right'; ctx.textBaseline='bottom'; ctx.fillText(xlab,R.x1,H-3*P);
-  ctx.textAlign='left'; ctx.textBaseline='top'; ctx.fillText(ylab,R.x0+5*P,R.y0+4*P);
+  ctx.fillStyle=TH.txt; ctx.font=(11*F*P)+'px system-ui';
+  ctx.textAlign='right'; ctx.textBaseline='bottom'; ctx.fillText(xlab,R.x1,H-4*P);
+  ctx.textAlign='left'; ctx.textBaseline='top'; ctx.fillText(ylab,R.x0+6*P,R.y0+5*P);
   const named=series.filter(se=>se.lab);
   if(named.length>1){ ctx.textAlign='right'; ctx.textBaseline='top';
-    named.forEach((se,k)=>{ ctx.fillStyle=se.col;
-      ctx.fillText(se.lab,R.x1-6*P,R.y0+5*P+k*15*P); }); }
+    let si=-1;
+    series.forEach((se,i)=>{ if(!se.lab) return; si++;
+      ctx.fillStyle=colOf(se,i)===BWSCAT?'#000000':colOf(se,i);
+      ctx.fillText(se.lab,R.x1-7*P,R.y0+6*P+si*14*F*P); }); }
 }
 function degSeries(){
   if(!degCounts) return [];
@@ -3268,8 +3590,9 @@ function drawDeg(){ if(HEADLESS) return;
   const c=$('plotDeg'); if(!c||!c.getContext) return;
   const P=dpr(), w=c.width=c.clientWidth*P, h=c.height=c.clientHeight*P;
   const s=histScale.deg, lx=s==='loglog', ly=s!=='lin', cum=histCum.deg;
-  drawXY(c.getContext('2d'),w,h,P,TH_DARK,degSeries(),'k = number of contacts',
-    cum?'people with k or more':'people',lx,ly,'no network yet');
+  drawXY(c.getContext('2d'),w,h,P,screenTH(),degSeries(),'k = number of contacts',
+    cum?'people with k or more':'people',lx,ly,'no network yet',null,
+    screenOpts({sub:plotCaption()}));
   if(degCounts){ let kmax=0, iso=0;
     for(let k=0;k<degCounts.length;k++) if(degCounts[k]>0) kmax=k;
     iso=degCounts[0]|0;
@@ -3282,8 +3605,9 @@ function drawGrp(){ if(HEADLESS) return;
   const c=$('plotGrp'); if(!c||!c.getContext) return;
   const P=dpr(), w=c.width=c.clientWidth*P, h=c.height=c.clientHeight*P;
   const s=histScale.grp, lx=s==='loglog', ly=s!=='lin', cum=histCum.grp;
-  drawXY(c.getContext('2d'),w,h,P,TH_DARK,grpSeries(),'members in the group',
-    cum?'groups that big or bigger':'groups',lx,ly,'no network yet');
+  drawXY(c.getContext('2d'),w,h,P,screenTH(),grpSeries(),'members in the group',
+    cum?'groups that big or bigger':'groups',lx,ly,'no network yet',null,
+    screenOpts({sub:plotCaption()}));
   $('grpInfo').textContent=grpNote()+' \u00b7 '+scaleHint(s)+
     (grpInputPts()?' \u00b7 dotted = the law the sizes were drawn from':'');
 }
@@ -3315,7 +3639,6 @@ function drawGrp(){ if(HEADLESS) return;
 //     it over the people the epidemic reaches comes to λ exactly. The applet
 //     prints both and you can watch them agree.
 // ====================================================================
-let rsCache=null, rsScale='loglog';
 function rstarPerNode(){
   const N=nodes.length, E=edges.length/2;
   if(!N||!E||!wAB||!binf||!incS) return null;
@@ -3327,6 +3650,7 @@ function rstarPerNode(){
   }
   const haveX = nbX && nbX.length===2*E;
   const est=new Float64Array(N), eig=new Float64Array(N);
+  const tau=new Float64Array(N), exp=new Float64Array(N);
   let cnt=0, sEst=0, sEig=0, wTot=0, wAcc=0;
   for(let i=0;i<N;i++){
     let out=0, sT=0, sX=0, backT=0, backX=0;
@@ -3345,30 +3669,64 @@ function rstarPerNode(){
     // at all but a point twelve decades below the plot. Snap it to zero.
     if(est[i]<1e-12) est[i]=0;
     if(eig[i]<1e-12) eig[i]=0;
+    // Exposure: how many times this person would catch it if every one of his
+    // contacts had it at once, double hits counted. It is the same sum as
+    // above, read the other way down each link, and it is the honest measure of
+    // how much danger a person is in — R* says what they do to the town, this
+    // says what the town does to them.
+    exp[i]=sT;
+    tau[i]=tauN?tauN[i]:0;
     if(deg[i]>=1){ cnt++; sEst+=est[i]; sEig+=eig[i]; wTot+=sX; wAcc+=sX*eig[i]; }
   }
-  return {est, eig, n:cnt,
+  return {est, eig, tau, exp, n:cnt,
           meanEst: cnt?sEst/cnt:0, meanEig: cnt?sEig/cnt:0,
           wMeanEig: wTot>0?wAcc/wTot:0, lam: R0nbHit};
 }
-// scatter, plus the mean at each k dashed and the median at each k dotted, plus
-// the slope of the mean on log–log axes: R* ∝ k^slope, fitted, not asserted.
-// At α = 0 a busy person has more links AND as much time for each of them, so
-// R* climbs faster than k and the slope comes out above 1. At α = 1 the time is
-// shared out, the extra links are each worth less, and the slope falls back
-// towards 1. It does not fall to 0, because with R₀ held at 2.5 the busy
-// people's links are already nearly certain to transmit — a link that is
-// already a near-certainty cannot be made better by giving it more time, so
-// saturation props the slope up. Watch the whole cloud move instead: at a given
-// k the typical R* changes several-fold between the rules, which is what the
-// logarithmic axis is there to show.
-function rstarStats(which){
-  const Rv=rsCache; if(!Rv) return null;
-  const vals = which===1 ? Rv.est : Rv.eig;
-  const pts=[], byK=new Map();
-  for(let i=0;i<vals.length;i++){ const k=deg[i]|0; if(k<1) continue;
-    pts.push([k,vals[i]]);
-    let a=byK.get(k); if(!a){ a=[]; byK.set(k,a); } a.push(vals[i]); }
+
+// ---- the four per-person plots, all on one pair of axes ----
+let rsCache=null, rsBeyond=false;
+let rsScale='loglog';                       // 'loglog' | 'linlog' | 'linlin'
+let rsRange={xmin:null,xmax:null,ymin:null,ymax:null};   // null = let the data say
+const rsScaleName=s=>s==='loglog'?'log\u2013log':s==='linlog'?'lin\u2013log':'lin\u2013lin';
+const rsNextScale=s=>s==='loglog'?'linlog':s==='linlog'?'linlin':'loglog';
+const RS_XMAX_LIN=25;      // the default right-hand end of a linear k axis
+const RS_YMIN_LOG=0.2;     // the default foot of a logarithmic R* axis
+const RS_PLOTS=[
+  {id:1,key:'est',file:'rstar_worked_out',
+   title:'R* per person, worked out',
+   ylab:'R*'},
+  {id:2,key:'eig',file:'rstar_eigenvector',
+   title:'R* per person, as the epidemic weights it',
+   ylab:'R*'},
+  {id:3,key:'tau',file:'contact_time_per_person',
+   title:'Contact time per person',
+   ylab:'\u03c4  (\u27e8\u03c4\u27e9 = 1)'},
+  {id:4,key:'exp',file:'exposure_per_person',
+   title:'Exposure per person',
+   ylab:'infections caught'}
+];
+const rsSpec=id=>RS_PLOTS.find(s=>s.id===id);
+function rsLogX(){ return rsScale==='loglog'; }
+function rsLogY(){ return rsScale!=='linlin'; }
+// Where the x axis stops, and so where everything beyond it gets piled up.
+function rsCutX(){
+  if(rsRange.xmax!=null) return rsRange.xmax;
+  return rsLogX()? null : RS_XMAX_LIN;
+}
+// one person per mark, the mean at each k dashed, the median at each k dotted.
+// Anybody past the end of the x axis is piled into its last column when the
+// "beyond the axis" switch is on, so cropping the axis loses nobody.
+function scatterStats(key){
+  const Rv=rsCache; if(!Rv||!Rv[key]) return null;
+  const vals=Rv[key];
+  const cut = rsBeyond ? rsCutX() : null;
+  const pts=[], byK=new Map(); let piled=0, lo=Infinity, hi=-Infinity;
+  for(let i=0;i<vals.length;i++){ let k=deg[i]|0; if(k<1) continue;
+    const v=vals[i];
+    if(cut!=null && k>cut){ k=cut; piled++; }
+    pts.push([k,v]);
+    if(v<lo) lo=v; if(v>hi) hi=v;
+    let a=byK.get(k); if(!a){ a=[]; byK.set(k,a); } a.push(v); }
   if(!pts.length) return null;
   const ks=[...byK.keys()].sort((x,y)=>x-y), mean=[], med=[];
   let zeros=0;
@@ -3392,35 +3750,64 @@ function rstarStats(which){
   // same k, so there it is simply not quoted.
   const wide = nk>=6 && khi>=8*klo;
   const slope = (wide&&sw>2&&den>1e-12) ? (sw*sxy-sx*sy)/den : null;
-  return {pts, mean, med, slope, zeros, kmaxPts:ks[ks.length-1]};
+  return {pts, mean, med, slope, zeros, piled, lo, hi, kmax:ks[ks.length-1]};
 }
-function rstarSeries(which){
-  const S=rstarStats(which); if(!S) return [];
+function scatterSeries(S){
+  if(!S) return [];
   return [{pts:S.pts, col:'rgba(110,168,255,0.40)', scatter:true, r:1.7, lab:'one person'},
           {pts:S.mean, col:'#ffb454', dash:true,   thin:true, lab:'mean at each k'},
           {pts:S.med,  col:'#22c071', dotted:true, thin:true, lab:'median at each k'}];
 }
-const RS_TITLE={1:'R* per person, worked out', 2:'R* per person, as the epidemic weights it'};
-function rstarYLab(which){ return which===1 ? 'R* (likeliest infector taken off)'
-                                            : 'R* (infector drawn from x)'; }
+// the ranges actually used, defaults and the reader's boxes together
+function rsAxisOpts(S){
+  const o={};
+  const lx=rsLogX(), ly=rsLogY();
+  if(!lx){ o.xmin = rsRange.xmin!=null?rsRange.xmin:0;
+           o.xmax = rsRange.xmax!=null?rsRange.xmax:RS_XMAX_LIN; }
+  else   { if(rsRange.xmin!=null) o.xmin=rsRange.xmin;
+           if(rsRange.xmax!=null) o.xmax=rsRange.xmax; }
+  if(ly){
+    o.ymin = rsRange.ymin!=null ? rsRange.ymin : RS_YMIN_LOG;
+    o.ymax = rsRange.ymax!=null ? rsRange.ymax : (S? S.hi*1.05 : undefined);
+  }else{
+    if(rsRange.ymin!=null) o.ymin=rsRange.ymin;
+    if(rsRange.ymax!=null) o.ymax=rsRange.ymax;
+  }
+  o.freeY=true;
+  return o;
+}
+// the bold line above every plot: what was asked for, what came out, and on
+// what. It is drawn inside the canvas, so every saved picture carries it.
+function netKindName(){
+  if(G.mode==='er') return 'Erd\u0151s\u2013R\u00e9nyi';
+  if(G.mode==='pl') return 'power law';
+  return G.dist==='power' ? 'modular, power-law groups' : 'modular';
+}
+function wiringName(){ return rewireMode==='assort' ? 'assortative'
+  : rewireMode==='eta' ? 'disassortative' : 'random'; }
+function plotCaption(){
+  const real = (history.length>1 && rstarReady(simTime)) ? curRstar.toFixed(2) : '\u2014';
+  return 'Asked R\u2080 = '+(+G.R0).toFixed(2)+'    Realized R* = '+real+
+         '    ('+netKindName()+', '+wiringName()+'; '+ruleName()+')';
+}
 function drawRstar(recompute){
   if(HEADLESS) return;
   if(recompute!==false) rsCache=rstarPerNode();
-  const lx = rsScale==='loglog', ly = rsScale!=='lin';
+  const lx=rsLogX(), ly=rsLogY(), sub=plotCaption();
   let S1=null;
-  for(const which of [1,2]){
-    const c=$('plotRs'+which); if(!c||!c.getContext) continue;
-    const P=dpr(), w=c.width=c.clientWidth*P, h=c.height=c.clientHeight*P;
-    drawXY(c.getContext('2d'),w,h,P,TH_DARK,rstarSeries(which),
-      'k = number of contacts', rstarYLab(which), lx, ly, 'no network yet', null,
-      {freeY:true});
+  for(const spec of RS_PLOTS){
+    const c=$('plotRs'+spec.id); if(!c||!c.getContext) continue;
+    const S=scatterStats(spec.key);
+    if(spec.id===1) S1=S;
+    const P=dpr(), w=c.width=c.clientWidth*P, hh=c.height=c.clientHeight*P;
+    drawXY(c.getContext('2d'),w,hh,P,screenTH(),scatterSeries(S),
+      'k = number of contacts', spec.ylab, lx, ly, 'no network yet', null,
+      screenOpts(Object.assign({sub:sub}, rsAxisOpts(S))));
   }
+  const b=$('rsScale'); if(b) b.textContent='scale: '+rsScaleName(rsScale);
+  const bb=$('rsBeyondBtn'); if(bb) bb.textContent='beyond the axis: '+(rsBeyond?'piled in':'off');
   const R=rsCache;
-  const b=$('rsScale1'), b2=$('rsScale2');
-  if(b) b.textContent='scale: '+scaleName(rsScale);
-  if(b2) b2.textContent='scale: '+scaleName(rsScale);
-  if(!R){ $('rsInfo1').textContent=''; $('rsInfo2').textContent=''; return; }
-  S1=rstarStats(1);
+  if(!R){ for(const q of [1,2,3,4]) $('rsInfo'+q).textContent=''; return; }
   const slopeTxt = (S1&&S1.slope!=null)
     ? ' Fitted across this network, the mean climbs as k<sup>'+S1.slope.toFixed(2)+
       '</sup>. Change the contact rule and watch the whole cloud lift or drop: at a given '+
@@ -3430,31 +3817,71 @@ function drawRstar(recompute){
     : '';
   const zeroTxt = (ly&&S1&&S1.zeros)
     ? ' The '+S1.zeros+' people with a single contact score exactly 0 and cannot be put on '+
-      'a logarithmic axis; switch the scale to linear to see them sitting on the floor.'
+      'a logarithmic axis; switch the scale to lin\u2013lin to see them sitting on the floor.'
     : '';
+  const piled = (S1&&S1.piled)
+    ? ' The last column holds '+S1.piled+' people from beyond the end of the axis.' : '';
   $('rsInfo1').innerHTML='one mark per person. Plain average over everybody with a '+
     'contact: <b>'+R.meanEst.toFixed(2)+'</b>, against the R\u2080 = '+(+G.R0).toFixed(2)+
     ' that was asked for. The two need not agree, and on a power-law network they are miles '+
     'apart: R\u2080 is not an average over people. The disease arrives at the busy far more '+
     'often than at the quiet, so the busy count for much more than their share \u2014 and '+
-    'the plot beside this one does exactly that weighting.'+slopeTxt+zeroTxt;
+    'the plot beside this one does exactly that weighting.'+slopeTxt+zeroTxt+piled;
   $('rsInfo2').innerHTML='the same people, with the infector drawn from the eigenvector '+
     'instead. Plain average <b>'+R.meanEig.toFixed(2)+
     '</b>; weighted by how often the epidemic actually lands on each person, <b>'+
     R.wMeanEig.toFixed(3)+'</b> \u2014 against the eigenvalue itself, \u03bb = <b>'+
     (R.lam||0).toFixed(3)+'</b>. The two agree to the last digit the power iteration can '+
     'promise, which is the check that this is the R the epidemic really grows at.';
+  const St=scatterStats('tau');
+  $('rsInfo3').innerHTML='how the contact time the rule actually delivers is spread over '+
+    'the town. The whole town is normalised to \u27e8\u03c4\u27e9 = 1, so this plot is '+
+    'the degree\u2013time relation as it comes out on <i>this</i> network rather than as '+
+    'the formula asks for it'+
+    (St&&St.slope!=null? ', and it climbs as k<sup>'+St.slope.toFixed(2)+'</sup> \u2014 '+
+      'compare 1\u2212\u03b1 = '+(1-G.alpha).toFixed(2)+', which is what the \u03b1 rule '+
+      'asks for and only gets where neighbouring degrees are uncorrelated':'')+'.';
+  const Se=scatterStats('exp');
+  $('rsInfo4').innerHTML='how many times a person would catch it if every single one of his '+
+    'contacts had it at once, double hits counted \u2014 so it can run well above 1. R* says '+
+    'what a person does to the town; this says what the town would do to him'+
+    (Se? ', and the busiest here is at <b>'+Se.hi.toFixed(2)+'</b>':'')+'.';
 }
-function buildRstarCanvas(which,W,H){
+
+// ---- saving any plot as a picture: colour or black-and-white, always on white
+//      paper, with black numbers and every line 80 % thicker ----
+function buildPlotCanvas(kind,W,H){
   const c=document.createElement('canvas'); c.width=W; c.height=H;
-  drawXY(c.getContext('2d'),W,H,W/640,TH_LIGHT,rstarSeries(which),
-    'k = number of contacts', rstarYLab(which), rsScale==='loglog', rsScale!=='lin',
-    'nothing to show', RS_TITLE[which]+' \u00b7 '+ruleName(), {freeY:true});
+  const ctx=c.getContext('2d'), P=W/640;
+  const spec=RS_PLOTS.find(s=>s.key===kind);
+  if(spec){
+    const S=scatterStats(spec.key);
+    drawXY(ctx,W,H,P,TH_LIGHT,scatterSeries(S),'k = number of contacts',spec.ylab,
+      rsLogX(),rsLogY(),'nothing to show',spec.title,
+      printOpts(Object.assign({sub:plotCaption()}, rsAxisOpts(S))));
+    return c;
+  }
+  if(kind==='ei'){ drawEIOn(ctx,W,H,P,TH_LIGHT,
+      printOpts({title:'Exposed and infectious vs time', sub:plotCaption()})); return c; }
+  if(kind==='r'){ drawROn(ctx,W,H,P,TH_LIGHT,
+      printOpts({title:'Effective reproduction R* vs time', sub:plotCaption()})); return c; }
+  const cum=histCum[kind], s=histScale[kind];
+  drawXY(ctx,W,H,P,TH_LIGHT, kind==='deg'?degSeries():grpSeries(),
+    kind==='deg'?'k = number of contacts':'members in the group',
+    kind==='deg'?(cum?'people with k or more':'people')
+                :(cum?'groups that big or bigger':'groups'),
+    s==='loglog', s!=='lin', 'nothing to show',
+    (kind==='deg'?'Degree distribution':'Group sizes')+(cum?' (cumulative)':''),
+    printOpts({sub:plotCaption()}));
   return c;
 }
-function exportRstar(which){
-  const c=buildRstarCanvas(which,1200,760);
-  dlURL(c.toDataURL('image/png'),'rstar_vs_degree_'+(which===1?'worked_out':'eigenvector')+'.png');
+const PLOT_FILE={ei:'exposed_infectious', r:'rstar_vs_time',
+                 deg:'degree_distribution', grp:'group_sizes'};
+function exportPlot(kind,square){
+  const c = square ? buildPlotCanvas(kind,1000,1000) : buildPlotCanvas(kind,1200,760);
+  const spec=RS_PLOTS.find(s=>s.key===kind);
+  dlURL(c.toDataURL('image/png'),
+    (spec?spec.file:PLOT_FILE[kind]||kind)+(square?'_sq':'')+'.png');
 }
 
 // ====================================================================
@@ -3530,24 +3957,6 @@ function updateNetStats(){
       'Rewiring takes the clusters apart; this says how much of them is still standing.'));
   el.innerHTML=H.join('');
   drawRstar();
-}
-
-// .png / sq for the two histograms: the same picture on white, big enough to keep
-function buildHistCanvas(kind,W,H){
-  const c=document.createElement('canvas'); c.width=W; c.height=H;
-  const s=histScale[kind], lx=s==='loglog', ly=s!=='lin', cum=histCum[kind];
-  drawXY(c.getContext('2d'),W,H,W/640,TH_LIGHT,
-    kind==='deg'?degSeries():grpSeries(),
-    kind==='deg'?'k = number of contacts':'members in the group',
-    kind==='deg'?(cum?'people with k or more':'people')
-                :(cum?'groups that big or bigger':'groups'), lx,ly,'nothing to show',
-    (kind==='deg'?'Degree distribution':'Group sizes')+(cum?' (cumulative)':''));
-  return c;
-}
-function exportHist(kind,square){
-  const c = square ? buildHistCanvas(kind,1000,1000) : buildHistCanvas(kind,1200,760);
-  dlURL(c.toDataURL('image/png'), (kind==='deg'?'degree_distribution':'group_sizes')+
-    (square?'_sq':'')+'.png');
 }
 
 // ---------- PNG export ----------
@@ -3904,7 +4313,7 @@ function applyPreset(p){
 function wireUI(){
   $('dt').max=dtValues.length-1; $('het').max=hetValues.length-1;
   bindSlider('N','vN',v=>v,v=>G.N=parseInt(v));
-  bindSlider('rot','vrot',v=>(v/100).toFixed(2),v=>setRotSpeed(v/100));
+  $('rot').addEventListener('input',e=>setRotSpeed(rotValues[parseInt(e.target.value)|0]));
   bindSlider('repk','vrepk',v=>(+v).toFixed(1),v=>{G.repK=v; reheat();});
   bindSlider('S','vS',v=>v,v=>{G.S=parseInt(v); updateBetaOut();});
   bindSlider('B','vB',v=>v,v=>{G.B=parseInt(v); updateBetaOut();});
@@ -3958,12 +4367,12 @@ function wireUI(){
   $('viewBtn').onclick=()=>vc.classList.toggle('hidden');
   $('zoomR').addEventListener('input',e=>setViewZoom(parseFloat(e.target.value)));
   $('distR').addEventListener('input',e=>setViewDist(parseFloat(e.target.value)));
-  $('rot2').addEventListener('input',e=>setRotSpeed(parseFloat(e.target.value)/100));
+  $('rot2').addEventListener('input',e=>setRotSpeed(rotValues[parseInt(e.target.value)|0]));
   $('lazR').addEventListener('input',e=>setLight(parseFloat(e.target.value),null));
   $('lelR').addEventListener('input',e=>setLight(null,parseFloat(e.target.value)));
-  $('viewReset').onclick=()=>{ setViewZoom(1); setViewDist(1); setRotSpeed(0.04);
+  $('viewReset').onclick=()=>{ setViewZoom(1); setViewDist(1); setRotSpeed(0.02);
     setLight(40,45); camTheta=0.6; camPhi=1.05; };
-  setViewZoom(1); setViewDist(1); setLight(G.lightAz,G.lightEl);
+  setViewZoom(1); setViewDist(1); setLight(G.lightAz,G.lightEl); setRotSpeed(G.rotSpeed);
   $('rwNone').onclick=()=>runRewire('none');
   $('rwAssort').onclick=()=>runRewire('assort');
   $('rwEta').onclick=()=>runRewire('eta');
@@ -3974,14 +4383,31 @@ function wireUI(){
     syncScaleBtns(); drawGrp(); };
   $('degCum').onclick=()=>{ histCum.deg=!histCum.deg; syncScaleBtns(); drawDeg(); };
   $('grpCum').onclick=()=>{ histCum.grp=!histCum.grp; syncScaleBtns(); drawGrp(); };
-  $('degPng').onclick=()=>exportHist('deg',false);
-  $('degSq').onclick=()=>exportHist('deg',true);
-  $('grpPng').onclick=()=>exportHist('grp',false);
-  $('grpSq').onclick=()=>exportHist('grp',true);
-  $('rsScale1').onclick=()=>{ rsScale=nextScale(rsScale); drawRstar(false); };
-  $('rsScale2').onclick=()=>{ rsScale=nextScale(rsScale); drawRstar(false); };
-  $('rsPng1').onclick=()=>exportRstar(1);
-  $('rsPng2').onclick=()=>exportRstar(2);
+  $('degPng').onclick=()=>exportPlot('deg',false);
+  $('degSq').onclick=()=>exportPlot('deg',true);
+  $('grpPng').onclick=()=>exportPlot('grp',false);
+  $('grpSq').onclick=()=>exportPlot('grp',true);
+  $('eiPng').onclick=()=>exportPlot('ei',false);
+  $('eiSq').onclick=()=>exportPlot('ei',true);
+  $('rPng').onclick=()=>exportPlot('r',false);
+  $('rSq').onclick=()=>exportPlot('r',true);
+  RS_PLOTS.forEach(sp=>{
+    $('rsPng'+sp.id).onclick=()=>exportPlot(sp.key,false);
+    $('rsSq'+sp.id).onclick=()=>exportPlot(sp.key,true); });
+  $('rsScale').onclick=()=>{ rsScale=rsNextScale(rsScale); drawRstar(false); };
+  $('rsBeyondBtn').onclick=()=>{ rsBeyond=!rsBeyond; drawRstar(false); };
+  const rsBox=(id,key)=>{ const el=$(id); if(!el) return;
+    el.addEventListener('change',()=>{ const v=parseFloat(el.value);
+      rsRange[key]= (el.value.trim()===''||!isFinite(v)) ? null : v;
+      drawRstar(false); }); };
+  rsBox('rsXmin','xmin'); rsBox('rsXmax','xmax');
+  rsBox('rsYmin','ymin'); rsBox('rsYmax','ymax');
+  $('rsReset').onclick=()=>{ rsRange={xmin:null,xmax:null,ymin:null,ymax:null};
+    for(const id of ['rsXmin','rsXmax','rsYmin','rsYmax']) $(id).value='';
+    drawRstar(false); };
+  $('bwBtn').onclick=()=>{ plotBW=!plotBW;
+    $('bwBtn').textContent='plots: '+(plotBW?'black & white':'colour');
+    redrawAllPlots(); };
   $('obBtn').onclick=()=>setObShow(!obShow);
   $('pA').onclick=()=>applyPreset('A');
   $('pB').onclick=()=>applyPreset('B');
