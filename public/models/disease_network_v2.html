@@ -1009,10 +1009,15 @@
   <b class="ct">1 link</b>, and pressing it says <b class="ct">Multiple links</b>. It is
   about a question that sounds like book-keeping and is not.</p>
 
-  <p>Here is how a power-law town is built. Everybody draws a number k from the law.
-  Then he is handed k loose ends &mdash; stubs, half-links, call them what you like &mdash;
-  and all the loose ends in the town are thrown in a hat and pulled out two at a time.
-  Each pair that comes out is a link. That is the whole recipe, and it is the one the
+  <p>Both settings begin the same way. Everybody draws a number k from the power law,
+  and that is how many contacts he is to have. Both settings then give him exactly that
+  many &mdash; the switch is not about who gets how many, it is about whether two people
+  are allowed to be joined more than once.</p>
+
+  <p>The textbook way to do it is this. Hand everybody k loose ends &mdash; stubs,
+  half-links, call them what you like &mdash; throw all the loose ends in the town into a
+  hat, and pull them out two at a time. Each pair that comes out is a link. That is the
+  whole recipe, it is what <b class="ct">Multiple links</b> does, and it is the one the
   paper this applet goes with uses for its contact networks: the
   <b>configuration model</b> (Aravinda <i>et al.</i>,
   <a href="https://arxiv.org/abs/2612.00120" target="_blank" rel="noopener"
@@ -1082,21 +1087,65 @@
   nobody meeting anybody, and the applet throws it away.</figcaption>
   </figure>
 
-  <p>Now count. On the power-law preset with 600 people, the busiest man in one draw had
-  <b>265</b> loose ends. There are only 599 other people to aim at. Throw 265 darts at
-  599 targets and you will hit some of them twice &mdash; it is the birthday problem
-  again, and it is not a rare accident but the ordinary outcome. His 265 ends landed on
-  <b>170</b> different people.</p>
+  <p>Now count. On the power-law preset with 600 people the busiest man is dealt about
+  <b>247</b> loose ends, taking the middle of a dozen draws. There are only 599 other
+  people to aim at. Throw 247 darts at 599 targets and you will hit some of them twice
+  &mdash; it is the birthday problem again, and it is not a rare accident but the
+  ordinary outcome. His ends land on about <b>144</b> different people.</p>
 
-  <p>So what do you do with the repeat? Until now the applet threw it away: one link
-  between two people, and the second quietly dropped. Look at what that costs. The man
-  asked for 265 and was left with 170. Ninety-five ends &mdash; more than a third of the
-  contact time the degree law had given him &mdash; vanished before the disease ever
-  started, and he was no longer the person the law had drawn.</p>
+  <p>So the hat forces a choice, and <b class="ct">Multiple links</b> takes the honest
+  one: it keeps the repeat. The pair that drew each other twice gets two links, and the
+  degree sequence that comes out of the hat is the one that went in.</p>
 
-  <p><b class="ct">Multiple links</b> keeps them. The pair that drew each other twice gets
-  two links, and the degree sequence that comes out of the hat is exactly the one that
-  went in.</p>
+  <h5>How the one-link town is built instead</h5>
+
+  <p>The other setting cannot use the hat at all, and this is the part worth reading,
+  because the obvious thing to do here is the wrong one. The obvious thing is to use the
+  hat anyway and throw the clashes away. That is cheap and it is a disaster: the clashes
+  are not spread evenly, they are concentrated on exactly the people the whole page is
+  about, and the hubs come out of it with half the contacts the law gave them.</p>
+
+  <p>So <b class="ct">1 link</b> builds the town the way Trusina, Maslov, Minnhagen and
+  Sneppen build theirs
+  (<a href="https://doi.org/10.1103/PhysRevLett.92.178702" target="_blank" rel="noopener"
+      style="color:var(--acc)">Phys. Rev. Lett. <b>92</b>, 178702, 2004</a>), in two
+  steps. First the town is lined up with the busiest man at the front, and the links are
+  handed out from the top down: the busiest man spends every end he has in one go, on the
+  next busiest people in the queue; then the man behind him spends his on who is left;
+  and so on to the end.</p>
+
+  <p>Two things fall out of doing it in that order, and both are what you want. Nobody is
+  ever joined to the same person twice, because each man spends all his ends in a single
+  pass over people he has not yet met. And nothing is ever dropped for clashing, so the
+  number of contacts a man was dealt is the number he gets. Twenty draws of 600 people:
+  <b>every single degree exactly as dealt</b>, 0 of 3185 ends unplaced. The same at 3000.</p>
+
+  <p>The price is that the result is not random at all &mdash; it is built busiest first,
+  so the hubs come out wired to each other. That is what the second step is for.
+  The wiring is shuffled by <b>E&middot;ln E</b> attempted swaps: take two links at
+  random, trade their far ends, and keep the trade unless it would tie a man to himself
+  or join a pair who are joined already. A swap changes nobody&rsquo;s number of contacts,
+  so the degree sequence is untouched while the memory of the queue is washed out. It
+  works: measured on the wiring as it comes off the queue, the assortativity r is <b>&minus;0.05</b> at 600
+  people and <b>+0.08</b> at 3000; afterwards it is <b>&minus;0.20</b> and
+  <b>&minus;0.13</b>, and it has stopped moving &mdash; running thirty times as many swaps
+  shifts it by two thousandths. E&middot;ln E is enough,
+  and it is enough because each link gets picked about ln E times over, which is the
+  coupon-collector&rsquo;s answer to &ldquo;how long before every link has had a turn&rdquo;.</p>
+
+  <p>One honest limit. The power law is drawn without looking at the size of the town, so
+  at 200 people it sometimes asks for a man with more contacts than there are people to
+  have them &mdash; or, more often, for a handful of hubs who between them need more quiet
+  people than the town contains. No network of 200 people can hold that, whatever you do.
+  Four draws in twenty hit it, costing 2.2 per cent of the ends, and the line under the
+  picture says so when it happens. At 600 and 3000 it never came up.</p>
+
+  <p><i>This is new, as of 7 December 2026, and it matters for anything you read below.</i>
+  Until then the applet used the hat for both settings and dropped the clashes. That cost
+  <b>9.1 per cent</b> of all the drawn ends at 600 people and <b>18.7 per cent</b> at 200,
+  with more than half the loss falling on the busiest one per cent &mdash; one draw&rsquo;s
+  hub went from 290 links down to 147. Every number in the rest of this section was
+  measured again after the rebuild.</p>
 
   <p>Two links between two people do not mean two acquaintances. They mean one
   acquaintance seen twice as often, and that is how the applet treats them: the contact
@@ -1112,14 +1161,24 @@
   &mdash; R*, exposure, the eigenvalue &lambda; &mdash; now counts that pair once.</p>
 
   <p>What it does to the numbers. The power-law town draws its degrees afresh every time,
-  so take the middle of a dozen draws of 600 people. Links: <b>1348 &rarr; 1524</b>, of
-  which about <b>170</b> lie on top of another. &langle;k&rangle;: 4.49 &rarr; 5.08. The
-  busiest man: 151 &rarr; 241. And the number of <i>different</i> people an average person
-  sees: 4.49 &rarr; 4.50 &mdash; which is to say, unchanged.</p>
+  so take the middle of a dozen draws of 600 people, one link first and several second.
+  Links: <b>1571 &rarr; 1544</b>, of which about <b>180</b> lie on top of another.
+  &langle;k&rangle;: 5.24 &rarr; 5.15. The busiest man: 247 &rarr; 227. And the number of
+  <i>different</i> people an average person sees: <b>5.24 &rarr; 4.50</b>.</p>
 
-  <p>Read those two lines together, because they are the point. Nobody has gained an
-  acquaintance. The hubs have simply been given back the hours that were being thrown
-  away.</p>
+  <p>Read those four lines together, because they are the point, and because the first
+  three go the wrong way round from what you would guess. Allowing repeats does not add
+  links, it <i>loses</i> a few. Only the last line is the switch doing its job: nobody
+  has gained a contact, and the average person&rsquo;s acquaintance list has shrunk by
+  three quarters of a person because some of his links now point at somebody he already
+  knows.</p>
+
+  <p>Why does the multigraph come out <i>short</i>? Because the hat still deals a man his
+  own two ends now and then, and a man meeting himself is not a contact, so that pair is
+  dropped &mdash; the one thing the applet still refuses, in either setting. Self-pairs
+  happen with a chance that goes like k&sup2;, so they land on the hubs: the busiest man
+  loses about 20 of his 247 ends that way, which is the whole of the 247 &rarr; 227. The
+  ordered build never pairs ends at all, so it never makes one.</p>
 
   <p>The degree plot then draws two curves rather than one: <b>links</b>, which is k and
   is what every formula on this page means by k, and <b>different people</b>, which is
@@ -1127,69 +1186,73 @@
   which is why you only see the second one when the switch is on.</p>
 
   <details class="sub2">
-  <summary>Why giving the hubs their links back <i>lowers</i> R*</summary>
+  <summary>What the switch does to R*</summary>
   <div class="body">
 
-  <p>Press the switch on the power-law preset and watch R*. It goes <i>down</i>. That is
-  the wrong way round at first sight. The repeats land on the hubs, the hubs are what
-  drive an epidemic, so the town ought to get hotter. Here is where that reasoning is
-  right, and where the applet overrules it.</p>
+  <p>Press the switch on the power-law preset and watch R*. Which way it moves depends on
+  which contact-time rule you are on, and that is the interesting part, because three
+  different things are pulling at once and they do not pull the same way.</p>
 
-  <p><b>The repeats do land on the hubs.</b> A pair is dealt twice with a chance that goes
-  like (k<sub>i</sub>k<sub>j</sub>)&sup2;, so the doubled pairs are hub-to-hub pairs. On
-  the 600-person town the typical pair has geometric-mean degree <b>17.4</b>; the repeated
-  ones, <b>50.8</b>.</p>
+  <p>The measurements first. Six hundred people, the R<sub>0</sub> dial at 2.5, the middle
+  of a dozen draws, one link on the left and several on the right:</p>
 
-  <p><b>And at a fixed infection rate the town really does get hotter.</b> Hold
-  &beta;<sub>0</sub> at the number the one-link town was given, then switch the repeats on.
-  At &alpha; = 0 the eigenvalue &lambda; goes <b>1.93 &rarr; 2.54</b>. Exactly the expected
-  direction, and a large effect.</p>
+  <ul>
+    <li>&alpha; = 1 (everybody the same day): <b>1.334 &rarr; 1.359</b> &mdash; up a little.</li>
+    <li>&alpha; = 0 (contact time &prop; k): <b>0.347 &rarr; 0.063</b> &mdash; down by a factor five.</li>
+    <li>the social rule: <b>1.044 &rarr; 0.879</b> &mdash; down a sixth.</li>
+  </ul>
 
-  <p><b>But the applet does not hold &beta;<sub>0</sub> fixed. It holds R<sub>0</sub>
-  fixed.</b> You turn a dial to 2.5 and it solves backwards for &beta;<sub>0</sub> through
-  the degree-class next-generation matrix of the paper. That matrix works in k &mdash;
-  loose ends &mdash; and a man&rsquo;s k ends enter it as k different victims. On a
-  multi-link town that is simply false: the hub has 265 ends and 170 acquaintances. At the
-  &beta;<sub>0</sub> above the matrix reads R<sub>0</sub> = <b>8.96</b> while the true
-  &lambda; is 2.54. Asked for 2.5 it cuts the infection rate by a factor five &mdash;
-  &beta;<sub>0</sub> 0.107 &rarr; 0.020 &mdash; and the town you then run is far colder
-  than the one you asked for: &lambda; 1.93 &rarr; <b>0.57</b>, mean R* 0.416 &rarr;
-  <b>0.086</b>.</p>
+  <p><b>First thing: the repeats land on the hubs.</b> A pair is dealt twice with a chance
+  that goes like (k<sub>i</sub>k<sub>j</sub>)&sup2;, so the doubled pairs are hub-to-hub
+  pairs. In the multigraph the typical pair has geometric-mean degree <b>17.1</b>; the
+  repeated ones, <b>51.3</b>. That is the part of the intuition that is simply right.</p>
 
-  <p><b>The test.</b> Press <b class="ct">R<sub>0</sub> means: this network
-  (&lambda;)</b>, which pins the true eigenvalue and takes the faulty counting out of the
-  loop. At &alpha; = 1 the difference disappears: mean R* <b>1.359 &rarr; 1.353</b>. On the
-  social rule, <b>0.957 &rarr; 0.955</b>. The drop was the calibration, not the disease.</p>
+  <p><b>Second thing: the dial does not hold the infection rate fixed.</b> It holds
+  R<sub>0</sub> fixed and solves backwards for &beta;<sub>0</sub>, through the degree-class
+  next-generation matrix of the paper. That matrix works in k &mdash; loose ends &mdash;
+  and a man&rsquo;s k ends enter it as k different victims. On a multigraph that is false:
+  the hub has 227 ends and 144 acquaintances. You can see how badly it is fooled by pinning
+  the true eigenvalue instead and asking the matrix what it thinks: at &alpha; = 0 it reads
+  R<sub>0</sub> = <b>12.0</b> where &lambda; is 2.5, against <b>3.9</b> for the one-link
+  town. Asked for 2.5 it cuts the infection rate hard &mdash; &beta;<sub>0</sub>
+  0.091 &rarr; 0.017 &mdash; and the town you run is far colder than the one you asked for:
+  &lambda; 1.61 &rarr; <b>0.45</b>.</p>
 
-  <p><b>Why &alpha; = 1 had nothing to gain anyway.</b> Contact time goes as
-  &tau;(k) = k<sup>1&minus;&alpha;</sup>, so at &alpha; = 1 everybody has the same day to
-  give away whatever his degree, and a link weighs 1/(k<sub>i</sub>k<sub>j</sub>). Handing
-  the hub his 95 missing ends back does not buy him an hour. It cuts the same day into
-  more slices. His own &tau; even falls, <b>1.86 &rarr; 1.37</b>, because the new ends go
-  to other hubs, whose 1/k is small. The repeated pairs end up carrying <b>half a per
-  cent</b> of all the contact time in town. At &alpha; = 0 it is the other way round:
-  &tau;(k) = k, every link weighs the same, extra links really are extra hours, and the
-  hub&rsquo;s &tau; goes <b>37 &rarr; 52</b>. That is why &alpha; = 0 is where the effect
-  is violent and &alpha; = 1 is where it is nothing.</p>
+  <p><b>Third thing: where the contact time ends up.</b> This is the one that decides the
+  sign, and it turns on &tau;(k) = k<sup>1&minus;&alpha;</sup>. At &alpha; = 1 everybody has
+  the same day to give away whatever his degree, so a link weighs
+  1/(k<sub>i</sub>k<sub>j</sub>) and the hub&rsquo;s links are the thinnest in town. Merging
+  his repeats takes him from 247 acquaintances to 144 and his own &tau; from <b>3.35 to
+  1.21</b> &mdash; so less of the town&rsquo;s fixed total contact time is tied up in him,
+  and more is left over for everybody else. The median person&rsquo;s R* rises
+  <b>0.52 &rarr; 0.69</b> while the share of all R* held by the busiest one per cent falls
+  <b>0.125 &rarr; 0.087</b>. That is why &alpha; = 1 goes up. At &alpha; = 0, &tau;(k) = k
+  and every link weighs the same, so a repeat really is extra hours, and they are extra
+  hours on hub&ndash;hub pairs: <b>18 per cent</b> of all the contact time in town sits on
+  repeated pairs, against <b>0.7 per cent</b> at &alpha; = 1. Which is also where the
+  degree-class matrix is fooled hardest, and the two effects land on top of each other.</p>
 
-  <p><b>Saturation, the obvious suspect, is not it.</b> Two links to one person give
-  T(2w), and T bends over, so T(2w) &lt; 2&middot;T(w): joining them must lose something.
-  It does, and the amount is negligible, because the repeats sit on hub&ndash;hub pairs and
-  at &alpha; = 1 those are the thinnest links in the town &mdash; mean weight <b>0.016</b>
-  against <b>0.233</b> for an ordinary contact. There is almost nothing there to
-  saturate.</p>
+  <p><b>Saturation, the obvious suspect, is not it.</b> Two links to one person give T(2w),
+  and T bends over, so T(2w) &lt; 2&middot;T(w): joining them must lose something. It does,
+  and at &alpha; = 1 the amount is negligible, because the repeats sit on hub&ndash;hub
+  pairs and those carry mean weight <b>0.021</b> against <b>0.239</b> for an ordinary
+  contact. There is almost nothing there to saturate.</p>
 
-  <p><b>What survives.</b> With &lambda; pinned and &alpha; = 0 a real difference is left:
-  mean R* <b>0.539 &rarr; 0.409</b>. That one is concentration. &lambda; is set by the
-  hubs, so pinning it holds the top of the town still, and the repeats then pile what
-  firepower there is onto a few hub&ndash;hub pairs. The share of all R* held by the
-  busiest one per cent goes <b>0.248 &rarr; 0.280</b> while the median person goes
-  <b>0.145 &rarr; 0.099</b>. Same hubs, thinner middle.</p>
+  <p><b>The test.</b> Press <b class="ct">R<sub>0</sub> means: this network (&lambda;)</b>,
+  which pins the true eigenvalue and takes the faulty counting out of the loop. Two of the
+  three turn upwards: &alpha; = 1 goes <b>1.238 &rarr; 1.356</b>, the social rule
+  <b>0.903 &rarr; 0.994</b>. Only &alpha; = 0 still falls, <b>0.543 &rarr; 0.413</b>, and
+  what is left there is concentration &mdash; the busiest one per cent go
+  <b>0.258 &rarr; 0.268</b> of all R* while the median person goes
+  <b>0.149 &rarr; 0.114</b>. Same hubs, thinner middle.</p>
 
-  <p>So the intuition was sound and the book-keeping ate it. Repeats do make the network
-  more infectious at a fixed &beta;<sub>0</sub>; the degree-class calibration &mdash; which
-  cannot tell a loose end from a person &mdash; more than undoes it. To watch the network
-  rather than the calibration, run with R<sub>0</sub> meaning <b>&lambda;</b>.</p>
+  <p><i>This box used to say something stronger and simpler: that the switch lowers R*,
+  and that the calibration was to blame for all of it.</i> That was measured before 7
+  December 2026, against a one-link town that was short of nine per cent of its links, and
+  it was not a fair comparison &mdash; the multigraph was being asked to beat a cripple.
+  With both builds faithful to the degree sequence the calibration is still the largest
+  single effect, but it no longer swamps the rest: on the applet&rsquo;s own default rule
+  the honest answer is that repeats barely matter, and what little they do goes upwards.</p>
 
   </div>
   </details>
@@ -1198,33 +1261,43 @@
   because it is where the configuration model shows its teeth. Press <b>Assortative</b>
   on the multi-link power-law town. The swap rule wants busy people wired to busy people;
   nothing in it says a pair may only be used once; and so the hubs pile their links onto
-  one another. About <b>600</b> of the 1520 links end up doubled, the worst pair is
-  joined by a <b>hundred links or more</b>, and the busiest man &mdash; who still has
-  every one of his 240 ends &mdash; is left seeing <b>three or four</b> different
-  people.</p>
+  one another. About <b>750</b> of the 1544 links end up doubled &mdash; nearly half of
+  them &mdash; the worst pair is joined by <b>124</b> links, and the busiest man, who
+  still has every one of his 227 ends, is left seeing <b>five</b> different people.</p>
 
   <p>His degree has not changed by one, and his world has shrunk to a handful. Which is
   worth knowing in itself &mdash; but the switch also settles an old puzzle about
   assortativity, and that is the better reason to press it.</p>
 
   <p>Try the same sweep with <b class="ct">1 link</b>. Twelve draws of the power-law town,
-  the full ×10 sweep on each: r ended between <b>−0.12 and +0.33</b>, middle
-  value <b>−0.04</b>. The rule pushes as hard as it can for a whole sweep and the
-  network will not budge. Now the same twelve draws with <b class="ct">Multiple links</b>:
-  r ends between <b>+0.31 and +0.97</b>, middle value <b>+0.88</b>.</p>
+  the full &times;10 sweep on each. It starts at r = <b>&minus;0.22</b> and ends at
+  <b>&minus;0.18</b>, with the twelve spread between &minus;0.35 and +0.25. The rule pushes
+  as hard as it can for a whole sweep and the network will barely move. Now the same twelve
+  draws with <b class="ct">Multiple links</b>: r ends between <b>+0.45 and +0.97</b>, middle
+  value <b>+0.89</b>.</p>
 
-  <p>The reason is counting, not physics. A man with 240 ends wants them all on other busy
+  <p>The reason is counting, not physics. A man with 247 ends wants them all on other busy
   people. There are perhaps ten people in the town busier than fifty, and with one link to
-  a pair he can use each of them exactly once. Ten of his 240 ends can be happy; the other
-  230 have to go somewhere quiet, and they drag r straight back down. A scale-free town
+  a pair he can use each of them exactly once. Ten of his 247 ends can be happy; the other
+  237 have to go somewhere quiet, and they drag r straight back down. A scale-free town
   simply has no room to be assortative. That floor is often read as a fact about networks
   with hubs, and half of it is a fact about the one-link rule: let him give one other hub
   a hundred links and the floor is gone.</p>
 
-  <p>One thing is still refused: a loose end tied to another of your own. The textbook
-  configuration model allows those too, but a person meeting himself is not a contact and
-  would carry nothing, so the applet drops the pair. None of them ever counts as
-  infectious here, in either setting of the switch.</p>
+  <p>The rebuild sharpened this rather than spoiling it, which is the best thing that can
+  happen to a result. The one-link town now has the hubs the law actually drew &mdash; 247
+  ends instead of the 151 the old build left him &mdash; so there is more for the sweep to
+  work with and still nowhere for it to go. The old numbers were a middle of &minus;0.04
+  against +0.88; the new ones are &minus;0.18 against +0.89.</p>
+
+  <h5>The one thing that is still refused</h5>
+
+  <p>A loose end tied to another of your own. The textbook configuration model allows
+  those, but a person meeting himself is not a contact and would carry nothing, so the hat
+  throws that pair away. None of them ever counts as infectious here. This only arises
+  under <b class="ct">Multiple links</b>, because that is the only setting that pairs ends
+  at all &mdash; the ordered build hands out links between named people and never has the
+  chance to make one.</p>
 
   <p>How much is being dropped? Take the size the question usually gets asked at &mdash;
   5000 people, exponent 2.5, bigger than any town this applet builds &mdash; and run the
@@ -2339,7 +2412,11 @@
       <a href="https://doi.org/10.1103/PhysRevLett.92.178702" target="_blank" rel="noopener"
          style="color:var(--acc)">Phys. Rev. Lett. <b>92</b>, 178702 (2004)</a>: the share
       of pairs whose shortest route climbs in degree and then descends, as a message goes
-      up a chain of command and down again.
+      up a chain of command and down again. That same paper is where the power-law town
+      itself comes from when the switch says <b>1 link</b>: deal the degrees, line the town
+      up busiest first, hand the links out from the top down, then shuffle with E&middot;ln E
+      of these swaps. Nothing is dropped for clashing, so every degree is the one that was
+      drawn &mdash; the help panel has the numbers.
     </div>
     <div class="sub" style="margin:7px 0 0;font-size:10px;
          border-left:2px solid var(--E);padding-left:6px">
@@ -2900,6 +2977,71 @@ function makePowerSampler(a,gamma){
   for(let k=1;k<=KMAX;k++){ s+=1/Math.pow(k+a,gamma); cdf.push(s); }
   return ()=>{ const r=Math.random()*s; for(let k=0;k<KMAX;k++) if(r<=cdf[k]) return k+1; return KMAX; };
 }
+// The wiring of a power-law town, built the way Trusina, Maslov, Minnhagen and
+// Sneppen build theirs (Phys. Rev. Lett. 92, 178702, 2004): everybody is dealt
+// his number of contacts, the town is lined up with the busiest first, and the
+// links are handed out from the top down.  The busiest man spends all his ends
+// in one go on the next busiest people on the list, then the man after him
+// spends what he has on who is left, and so on down.
+//
+// Two things fall out of doing it in that order.  Nobody is ever joined to the
+// same person twice, because a man spends every end he has in a single pass
+// over people he has not yet met; and nothing is ever thrown away for clashing,
+// so the number of contacts a person was dealt is the number he ends up with.
+// The only ends that cannot be placed are ones no simple network could hold —
+// a man dealt more contacts than there are other people in the town.
+//
+// The price is that the result is nothing like random: it is built busiest
+// first, so the hubs come out wired to each other.  shuffleWiring below is the
+// other half of the recipe and washes that out.
+function orderedWiring(want,N){
+  const rem=Int32Array.from(want);
+  let order=[]; for(let i=0;i<N;i++) if(rem[i]>0) order.push(i);
+  order.sort((x,y)=>rem[y]-rem[x]);
+  const pairs=[]; let unplaced=0;
+  while(order.length){
+    const v=order[0], d=rem[v];
+    rem[v]=0;
+    const take=Math.min(d,order.length-1);
+    unplaced+=d-take;                          // more contacts than there are people
+    for(let q=1;q<=take;q++){ const u=order[q]; pairs.push(v,u); rem[u]--; }
+    // the people he just used are still in order among themselves, and so are
+    // the ones he did not reach, so one merge puts the queue back together
+    // without sorting the whole of it again
+    const A=[],B=[];
+    for(let q=1;q<=take;q++)             if(rem[order[q]]>0) A.push(order[q]);
+    for(let q=take+1;q<order.length;q++) if(rem[order[q]]>0) B.push(order[q]);
+    const out=[]; let i=0,j=0;
+    while(i<A.length&&j<B.length) out.push(rem[A[i]]>=rem[B[j]] ? A[i++] : B[j++]);
+    while(i<A.length) out.push(A[i++]);
+    while(j<B.length) out.push(B[j++]);
+    order=out;
+  }
+  return {pairs,unplaced};
+}
+// The second half of the same recipe: E·ln E attempted swaps of two links' far
+// ends.  A swap changes nobody's number of contacts, and it is refused only if
+// it would tie a man to himself or join a pair who are joined already, so the
+// network stays simple while every trace of the order it was built in is washed
+// out.  E·ln E is the number the paper uses, and it is enough: a link gets
+// picked ln E times over, which is the coupon-collector's answer to "how many
+// draws before every link has had a turn".
+function shuffleWiring(){
+  const E=edges.length/2; if(E<2) return 0;
+  const tries=Math.max(1,Math.round(E*Math.log(E)));
+  let taken=0;
+  for(let t=0;t<tries;t++){
+    const m=rint(E), p=rint(E); if(m===p) continue;
+    const a=edges[2*m], b=edges[2*m+1];
+    let c=edges[2*p], d=edges[2*p+1];
+    if(Math.random()<0.5){ const q=c; c=d; d=q; }              // both re-pairings
+    if(a===c||a===d||b===c||b===d) continue;                   // no self-loops
+    if(eset.has(keyOf(a,c))||eset.has(keyOf(b,d))) continue;   // no double links
+    swapEdges(m,p,a,b,c,d);
+    taken++;
+  }
+  return taken;
+}
 // returns 1 if a link was made, 0 if it was dropped
 function addEdge(i,j,map,rest){
   if(i===j) return 0; const a=Math.min(i,j),b=Math.max(i,j),key=a*1e7+b;
@@ -2934,6 +3076,7 @@ function buildNetwork(){
   }
   const map=new Map(); let info='';
   multiExtra = multiLinks ? [] : null;
+  plOrdered = false;
 
   modSmallMembers=null; modBigMembers=null;
   if(G.mode==='er'){
@@ -2943,11 +3086,26 @@ function buildNetwork(){
     info=`Erdős–Rényi · target ⟨k⟩=${G.kdeg}`;
   }else if(G.mode==='pl'){
     const samp=makePowerSampler(G.a,G.gamma);
-    const stubs=[]; for(let i=0;i<N;i++){ const k=samp(); for(let q=0;q<k;q++) stubs.push(i); }
-    if(stubs.length%2===1) stubs.pop();
-    shuffle(stubs);
-    for(let s=0;s<stubs.length;s+=2) addEdge(stubs[s],stubs[s+1],map,restBig);
-    info=`Power-law network (config model) · a=${G.a}, γ=${G.gamma}`;
+    const want=new Int32Array(N); let tot=0;
+    for(let i=0;i<N;i++){ want[i]=samp(); tot+=want[i]; }
+    // an odd number of ends cannot be paired off: take one back, from the same
+    // person the old stub list used to lose it from
+    if(tot%2===1){ for(let v=N-1;v>=0;v--) if(want[v]>0){ want[v]--; break; } }
+    if(multiLinks){
+      // the configuration model as the textbook writes it: throw every end in a
+      // hat and pull them out two at a time, keeping whatever comes
+      const stubs=[]; for(let i=0;i<N;i++) for(let q=0;q<want[i];q++) stubs.push(i);
+      shuffle(stubs);
+      for(let s=0;s<stubs.length;s+=2) addEdge(stubs[s],stubs[s+1],map,restBig);
+      info=`Power-law network (configuration model, ends paired at random) · a=${G.a}, γ=${G.gamma}`;
+    }else{
+      const w=orderedWiring(want,N);
+      for(let q=0;q<w.pairs.length;q+=2) addEdge(w.pairs[q],w.pairs[q+1],map,restBig);
+      plOrdered=true;
+      info=`Power-law network (built busiest first, then shuffled) · a=${G.a}, γ=${G.gamma}`;
+      if(w.unplaced) info+=' · '+w.unplaced+' end'+(w.unplaced>1?'s':'')+
+        ' no network of '+N+' people could hold';
+    }
   }else{
     const smallCount=Math.max(1,Math.round(N/G.S));
     const smallMembers=Array.from({length:smallCount},()=>[]);
@@ -3004,6 +3162,10 @@ function buildNetwork(){
     deg=new Float32Array(N);
     for(let i=0;i<N;i++) deg[i]=adj[i].length;
     eset=edgeSet();
+    if(plOrdered){ const sw=shuffleWiring();
+      info+=' · '+sw.toLocaleString('en')+' of '+
+        Math.round((edges.length/2)*Math.log(edges.length/2)).toLocaleString('en')+
+        ' swaps taken (E·ln E)'; }
     const st=stitchComponents();
     if(st) info+=' \u00b7 '+st+' stitch'+(st>1?'es':'')+' to join the stray pieces';
   }
@@ -3080,6 +3242,7 @@ let rewireMult=10;               // attempts = mult · E · ln E, E = number of 
 // which is what the model does with them.
 let multiLinks=false;
 let multiExtra=null;             // the repeats, which a map keyed by pairs cannot hold
+let plOrdered=false;             // this town was built busiest-first and wants shuffling
 // A sweep that is enough for 600 people is not enough for 3000. Each swap moves
 // two links out of E, so the work needed to carry the whole network from one
 // kind of wiring to another grows faster than E does: a bigger town needs more
