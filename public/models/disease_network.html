@@ -1001,7 +1001,9 @@
   </div>
   </details>
 
-  <h4>One link, or several: the configuration model</h4>
+  <details class="sub2">
+  <summary>One link, or several: the configuration model</summary>
+  <div class="body">
 
   <p>Under the three rewiring buttons sits a broad flat switch. It says
   <b class="ct">1 link</b>, and pressing it says <b class="ct">Multiple links</b>. It is
@@ -1015,6 +1017,70 @@
   <b>configuration model</b> (Aravinda <i>et al.</i>,
   <a href="https://arxiv.org/abs/2612.00120" target="_blank" rel="noopener"
      style="color:var(--acc)">arXiv:2612.00120</a>).</p>
+
+  <p>A word on whose recipe it is, because the paper names the model without giving it
+  a reference and the standard thing has three fathers. The pairing-up of loose ends is
+  <a href="https://doi.org/10.1016/S0195-6698(80)80030-8" target="_blank" rel="noopener"
+     style="color:var(--acc)">Bollob&aacute;s (1980)</a>, who invented it to count
+  regular graphs and never mentioned a network.
+  <a href="https://doi.org/10.1002/rsa.3240060204" target="_blank" rel="noopener"
+     style="color:var(--acc)">Molloy and Reed (1995)</a> turned it loose on an arbitrary
+  degree sequence and found the condition for a giant component. And
+  <a href="https://doi.org/10.1103/PhysRevE.64.026118" target="_blank" rel="noopener"
+     style="color:var(--acc)">Newman, Strogatz and Watts (2001)</a> built the
+  generating-function machinery on it that the whole of network epidemiology now runs on.
+  That last one is the paper nearly everybody means when they say &ldquo;the configuration
+  model&rdquo;, and the one to cite &mdash; Newman did not invent it, he is the reason you
+  have heard of it.</p>
+
+  <figure>
+  <svg viewBox="0 0 440 146" xmlns="http://www.w3.org/2000/svg" role="img"
+       aria-label="The three things the hat can deal: two different people, the same pair twice, and a loose end tied back to its own owner">
+    <g stroke="var(--line)" stroke-width="1" stroke-dasharray="3 4">
+      <line x1="146" y1="6" x2="146" y2="138"/>
+      <line x1="296" y1="6" x2="296" y2="138"/>
+    </g>
+    <g font-size="12.5" fill="var(--acc)" text-anchor="middle">
+      <text x="70"  y="16">different people</text>
+      <text x="220" y="16">the same pair twice</text>
+      <text x="365" y="16">an end on yourself</text>
+    </g>
+    <g stroke="var(--mut)" stroke-width="1.6" stroke-linecap="round" fill="none">
+      <path d="M33.6 68 L25.8 72.5 M33.6 56 L25.8 51.5 M44 74 L44 83"/>
+      <path d="M106.4 68 L114.2 72.5 M106.4 56 L114.2 51.5 M96 74 L96 83"/>
+      <path d="M183.6 56 L175.8 51.5 M183.6 68 L175.8 72.5"/>
+      <path d="M256.4 56 L264.2 51.5 M256.4 68 L264.2 72.5"/>
+      <path d="M354.6 68 L346.8 72.5 M375.4 68 L383.2 72.5 M365 74 L365 83"/>
+    </g>
+    <g stroke="var(--acc)" stroke-width="2.6" fill="none" stroke-linecap="round">
+      <line x1="56" y1="62" x2="84" y2="62"/>
+      <path d="M204.9 56.9 Q 220 38 235.1 56.9"/>
+      <path d="M204.9 67.1 Q 220 86 235.1 67.1"/>
+    </g>
+    <g fill="none" stroke="var(--I)" stroke-width="2.4" stroke-linecap="round">
+      <path d="M359 51.6 C 340 16, 390 16, 371 51.6" stroke-dasharray="5 4"/>
+      <path d="M398 32 L 410 44 M410 32 L 398 44" stroke-width="2.2"/>
+    </g>
+    <g fill="var(--S)">
+      <circle cx="44"  cy="62" r="12"/><circle cx="96"  cy="62" r="12"/>
+      <circle cx="194" cy="62" r="12"/><circle cx="246" cy="62" r="12"/>
+      <circle cx="365" cy="62" r="12"/>
+    </g>
+    <g font-size="12" fill="var(--mut)" text-anchor="middle">
+      <text x="70"  y="114">one link,</text>
+      <text x="70"  y="129">one acquaintance</text>
+      <text x="220" y="114">one acquaintance,</text>
+      <text x="220" y="129">twice the hours</text>
+      <text x="365" y="114">nobody meets anybody</text>
+      <text x="365" y="129">and it is dropped</text>
+    </g>
+  </svg>
+  <figcaption>Every loose end in the town goes into one hat and they come out two at a
+  time. Most pairs are the first kind. Some are the second &mdash; the same two people
+  drawn again &mdash; and that is one acquaintance with twice the contact time, not two
+  acquaintances. A few are the third, where both ends belong to the same man. That is
+  nobody meeting anybody, and the applet throws it away.</figcaption>
+  </figure>
 
   <p>Now count. On the power-law preset with 600 people, the busiest man in one draw had
   <b>265</b> loose ends. There are only 599 other people to aim at. Throw 265 darts at
@@ -1060,6 +1126,74 @@
   smaller and bends away from it at the top. On a one-link town they are the same curve,
   which is why you only see the second one when the switch is on.</p>
 
+  <details class="sub2">
+  <summary>Why giving the hubs their links back <i>lowers</i> R*</summary>
+  <div class="body">
+
+  <p>Press the switch on the power-law preset and watch R*. It goes <i>down</i>. That is
+  the wrong way round at first sight. The repeats land on the hubs, the hubs are what
+  drive an epidemic, so the town ought to get hotter. Here is where that reasoning is
+  right, and where the applet overrules it.</p>
+
+  <p><b>The repeats do land on the hubs.</b> A pair is dealt twice with a chance that goes
+  like (k<sub>i</sub>k<sub>j</sub>)&sup2;, so the doubled pairs are hub-to-hub pairs. On
+  the 600-person town the typical pair has geometric-mean degree <b>17.4</b>; the repeated
+  ones, <b>50.8</b>.</p>
+
+  <p><b>And at a fixed infection rate the town really does get hotter.</b> Hold
+  &beta;<sub>0</sub> at the number the one-link town was given, then switch the repeats on.
+  At &alpha; = 0 the eigenvalue &lambda; goes <b>1.93 &rarr; 2.54</b>. Exactly the expected
+  direction, and a large effect.</p>
+
+  <p><b>But the applet does not hold &beta;<sub>0</sub> fixed. It holds R<sub>0</sub>
+  fixed.</b> You turn a dial to 2.5 and it solves backwards for &beta;<sub>0</sub> through
+  the degree-class next-generation matrix of the paper. That matrix works in k &mdash;
+  loose ends &mdash; and a man&rsquo;s k ends enter it as k different victims. On a
+  multi-link town that is simply false: the hub has 265 ends and 170 acquaintances. At the
+  &beta;<sub>0</sub> above the matrix reads R<sub>0</sub> = <b>8.96</b> while the true
+  &lambda; is 2.54. Asked for 2.5 it cuts the infection rate by a factor five &mdash;
+  &beta;<sub>0</sub> 0.107 &rarr; 0.020 &mdash; and the town you then run is far colder
+  than the one you asked for: &lambda; 1.93 &rarr; <b>0.57</b>, mean R* 0.416 &rarr;
+  <b>0.086</b>.</p>
+
+  <p><b>The test.</b> Press <b class="ct">R<sub>0</sub> means: this network
+  (&lambda;)</b>, which pins the true eigenvalue and takes the faulty counting out of the
+  loop. At &alpha; = 1 the difference disappears: mean R* <b>1.359 &rarr; 1.353</b>. On the
+  social rule, <b>0.957 &rarr; 0.955</b>. The drop was the calibration, not the disease.</p>
+
+  <p><b>Why &alpha; = 1 had nothing to gain anyway.</b> Contact time goes as
+  &tau;(k) = k<sup>1&minus;&alpha;</sup>, so at &alpha; = 1 everybody has the same day to
+  give away whatever his degree, and a link weighs 1/(k<sub>i</sub>k<sub>j</sub>). Handing
+  the hub his 95 missing ends back does not buy him an hour. It cuts the same day into
+  more slices. His own &tau; even falls, <b>1.86 &rarr; 1.37</b>, because the new ends go
+  to other hubs, whose 1/k is small. The repeated pairs end up carrying <b>half a per
+  cent</b> of all the contact time in town. At &alpha; = 0 it is the other way round:
+  &tau;(k) = k, every link weighs the same, extra links really are extra hours, and the
+  hub&rsquo;s &tau; goes <b>37 &rarr; 52</b>. That is why &alpha; = 0 is where the effect
+  is violent and &alpha; = 1 is where it is nothing.</p>
+
+  <p><b>Saturation, the obvious suspect, is not it.</b> Two links to one person give
+  T(2w), and T bends over, so T(2w) &lt; 2&middot;T(w): joining them must lose something.
+  It does, and the amount is negligible, because the repeats sit on hub&ndash;hub pairs and
+  at &alpha; = 1 those are the thinnest links in the town &mdash; mean weight <b>0.016</b>
+  against <b>0.233</b> for an ordinary contact. There is almost nothing there to
+  saturate.</p>
+
+  <p><b>What survives.</b> With &lambda; pinned and &alpha; = 0 a real difference is left:
+  mean R* <b>0.539 &rarr; 0.409</b>. That one is concentration. &lambda; is set by the
+  hubs, so pinning it holds the top of the town still, and the repeats then pile what
+  firepower there is onto a few hub&ndash;hub pairs. The share of all R* held by the
+  busiest one per cent goes <b>0.248 &rarr; 0.280</b> while the median person goes
+  <b>0.145 &rarr; 0.099</b>. Same hubs, thinner middle.</p>
+
+  <p>So the intuition was sound and the book-keeping ate it. Repeats do make the network
+  more infectious at a fixed &beta;<sub>0</sub>; the degree-class calibration &mdash; which
+  cannot tell a loose end from a person &mdash; more than undoes it. To watch the network
+  rather than the calibration, run with R<sub>0</sub> meaning <b>&lambda;</b>.</p>
+
+  </div>
+  </details>
+
   <p><b>The swapping is allowed to make repeats too</b>, and that is worth watching,
   because it is where the configuration model shows its teeth. Press <b>Assortative</b>
   on the multi-link power-law town. The swap rule wants busy people wired to busy people;
@@ -1089,7 +1223,35 @@
 
   <p>One thing is still refused: a loose end tied to another of your own. The textbook
   configuration model allows those too, but a person meeting himself is not a contact and
-  would carry nothing.</p>
+  would carry nothing, so the applet drops the pair. None of them ever counts as
+  infectious here, in either setting of the switch.</p>
+
+  <p>How much is being dropped? Take the size the question usually gets asked at &mdash;
+  5000 people, exponent 2.5, bigger than any town this applet builds &mdash; and run the
+  applet&rsquo;s own degree sampler twelve times. The hat deals about <b>12 500</b> links.
+  Of those, <b>18</b> are a man tied to himself: one link in <b>700</b>, spread over about
+  fifteen different people, eating 37 of the town&rsquo;s 25 000 loose ends. Refusing them
+  costs 0.15 per cent of the contact time, and not one of them could have infected
+  anybody.</p>
+
+  <p>The pretty part is that this number does not grow with the town. Count again at 600
+  people and you get <b>18.5</b>; at 3000, <b>16</b>; at 5000, <b>18</b>. The theory says
+  so: the self-loops are Poisson with mean &nu;/2, where &nu; = (&langle;k&sup2;&rangle;
+  &minus; &langle;k&rangle;)/&langle;k&rangle; is a ratio of degree averages with no N in
+  it at all. At 5000 that predicts 18.9 and the draws give 18.3. So self-loops are a real
+  nuisance in a small town &mdash; 1.2 per cent of the links at 600 people &mdash; and a
+  rounding error in a large one.</p>
+
+  <p>The repeats behave differently. There are <b>167</b> extra links at 600 people and
+  <b>276</b> at 5000: more of them, but 11 per cent of the links in the small town against
+  2 per cent in the big one. Both are the birthday problem, and both fade as the town gets
+  room &mdash; the busiest man at 5000 has about 320 ends to place among 4999 people
+  instead of 195 among 599. Which is the other half of the warning: everything on this
+  page about repeats is loudest at 600, and a town ten times the size would show you a
+  gentler version of it.</p>
+
+  </div>
+  </details>
 
   <h4>A warning about the modular network</h4>
 
